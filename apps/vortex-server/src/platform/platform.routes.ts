@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
+import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
+import type { TokenConfig } from '../auth/tokens.js';
 
 const requireAdmin = (role: string, email: string): boolean =>
   role === 'admin' || email === process.env.VORTEX_SUPER_ADMIN;
@@ -9,6 +11,17 @@ const requireAdmin = (role: string, email: string): boolean =>
 /** Mount all platform capability routes. */
 export function createPlatformRoutes(ctx: AppContext): Router {
   const router = Router();
+  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  // All platform routes require a valid token — except phone OTP
+  // request/verify, which are part of the signup/login flow and must
+  // work for unauthenticated users (they verify possession of the
+  // phone number via the one-time code instead).
+  router.use((req, res, next) => {
+    if (req.path === '/phone/request-otp' || req.path === '/phone/verify-otp') {
+      return next();
+    }
+    return auth(req, res, next);
+  });
   const { db, platformRegistry, phoneAuth, passkeys, orgs, abac, docdb, procedures, backups, queue, idempotency, searchRank, notificationsExt, ai, stream, analytics, quotas, dataExport, residency, lifecycle, media, distCache, cdn, typing, tracing } = ctx;
 
   // ─── Platform Capability Registry ─────────────────────────────────
@@ -870,6 +883,14 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   });
 
   // ─── Distributed Cache ──────────────────────────────────────────
+  // NOTE: /cache/stats MUST be registered before /cache/:key, otherwise
+  // Express matches "stats" as a cache key.
+
+  router.get('/cache/stats', async (req, res, next) => {
+    try {
+      res.json(await distCache.stats(req.query.namespace as string | undefined));
+    } catch (err) { next(err); }
+  });
 
   router.get('/cache/:key', async (req, res, next) => {
     try {
@@ -894,12 +915,6 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.delete('/cache/:key', async (req, res, next) => {
     try {
       res.json({ deleted: await distCache.delete(req.params.key) });
-    } catch (err) { next(err); }
-  });
-
-  router.get('/cache/stats', async (req, res, next) => {
-    try {
-      res.json(await distCache.stats(req.query.namespace as string | undefined));
     } catch (err) { next(err); }
   });
 

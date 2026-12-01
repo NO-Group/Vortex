@@ -19,13 +19,38 @@ declare global {
  * attaches it to `req.tenant` for downstream handlers.
  *
  * Resolution priority:
- *   1. `X-App-ID` header (explicit binding from API clients)
+ *   1. `X-App-ID` header (explicit binding from API clients) - header is untrusted until verified against owner
  *   2. Custom domain (reverse-proxy detected)
  *   3. Subdomain of the public app URL
  *
  * Resolution is async and non-blocking: if the app can't be resolved,
  * `req.tenant` stays null and the request continues in single-tenant mode.
+ *
+ * SECURITY: X-App-ID is owner-only. We set req.tenant optimistically, but
+ * enforce ownership in requireTenantOwnership middleware after auth. This keeps
+ * resolver non-blocking for public routes while protecting tenant-scoped data.
  */
+export function createTenantOwnershipGuard() {
+  return (req: import('express').Request, _res: import('express').Response, next: import('express').NextFunction): void => {
+    if (!req.tenant || !req.tenantSource) return next();
+    // Only enforce for header-based resolution - domain/subdomain are DNS-bound
+    if (req.tenantSource !== 'header') return next();
+    // Auth must be present for tenant-scoped writes/reads - if no auth, don't attach tenant (safe fallback)
+    if (!req.auth) {
+      req.tenant = undefined;
+      req.tenantSource = 'none';
+      return next();
+    }
+    // Owner-only: header tenant must be owned by caller, or caller is admin
+    if (req.auth.role !== 'admin' && req.tenant.ownerId !== req.auth.sub) {
+      // Silently downgrade to single-tenant instead of 403 to avoid leaking existence
+      req.tenant = undefined;
+      req.tenantSource = 'none';
+    }
+    next();
+  };
+}
+
 export function createAppResolverMiddleware(tenantService: TenantService) {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {

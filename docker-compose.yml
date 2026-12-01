@@ -29,12 +29,12 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: vortex
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vortex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env - no default for production}
       POSTGRES_DB: vortex
       shared_buffers: ${POSTGRES_SHARED_BUFFERS:-128MB}
       max_connections: ${POSTGRES_MAX_CONNECTIONS:-50}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     mem_limit: ${POSTGRES_MEM_LIMIT:-512m}
@@ -49,7 +49,7 @@ services:
     image: redis:7-alpine
     command: redis-server --maxmemory ${REDIS_MAXMEMORY:-64mb} --maxmemory-policy allkeys-lru
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     mem_limit: ${REDIS_MEM_LIMIT:-128m}
     mem_reservation: ${REDIS_MEM_RESERVATION:-64m}
     healthcheck:

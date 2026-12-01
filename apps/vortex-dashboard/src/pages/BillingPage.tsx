@@ -82,10 +82,13 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
     void load();
   }, [load]);
 
-  const formatPrice = (cents: number, currency: string) => {
+  const formatPrice = (cents: number, currency: string, interval?: string) => {
     const amount = (cents / 100).toFixed(2);
     const symbols: Record<string, string> = { ngn: '₦', usd: '$', ghs: '₵', kes: 'KSh', zar: 'R' };
-    return `${symbols[currency] ?? ''}${amount}/${'month'}`;
+    const sym = symbols[currency] ?? '';
+    if (interval === 'year') return `${sym}${amount}/yr`;
+    if (interval === 'one_time') return `${sym}${amount}`;
+    return `${sym}${amount}/mo`;
   };
 
   const handleCreatePlan = async () => {
@@ -216,8 +219,11 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
                 )}
               </div>
               <div className="mt-2 text-2xl font-bold text-white">
-                {formatPrice(plan.price_cents, plan.currency)}
+                {formatPrice(plan.price_cents, plan.currency, plan.interval)}
               </div>
+              {plan.interval === 'year' && (
+                <p className="mt-1 text-xs text-white/30">Billed yearly · 12× monthly rate · same price</p>
+              )}
               {plan.description && (
                 <p className="mt-2 text-sm text-slate-400">{plan.description}</p>
               )}

@@ -574,7 +574,15 @@ export class BillingService {
         (txRow.metadata?.planName as string) ?? '',
       );
       if (plan) {
-        const periodEnd = new Date(Date.now() + plan.interval_count * 30 * 24 * 60 * 60 * 1000);
+        // Infrastructure margin-safe: period length matches the billing interval.
+        // Monthly → ~30d, yearly → 365d × interval_count, one_time → no expiry.
+        const msPerDay = 24 * 60 * 60 * 1000;
+        const periodDays = plan.interval === 'year'
+          ? plan.interval_count * 365
+          : plan.interval === 'month'
+            ? plan.interval_count * 30
+            : 0;
+        const periodEnd = periodDays > 0 ? new Date(Date.now() + periodDays * msPerDay) : null;
 
         // Determine the plan's credit grant from features.
         const features = plan.features as Record<string, unknown> | null;

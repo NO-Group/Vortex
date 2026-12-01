@@ -1171,13 +1171,17 @@ Billing auto-enables if any gateway secret key is present.
 
 ### Default Plans
 
-Three plans are seeded on first migration:
+Nine billing records (5 tiers × monthly + 4 yearly) are seeded on first migration. **Annual = 12× monthly, 0% discount** — infrastructure (compute/bandwidth/storage/DB) runs every month, so giving 2 months free would absorb server overhead. Annual is one upfront invoice for convenience + zero-cost perks — not a price cut.
 
-| Plan | Price | API Calls | Storage | Functions | Projects |
-|---|---|---|---|---|---|
-| **Free** | $0/mo | 10,000 | 1 GB | 5 | 1 |
-| **Pro** | $20/mo | 500,000 | 10 GB | 50 | 10 |
-| **Business** | $50/mo | 5,000,000 | 100 GB | 200 | 50 |
+| Plan | Price | Billed | API Calls | Storage | Functions | Projects | Yearly perk |
+|---|---|---|---|---|---|---|---|
+| **Free** | $0/mo | $0/mo | 10,000 | 1 GB | 5 | 1 | — |
+| **Starter** | $9/mo | $108/yr | 100,000 | 5 GB | 15 | 3 | Early access |
+| **Pro** | $29/mo | $348/yr | 500,000 | 25 GB | 50 | 10 | Priority requests + domain badge |
+| **Business** | $79/mo | $948/yr | 5,000,000 | 100 GB | 200 | 25 | 90-day logs + health check |
+| **Enterprise** | $199/mo | $2,388/yr | 10,000,000 | 500 GB | 500 | ∞ | Onboarding + arch review |
+
+> **Bullseye rule:** `starter_yearly` = 12 × `starter` (10800¢), `pro_yearly` = 12 × `pro` (34800¢), etc. Same rate monthly or yearly.
 
 ### Checkout (One Call)
 
@@ -1193,8 +1197,8 @@ const checkout = await vortex.billing.checkout({
 //   transactionId: 'uuid',
 //   reference: 'vtx_abc123...',
 //   gateway: 'paystack',
-//   amountCents: 2000,
-//   currency: 'ngn',
+//   amountCents: 2900, // $29/mo — yearly is 34800¢ ($348/yr, 12×)
+//   currency: 'usd',
 //   redirectUrl: 'https://checkout.paystack.com/...'
 // }
 
@@ -1241,20 +1245,20 @@ const credits = session.user.metadata.credits; // 500000
 ### Admin: Plan Management
 
 ```ts
-// Create a custom plan
+// Create a custom plan — keep yearly = 12× monthly if you add a yearly variant
 await vortex.billing.createPlan({
   name: 'enterprise',
   displayName: 'Enterprise',
-  priceCents: 50000,
+  priceCents: 19900, // $199/mo — yearly sibling is 238800¢ ($2,388/yr = 12×)
   currency: 'usd',
   interval: 'month',
-  features: { apiCalls: 50000000, storageMb: 1024000, functions: 1000 },
+  features: { apiCalls: 10000000, storageMb: 512000, functions: 500 },
 });
 
-// Update a plan
+// Update a plan (example: raise Pro to $29 — keep yearly at 12× = $348)
 await vortex.billing.updatePlan('pro', {
-  priceCents: 2500,
-  features: { apiCalls: 1000000 },
+  priceCents: 2900,
+  features: { apiCalls: 500000 },
 });
 
 // List all plans

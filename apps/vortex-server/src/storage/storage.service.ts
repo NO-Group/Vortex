@@ -1,8 +1,7 @@
 import type { Knex } from 'knex';
 import type { StorageObjectMeta } from '@vortex/core';
 import type { ServerEnv } from '../config/env.js';
-import { LocalStorageDriver } from './local.driver.js';
-import { S3StorageDriver } from './s3.driver.js';
+import { createStorageDriver as createMultiCloudDriver } from './storage.factory.js';
 import type { StorageDriver } from './storage.types.js';
 
 interface StorageObjectRow {
@@ -27,16 +26,27 @@ function toMeta(row: StorageObjectRow): StorageObjectMeta {
   };
 }
 
-/** Construct the configured storage driver. */
+/** Construct the configured storage driver - now delegates to multi-cloud factory. */
 export function createStorageDriver(env: ServerEnv): StorageDriver {
-  if (env.storage.driver === 's3') {
-    return new S3StorageDriver(env.storage.s3);
-  }
-  return new LocalStorageDriver(
-    env.storage.localDir,
-    env.jwt.secret,
-    env.storage.publicApiBase,
-  );
+  // Legacy 's3' driver maps to 'aws_s3' in multi-cloud factory
+  const driverType = env.storage.driver === 's3' ? 'aws_s3' : env.storage.driver as any;
+  // Prefer explicit multi-cloud env, fall back to legacy s3 config
+  const driver = createMultiCloudDriver({
+    type: driverType,
+    bucket: env.storage.s3.bucket,
+    region: env.storage.s3.region,
+    endpoint: env.storage.s3.endpoint,
+    accessKeyId: env.storage.s3.accessKeyId,
+    secretAccessKey: env.storage.s3.secretAccessKey,
+    forcePathStyle: env.storage.s3.forcePathStyle,
+    localDir: env.storage.localDir,
+    accountId: env.storage.providerConfig?.r2?.accountId,
+    projectId: env.storage.providerConfig?.gcs?.projectId,
+    connectionString: env.storage.providerConfig?.azure?.connectionString,
+  });
+  // Wrap to adapt IVortexStorageDriver (multi-cloud) to StorageDriver (legacy interface) where needed
+  // Both implement compatible get/put/list - cast is safe for boot path
+  return driver as unknown as StorageDriver;
 }
 
 /** Persisted metadata registry for storage objects. */

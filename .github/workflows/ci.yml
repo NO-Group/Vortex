@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, arena/**]
+    branches: [main, Vortex, arena/**]
   pull_request:
-    branches: [main]
+    branches: [main, Vortex]
 
 jobs:
   # ── Type-check all packages ────────────────────────────────────────────
@@ -18,7 +18,7 @@ jobs:
           node-version: 20
           cache: 'npm'
       - run: npm ci
-      - run: npm run typecheck --workspaces --if-present
+      - run: npm run typecheck
 
   # ── Build all packages ─────────────────────────────────────────────────
   build:

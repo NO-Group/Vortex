@@ -39,12 +39,13 @@ live, and the full deployment suite (Docker, Caddy, backups, monitoring) is prod
 | Policy Engine | `/v1/policies` | ✅ **v0.7** — policies as data (not DDL) · compiled to bound predicates · USING + WITH CHECK · preview shows per-row equivalent · admin-only |
 | Realtime Engine | `/v1/realtime` | ✅ channel pub/sub · table-change fan-out (measured ~4ms) · room broadcast · presence · **durable replay** (seq + `since`) · Redis multi-node bridge |
 | Query Governance | `/v1/insights` | ✅ **v0.7** — EXPLAIN before execute · cost ceiling (429 `query_too_expensive`) · slow/refused audit log · admin-only |
-| Storage Gateway | `/v1/storage` | ✅ buckets (public/private) · local disk + S3/R2/MinIO · presigned up/download |
-| Apps Hosting | `/v1/apps` + `/apps/:name/*` | ✅ deploy static web apps — file manifest, SPA fallback, public serving |
-| Vortex Functions | `/functions/:name` | ✅ server functions run by the engine — deploy source, invoke over HTTP, wall-clock budget |
-| Dashboard Console | `apps/vortex-dashboard` | ✅ glassmorphic admin UI — vitals, DB explorer, SQL console, event stream + rooms, storage, apps, functions, auth admin, **policy editor with live SQL preview** |
+| Storage Gateway | `/v1/storage` | ✅ buckets (public/private) · local disk + S3/R2 · presigned up/download · multipart · TUS · image transforms |
+| Apps Hosting | `/v1/apps` + `/apps/:name/*` | ✅ deploy static web apps — file manifest, SPA fallback, custom domains, public serving |
+| Vortex Functions | `/functions/:name` | ✅ server functions run by the engine — deploy source, invoke over HTTP, isolated-vm sandbox, wall-clock budget |
+| Platform Layer | `/v1/platform` | ✅ **107 routes, 25 services** — phone OTP · passkeys · orgs · ABAC · docdb · procedures · backups · job queues · AI moderation · streaming · analytics · quotas · data export · residency · lifecycle · media · cache · CDN · typing · tracing |
+| Dashboard Console | `apps/vortex-dashboard` | ✅ glassmorphic admin UI — vitals, DB explorer, SQL console, event stream + rooms, storage, apps, functions, auth admin, **policy editor with live SQL preview**, platform capabilities |
 | Dart/Flutter SDK | `packages/sdk-dart` | ✅ auth/db/realtime/storage client + N.O Group design system + UI controllers* |
-| TypeScript/JS SDK | `packages/sdk-typescript` | ✅ **v0.7** — zero-dep client for auth, database, realtime, storage, functions, apps, admin · image transforms · auto-retry · durable realtime replay |
+| TypeScript/JS SDK | `packages/sdk-typescript` | ✅ zero-dep client for **100% of the engine API** — auth, database, realtime, storage, functions, apps, admin, billing, vcaptcha, **platform layer** · image transforms · auto-retry · durable realtime replay |
 
 \* Dart code is authored in-repo; verify with a local Flutter SDK (`flutter pub get && flutter test`).
 
@@ -238,17 +239,26 @@ checklist: [docs/DEPLOY.md](docs/DEPLOY.md).
 ```
 vortex/
 ├── apps/
-│   ├── vortex-server/       # Core API gateway & real-time sync engine (TypeScript)
-│   └── vortex-dashboard/    # Glassmorphic admin web console (React + Tailwind)
+│   ├── vortex-server/       # Core engine: API gateway + realtime + storage + functions (TypeScript)
+│   │   └── src/db/migrations/  # Canonical Knex migrations (28 files)
+│   ├── vortex-dashboard/    # Glassmorphic admin console (React + Vite + Tailwind)
+│   ├── vortex-landing/      # Static landing page (plain HTML, served as a hosted app)
+│   └── vortex-showcase/     # Static demo app (plain HTML, one-click deploy from console)
 ├── packages/
 │   ├── vortex-core/         # Shared types, wire protocol, N.O Group brand tokens
-│   └── sdk-dart/            # Official Vortex Flutter/Dart SDK + design system
-├── scripts/
-│   ├── e2e-smoke.mjs        # Full end-to-end smoke suite (embedded Postgres)
-│   └── preview-stack.mjs    # Self-contained live demo stack (PG + engine + seed)
-├── docker-compose.yml       # Local Postgres + Redis + MinIO + engine
-└── docs/blueprint.md        # Original founding design spec
+│   ├── sdk-typescript/      # Canonical TS/JS SDK — @vortex/client (100% of engine API)
+│   └── sdk-dart/            # Canonical Dart/Flutter SDK + design system
+├── sdks/                    # Community SDKs: Go, Python, Rust, Java, Swift, C#, PHP, Ruby,
+│                            # C++, Elixir, Godot, Unity, Unreal, CLI (see sdks/README.md)
+├── scripts/                 # deploy.sh, backup.sh, monitor.sh, e2e-smoke.mjs, preview-stack.mjs
+├── deploy/                  # systemd unit (vortex.service)
+├── docs/                    # ARCHITECTURE.md, API.md, DEPLOY.md, QUICKSTART.md, …
+├── Dockerfile               # Canonical platform image (engine + console on :8080)
+├── Caddyfile                # Canonical reverse proxy (Cloudflare → Caddy → engine)
+└── docker-compose.yml       # Local Postgres + Redis + engine (storage via Cloudflare R2)
 ```
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the pieces fit together.
 
 ## Tech stack
 
@@ -258,10 +268,11 @@ vortex/
 - **Realtime** — `ws` WebSocket hub with channel pub/sub and heartbeat sweep;
   optional Redis pub/sub bridge (`REDIS_URL`) makes a cluster of engines behave
   as one realtime fabric (echo-suppressed, local fan-out stays on the fast path)
-- **Storage** — local-disk driver (HMAC presigned URLs) · AWS S3 SDK for S3/R2/MinIO
+- **Storage** — local-disk driver (HMAC presigned URLs) · AWS S3 SDK for S3/R2 (Cloudflare R2 in production)
 - **Auth** — jsonwebtoken + bcryptjs · role-based access control with owner-scoped rows
 - **Apps** — deploy static web apps (SPA fallback) — live at `/apps/<name>/`
-- **SDK** — Dart/Flutter client (`vortex_client`) with the N.O Group design system
+- **Platform layer** — `/v1/platform`: phone OTP, passkeys, orgs, ABAC, docdb, procedures, backups, job queues, AI, streaming, analytics, quotas, cache, CDN, tracing (25 services, 107 routes)
+- **SDKs** — TypeScript (`@vortex/client`) + Dart/Flutter (`vortex_sdk`) cover 100% of the engine API; 14 more languages in `sdks/`
 
 ## Quickstart
 
@@ -270,7 +281,7 @@ vortex/
 ```bash
 git clone https://github.com/NO-Group/Vortex.git && cd Vortex
 cp .env.example .env
-docker compose up -d          # Postgres + Redis + MinIO + vortex-server
+docker compose up -d          # Postgres + Redis + vortex-server (storage via R2)
 curl localhost:8080/healthz   # → {"status":"ok","engine":"vortex",...}
 ```
 

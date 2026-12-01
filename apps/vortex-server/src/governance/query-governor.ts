@@ -71,7 +71,10 @@ export async function explainQuery(
     const result = await db.raw(`EXPLAIN (FORMAT JSON) ${sql}`, bindings as never[]);
     const rows = result?.rows ?? [];
     return extractPlan(rows[0]?.['QUERY PLAN']);
-  } catch {
+  } catch (err) {
+    // Log EXPLAIN failure for observability - caller decides fail-open vs fail-closed
+    // eslint-disable-next-line no-console
+    console.warn('[vortex] EXPLAIN failed:', (err as Error).message?.slice(0, 200));
     return null;
   }
 }

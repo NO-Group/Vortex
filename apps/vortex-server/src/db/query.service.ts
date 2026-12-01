@@ -290,12 +290,16 @@ export class QueryService {
       }
 
       // Embeds are reads: the caller must be allowed to select the remote table.
-      await this.rbac.authorize({
+      const { ownerColumn: incOwnerColumn } = await this.rbac.authorize({
         role: actor.role,
         userId: actor.userId,
         table: inc.table,
         action: 'select',
       });
+      const incIdentity = identityWithApp(actor);
+      const incPolicies = this.extras.policies
+        ? await this.extras.policies.compile({ table: inc.table, action: 'select', identity: incIdentity })
+        : null;
 
       const keys = [
         ...new Set(
@@ -303,12 +307,15 @@ export class QueryService {
         ),
       ];
       const related: Record<string, unknown>[] = keys.length
-        ? ((await applyAppScope(
-            this.db(inc.table)
+        ? ((await (async () => {
+            let q = this.db(inc.table)
               .select(inc.select?.map((c) => assertIdentifier(c, 'column')) ?? '*')
-              .whereIn(inc.foreignKey, keys as any[]),
-            actor, inc.table,
-          )) as Record<string, unknown>[])
+              .whereIn(inc.foreignKey, keys as any[]);
+            if (incOwnerColumn) q = q.where(incOwnerColumn, actor.userId) as typeof q;
+            if (incPolicies?.using) q = q.whereRaw(incPolicies.using.sql, incPolicies.using.bindings as never[]) as typeof q;
+            applyAppScope(q, actor, inc.table);
+            return q as unknown as Promise<Record<string, unknown>[]>;
+          })()) as Record<string, unknown>[])
         : [];
 
       // Attach as an array of matches (works for one-to-one and one-to-many).
@@ -396,10 +403,20 @@ export class QueryService {
       table,
       action: 'insert',
     });
+    // Upsert's ON CONFLICT DO UPDATE requires update permission as well - otherwise insert perm becomes update perm
+    const { ownerColumn: updateOwnerColumn } = await this.rbac.authorize({
+      role: actor.role,
+      userId: actor.userId,
+      table,
+      action: 'update',
+    });
 
     const identity = identityWithApp(actor);
-    const policies = this.extras.policies
+    const insertPolicies = this.extras.policies
       ? await this.extras.policies.compile({ table, action: 'insert', identity })
+      : null;
+    const updatePolicies = this.extras.policies
+      ? await this.extras.policies.compile({ table, action: 'update', identity })
       : null;
 
     const prepared = rows.map((row) => {
@@ -412,12 +429,33 @@ export class QueryService {
       return copy;
     });
 
-    // WITH CHECK runs before the write.
-    if (policies?.checkNodes.length) {
+    // WITH CHECK for insert policies
+    if (insertPolicies?.checkNodes.length) {
       for (const row of prepared) {
-        for (const node of policies.checkNodes) {
+        for (const node of insertPolicies.checkNodes) {
           if (!(await this.passesCheck(node, identity, row))) {
             throw ApiError.forbidden('Row rejected by write policy (with check)');
+          }
+        }
+      }
+    }
+    // WITH CHECK for update policies - evaluate candidate rows that would be updated
+    if (updatePolicies?.checkNodes.length) {
+      for (const row of prepared) {
+        // Find existing rows that conflict to check update policy
+        const conflictFilter = conflictKeys.map(k => ({ column: k, value: row[k] }));
+        const existingQuery = this.db(table).select('*');
+        for (const f of conflictFilter) existingQuery.where(f.column, f.value as any);
+        if (updateOwnerColumn) existingQuery.where(updateOwnerColumn, actor.userId);
+        applyAppScope(existingQuery, actor, table);
+        if (updatePolicies.using) existingQuery.whereRaw(updatePolicies.using.sql, updatePolicies.using.bindings as never[]);
+        const existing = await existingQuery as unknown as Record<string, unknown>[];
+        for (const existRow of existing) {
+          const candidate = { ...existRow, ...(patch ?? row) };
+          for (const node of updatePolicies.checkNodes) {
+            if (!(await this.passesCheck(node, identity, candidate))) {
+              throw ApiError.forbidden('Upsert rejected by update policy (with check)');
+            }
           }
         }
       }

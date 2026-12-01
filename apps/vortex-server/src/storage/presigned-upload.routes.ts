@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
-import { storageGuard, validateKey } from './storage-guard.js';
+import { validateKey } from './storage-guard.js';
 import { createStorageDriver } from './storage.factory.js';
 import type { TokenConfig } from '../auth/tokens.js';
 
@@ -41,7 +41,6 @@ export function createPresignedUploadRoutes(ctx: AppContext): Router {
   router.post(
     '/presigned-upload',
     auth,
-    storageGuard,
     validateBody(presignSchema),
     async (req, res, next) => {
       try {
@@ -76,7 +75,6 @@ export function createPresignedUploadRoutes(ctx: AppContext): Router {
   router.post(
     '/presigned-download',
     auth,
-    storageGuard,
     validateBody(presignSchema),
     async (req, res, next) => {
       try {

@@ -163,12 +163,13 @@ export function createPublicFunctionRoutes(ctx: AppContext): Router {
       }
 
       // Optional caller identity — anonymous invocations are allowed.
+      // Bearer-only (matches bearerFrom): the x-vortex-token fallback was
+      // removed for CSRF protection — see middleware/auth.ts.
       let user: FunctionRequest['user'] = null;
       const header = req.header('authorization') ?? '';
-      const alt = req.header('x-vortex-token') ?? '';
       const rawToken = header.toLowerCase().startsWith('bearer ')
         ? header.slice(7).trim()
-        : alt || null;
+        : null;
       if (rawToken) {
         try {
           const claims = verifyToken(rawToken, ctx.env.jwt as TokenConfig);
