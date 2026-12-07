@@ -734,19 +734,25 @@ export class BillingService {
     }
     const invoiceNumber = `INV-${tx.reference.toUpperCase().slice(0, 12)}`;
     const issuedAt = tx.completed_at ?? tx.created_at;
+    const subtotal = tx.amount_cents;
+    const vatRate = 0; // configurable per currency; 0 for now
+    const vat = Math.round(subtotal * vatRate);
+    const total = subtotal + vat;
+    const userRow = await this.db('users').where({ id: tx.user_id }).select('email').first();
     const html = `
 <!doctype html><html><head><meta charset="utf-8"><title>${invoiceNumber}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#111}
 h1{font-size:20px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}
-.total{font-weight:bold}</style></head><body>
-<h1>Vortex — Invoice ${invoiceNumber}</h1>
-<p>Issued: ${new Date(issuedAt).toISOString()}<br>Reference: ${tx.reference}<br>Gateway: ${tx.gateway} · Status: ${tx.status}</p>
-<table><tr><th>Description</th><th>Amount</th></tr>
-<tr><td>${plan ? plan.display_name : 'Plan'}${plan ? ` (${plan.interval})` : ''}</td><td>${(tx.amount_cents / 100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr>
-<tr class="total"><td>Total</td><td>${(tx.amount_cents / 100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr></table>
-<p style="margin-top:24px;font-size:12px;color:#666">Vortex BaaS · Annual = 12× monthly, 0% discount — one invoice + perks.<br>This is a system-generated invoice.</p>
+.total{font-weight:bold}.badge{display:inline-block;background:#0ea5e9;color:#fff;border-radius:4px;padding:2px 8px;font-size:11px}</style></head><body>
+<h1>Vortex — Invoice ${invoiceNumber} <span class="badge">${tx.status}</span></h1>
+<p>Issued: ${new Date(issuedAt).toISOString()}<br>Bill to: ${userRow?.email ?? tx.user_id}<br>Reference: ${tx.reference}<br>Gateway: ${tx.gateway} | Currency: ${tx.currency.toUpperCase()}</p>
+<table><tr><th>Description</th><th>Qty</th><th>Amount</th></tr>
+<tr><td>${plan ? plan.display_name : 'Plan'}${plan ? ` (${plan.interval} × ${plan.interval_count})` : ''}<br><small>${plan?.description ?? ''}</small></td><td>1</td><td>${(subtotal/100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr>
+${vat ? `<tr><td>VAT ${(vatRate*100).toFixed(0)}%</td><td></td><td>${(vat/100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr>` : ''}
+<tr class="total"><td>Total</td><td></td><td>${(total/100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr></table>
+<p style="margin-top:24px;font-size:12px;color:#666">Vortex BaaS · N.O Group · Annual = 12× monthly, 0% discount — one invoice + perks (Annual = 12× monthly, paid upfront).<br>Paid amount reflects proration credit if upgraded mid-period.<br>This is a system-generated invoice. For PDF, append ?format=pdf (served as printable HTML; save as PDF from browser).</p>
 </body></html>`;
-    return { transaction: tx, plan, invoiceNumber, issuedAt, amountDue: tx.amount_cents, currency: tx.currency, html };
+    return { transaction: tx, plan, invoiceNumber, issuedAt, amountDue: total, currency: tx.currency, html };
   }
 
   /** Cancel a user's subscription at the end of the current period. */

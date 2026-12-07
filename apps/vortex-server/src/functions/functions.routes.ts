@@ -55,11 +55,14 @@ const patchSchema = z.object({
   status: z.enum(['active', 'paused']).optional(),
 });
 
-/** Cold-start metrics (in-memory ring, persisted on demand). */
+/** Cold-start metrics (in-memory ring → also persisted to function_metrics table). */
 const fnMetrics: { name: string; durationMs: number; coldStart: boolean; at: number }[] = [];
 function recordMetric(name: string, durationMs: number, coldStart: boolean) {
   fnMetrics.push({ name, durationMs, coldStart, at: Date.now() });
   if (fnMetrics.length > 5000) fnMetrics.shift();
+}
+async function persistMetric(db: any, name: string, durationMs: number, coldStart: boolean, error: boolean) {
+  try { await db('function_metrics').insert({ function_name: name, duration_ms: durationMs, cold_start: coldStart, error }); } catch {}
 }
 
 /** Management API — `/v1/functions`. */
@@ -136,14 +139,22 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
     }
   });
 
-  /** GET /v1/functions/metrics — p50/p99 cold-start dashboard (admin). */
+  /** GET /v1/functions/metrics — p50/p99 cold-start dashboard (admin; DB-persisted + ring). */
   router.get('/metrics', auth, async (req, res, next) => {
     try {
       const name = String(req.query.name ?? '');
-      const slice = name ? fnMetrics.filter(m => m.name === name) : fnMetrics;
+      // Prefer DB for history; fallback to ring
+      let rows: any[] = [];
+      try {
+        const q = ctx.db('function_metrics').orderBy('created_at','desc').limit(2000);
+        if (name) q.where('function_name', name);
+        rows = await q;
+      } catch {}
+      const source = rows.length ? rows.map((r:any)=>({ durationMs: r.duration_ms, coldStart: !!r.cold_start, at: new Date(r.created_at).getTime() })) : fnMetrics.filter(m=> !name || m.name===name);
+      const slice = source;
       const sorted = [...slice].map(m => m.durationMs).sort((a,b)=>a-b);
       const p = (q:number) => sorted.length ? sorted[Math.floor(sorted.length*q)] : null;
-      res.json({ count: slice.length, p50: p(0.5), p95: p(0.95), p99: p(0.99), coldStarts: slice.filter(m=>m.coldStart).length, recent: slice.slice(-20) });
+      res.json({ count: slice.length, persisted: rows.length>0, p50: p(0.5), p95: p(0.95), p99: p(0.99), coldStarts: slice.filter((m:any)=>m.coldStart).length, recent: slice.slice(-20) });
     } catch (err) { next(err); }
   });
 
@@ -277,6 +288,7 @@ export function createPublicFunctionRoutes(ctx: AppContext): Router {
         FUNCTION_TIMEOUT_MS,
       );
       recordMetric(row.name, Date.now() - t0, (outcome as any).coldStart ?? false);
+      void persistMetric(ctx.db, row.name, Date.now() - t0, (outcome as any).coldStart ?? false, false);
 
       for (const [k, v] of Object.entries(outcome.headers)) res.setHeader(k, v);
       res.setHeader('x-vortex-function', row.name);

@@ -115,4 +115,17 @@ export class EncryptionService {
     (this as any).keyVersion = next;
     return { version: next };
   }
+
+  /** Re-encrypt a DB payload from old key version to current — returns new JSON string. */
+  reencryptPayload(oldJson: string, oldKeyRaw: string): string {
+    const oldKey = createHash('sha256').update(oldKeyRaw).digest();
+    const payload = JSON.parse(oldJson) as EncryptedPayload;
+    const iv = Buffer.from(payload.iv, 'base64');
+    const data = Buffer.from(payload.data, 'base64');
+    const tag = Buffer.from(payload.tag, 'base64');
+    const dec = createDecipheriv(ALGO, oldKey, iv);
+    dec.setAuthTag(tag);
+    const plain = Buffer.concat([dec.update(data), dec.final()]).toString('utf8');
+    return this.encryptForDb(plain);
+  }
 }

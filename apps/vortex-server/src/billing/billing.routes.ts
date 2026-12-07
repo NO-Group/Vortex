@@ -221,11 +221,18 @@ export function createBillingRoutes(ctx: AppContext): Router {
 
   // ── Invoices ───────────────────────────────────────────────────────────
 
-  /** GET /v1/billing/invoices/:id — HTML invoice for a transaction. */
+  /** GET /v1/billing/invoices/:id — HTML invoice (+ ?format=pdf via browser print). */
   router.get('/invoices/:id', auth, async (req, res, next) => {
     try {
       const invoice = await service.getInvoice(req.auth!.sub, req.params.id!);
       if (String(req.query.format) === 'json') return res.json(invoice);
+      if (String(req.query.format) === 'pdf') {
+        res.setHeader('content-type', 'text/html; charset=utf-8');
+        res.setHeader('content-disposition', `inline; filename=\"${invoice.invoiceNumber}.html\"`);
+        // Printable HTML — browser Save as PDF; true PDF via wkhtmltopdf is external
+        res.send(invoice.html);
+        return;
+      }
       res.setHeader('content-type', 'text/html; charset=utf-8');
       res.send(invoice.html);
     } catch (err) { next(err); }
