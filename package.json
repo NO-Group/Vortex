@@ -22,7 +22,8 @@
     "admin": "node scripts/admin-cli.mjs",
     "smoke": "npm run build && node scripts/e2e-smoke.mjs",
     "preview:stack": "node scripts/preview-stack.mjs",
-    "clean": "rm -rf packages/vortex-core/dist apps/vortex-server/dist apps/vortex-dashboard/dist"
+    "clean": "rm -rf packages/vortex-core/dist apps/vortex-server/dist apps/vortex-dashboard/dist",
+    "postinstall": "cp node_modules/libsodium-sumo/dist/modules-sumo-esm/libsodium-sumo.mjs node_modules/libsodium-wrappers-sumo/dist/modules-sumo-esm/libsodium-sumo.mjs 2>/dev/null || true"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",

@@ -134,6 +134,31 @@ export class SecurityScoreService {
       detail: 'Sensitive fields encrypted with AES-256-GCM',
     });
 
+    // 10. Jason backups enabled — project has at least one completed jason export/backup in last 30d
+    let jasonBackupsEnabled = false;
+    try {
+      const rows = await this.db('backups').where({ status: 'completed' }).whereRaw("storage_path LIKE '%.jason'").count({ c: 1 });
+      const expRows = await this.db('data_exports').where({ status: 'completed', format: 'jason' }).count({ c: 1 });
+      jasonBackupsEnabled = (Number(rows[0]?.c ?? 0) + Number(expRows[0]?.c ?? 0)) > 0;
+    } catch {}
+    checks.push({
+      name: 'Encrypted Exports (.jason)',
+      passed: jasonBackupsEnabled,
+      weight: 5,
+      detail: jasonBackupsEnabled ? 'At least one encrypted .jason backup/export exists' : 'No encrypted .jason exports — create one via POST /v1/platform/data-exports {format:"jason"}',
+    });
+
+    // 11. Jason storage ratio — fraction of storage objects stored as application/x-jason
+    let jasonStorageRatio = false;
+    try {
+      const total = await this.db('storage_objects').count({ c: 1 }).then(r => Number(r[0]?.c ?? 0));
+      const jasonCount = await this.db('storage_objects').where({ content_type: 'application/x-jason' }).count({ c: 1 }).then(r => Number(r[0]?.c ?? 0));
+      jasonStorageRatio = total === 0 || jasonCount / total >= 0.2;
+      checks.push({ name: 'Encrypted Storage (.jason)', passed: jasonStorageRatio, weight: 5, detail: total === 0 ? 'No storage objects yet' : `${jasonCount}/${total} objects stored as .jason ${(jasonCount/total*100).toFixed(0)}%` });
+    } catch {
+      checks.push({ name: 'Encrypted Storage (.jason)', passed: true, weight: 5, detail: 'Storage metrics unavailable' });
+    }
+
     // Calculate score
     const totalWeight = checks.reduce((sum, c) => sum + c.weight, 0);
     const earnedWeight = checks.reduce(

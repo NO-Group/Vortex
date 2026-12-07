@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vortex-jason"
+version = "1.0.0"
+description = "Vortex .jason secure container — Python reader for MessagePack+XChaCha20-Poly1305+Argon2id"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = ["pysodium>=0.7", "msgpack>=1.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vortex_jason*"]

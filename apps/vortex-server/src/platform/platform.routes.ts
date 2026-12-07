@@ -743,7 +743,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.post('/data-exports', validateBody(z.object({
     name: z.string().min(1),
-    format: z.enum(['json', 'csv', 'sql', 'parquet']),
+    format: z.enum(['json', 'csv', 'sql', 'parquet', 'jason']),
     tables: z.array(z.string()).min(1),
     projectId: z.string().optional(),
   })), async (req, res, next) => {

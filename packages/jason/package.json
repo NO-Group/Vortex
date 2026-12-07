@@ -1,0 +1,24 @@
+{
+  "name": "@vortex/jason",
+  "version": "1.0.0",
+  "description": "Vortex secure container .jason — MessagePack + XChaCha20-Poly1305 + Argon2id via libsodium. No custom crypto.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@msgpack/msgpack": "^3.1.0",
+    "libsodium-wrappers": "^0.8.4",
+    "libsodium-wrappers-sumo": "^0.7.16"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

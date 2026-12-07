@@ -7,7 +7,7 @@ const execAsync = promisify(exec);
 export class DataExportService {
   constructor(private readonly db: Knex, private readonly dbUrl: string) {}
 
-  async create(name: string, format: 'json' | 'csv' | 'sql' | 'parquet', tables: string[], projectId?: string) {
+  async create(name: string, format: 'json' | 'csv' | 'sql' | 'parquet' | 'jason', tables: string[], projectId?: string) {
     const [id] = await this.db('data_exports').insert({
       name,
       format,
@@ -63,12 +63,23 @@ export class DataExportService {
         return;
       }
 
-      // JSON — dump each table
+      // JSON / Jason — dump each table
       const ts = new Date().toISOString().replace(/[:.]/g, '-');
       for (const table of exp.tables) {
         const rows = await this.db(table).select('*');
         const fs = await import('node:fs/promises');
-        await fs.writeFile(`${exp.name}_${ts}_${table}.json`, JSON.stringify(rows, null, 2));
+        if (exp.format === 'jason') {
+          const { JasonService } = await import('./jason.service.js');
+          const svc = new JasonService(this.db);
+          // Password can be supplied via x-vortex-jason-password at creation (stored in exp.metadata if present), else server key
+          const pw = (exp as any).metadata?.jasonPassword ?? (exp as any).jason_password ?? null;
+          const jasonBytes = pw
+            ? await svc.sealExport(rows, pw)
+            : await svc.sealBackup(rows); // fallback to ENCRYPTION_KEY raw mode
+          await fs.writeFile(`${exp.name}_${ts}_${table}.jason`, Buffer.from(jasonBytes));
+        } else {
+          await fs.writeFile(`${exp.name}_${ts}_${table}.json`, JSON.stringify(rows, null, 2));
+        }
       }
 
       await this.db('data_exports').where({ id }).update({ status: 'completed' });
