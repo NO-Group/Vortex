@@ -41,6 +41,15 @@ export function createApiKeyRoutes(ctx: AppContext): Router {
     }
   });
 
+  /** POST /v1/api-keys/:id/rotate — rotate (create new + revoke old, same scopes). */
+  router.post('/:id/rotate', auth, async (req, res, next) => {
+    try {
+      const rotated = await service.rotate(req.auth!.sub, req.params.id!);
+      if (!rotated) return res.status(404).json({ error: 'API key not found' });
+      res.status(201).json({ apiKey: rotated });
+    } catch (err) { next(err); }
+  });
+
   /** DELETE /v1/api-keys/:id — revoke an API key. */
   router.delete('/:id', auth, async (req, res, next) => {
     try {

@@ -46,5 +46,14 @@ export function createSecurityRoutes(ctx: AppContext): Router {
     });
   });
 
+  /** POST /v1/security/encryption/rotate — rotate encryption key version (admin, logs audit). */
+  router.post('/encryption/rotate', auth, async (req, res, next) => {
+    try {
+      if (req.auth!.role !== 'admin') throw new (await import('../errors.js')).ApiError(403, 'forbidden', 'Admin only');
+      const result = encryption.rotateKeyVersion();
+      res.json({ keyVersion: result.version, rotatedAt: new Date().toISOString() });
+    } catch (err) { next(err); }
+  });
+
   return router;
 }

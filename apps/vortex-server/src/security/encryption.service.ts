@@ -108,4 +108,11 @@ export class EncryptionService {
   getAlgorithm(): string {
     return ALGO;
   }
+
+  /** Rotate key version (bumps version — caller must persist new ENCRYPTION_KEY externally). */
+  rotateKeyVersion(): { version: string } {
+    const next = String((parseInt(this.keyVersion, 10) || 1) + 1);
+    (this as any).keyVersion = next;
+    return { version: next };
+  }
 }

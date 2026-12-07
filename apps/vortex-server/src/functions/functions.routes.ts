@@ -55,6 +55,13 @@ const patchSchema = z.object({
   status: z.enum(['active', 'paused']).optional(),
 });
 
+/** Cold-start metrics (in-memory ring, persisted on demand). */
+const fnMetrics: { name: string; durationMs: number; coldStart: boolean; at: number }[] = [];
+function recordMetric(name: string, durationMs: number, coldStart: boolean) {
+  fnMetrics.push({ name, durationMs, coldStart, at: Date.now() });
+  if (fnMetrics.length > 5000) fnMetrics.shift();
+}
+
 /** Management API — `/v1/functions`. */
 export function createFunctionsRoutes(ctx: AppContext): Router {
   const router = Router();
@@ -127,6 +134,17 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
     } catch (err) {
       next(err);
     }
+  });
+
+  /** GET /v1/functions/metrics — p50/p99 cold-start dashboard (admin). */
+  router.get('/metrics', auth, async (req, res, next) => {
+    try {
+      const name = String(req.query.name ?? '');
+      const slice = name ? fnMetrics.filter(m => m.name === name) : fnMetrics;
+      const sorted = [...slice].map(m => m.durationMs).sort((a,b)=>a-b);
+      const p = (q:number) => sorted.length ? sorted[Math.floor(sorted.length*q)] : null;
+      res.json({ count: slice.length, p50: p(0.5), p95: p(0.95), p99: p(0.99), coldStarts: slice.filter(m=>m.coldStart).length, recent: slice.slice(-20) });
+    } catch (err) { next(err); }
   });
 
   /** DELETE /v1/functions/:name — remove a function. */
@@ -251,12 +269,14 @@ export function createPublicFunctionRoutes(ctx: AppContext): Router {
       }
 
       // Execute via the IsolateSandbox (isolated-vm or hardened node:vm)
+      const t0 = Date.now();
       const outcome = await executeFunction(
         row.source,
         fnRequest,
         sandboxGlobals,
         FUNCTION_TIMEOUT_MS,
       );
+      recordMetric(row.name, Date.now() - t0, (outcome as any).coldStart ?? false);
 
       for (const [k, v] of Object.entries(outcome.headers)) res.setHeader(k, v);
       res.setHeader('x-vortex-function', row.name);

@@ -30,6 +30,7 @@ export interface ApiKeyService {
   ): Promise<ApiKeyCreateResult>;
   list(userId: string): Promise<ApiKey[]>;
   revoke(userId: string, apiKeyId: string): Promise<boolean>;
+  rotate(userId: string, apiKeyId: string): Promise<(ApiKeyCreateResult & { rotatedFrom: string }) | null>;
   validate(
     key: string,
   ): Promise<{ userId: string; scopes: string[] | null } | null>;
@@ -88,6 +89,25 @@ export function createApiKeyService(db: Knex): ApiKeyService {
         .whereNull('revoked_at')
         .update({ revoked_at: db.fn.now() });
       return result > 0;
+    },
+
+    async rotate(userId, apiKeyId) {
+      const old = await db('vortex_api_keys')
+        .select('id', 'name', 'scopes')
+        .where('id', apiKeyId).where('user_id', userId).whereNull('revoked_at').first();
+      if (!old) return null;
+      const key = generateKey();
+      const keyHash = hashKey(key);
+      const keyPrefix = key.slice(0, KEY_PREFIX.length + 8);
+      const [row] = await db('vortex_api_keys').insert({
+        user_id: userId,
+        name: old.name,
+        key_prefix: keyPrefix,
+        key_hash: keyHash,
+        scopes: old.scopes ?? null,
+      }).returning(['id', 'name', 'key_prefix', 'scopes', 'created_at']);
+      await db('vortex_api_keys').where('id', old.id).update({ revoked_at: db.fn.now() });
+      return { id: row.id, name: row.name, key, key_prefix: row.key_prefix, scopes: row.scopes, created_at: row.created_at, rotatedFrom: old.id };
     },
 
     async validate(key) {
