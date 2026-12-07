@@ -41,6 +41,7 @@ export default function ApiKeysPage() {
   // Create form
   const [name, setName] = useState('');
   const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
+  const [keyType, setKeyType] = useState<'live' | 'publishable' | 'secret'>('live');
   const [busy, setBusy] = useState(false);
 
   // New key display
@@ -76,6 +77,7 @@ export default function ApiKeysPage() {
       const res = await api.post<{ apiKey: ApiKeyCreateResult }>('/v1/api-keys', {
         name: name.trim(),
         scopes: selectedScopes.length > 0 ? selectedScopes : undefined,
+        keyType,
       });
       setNewKey(res.apiKey);
       setName('');
@@ -144,6 +146,17 @@ export default function ApiKeysPage() {
                 placeholder="production-server"
                 maxLength={100}
               />
+            </div>
+            <div>
+              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Key Type</label>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                {(['live','publishable','secret'] as const).map(t => (
+                  <button key={t} type="button" onClick={()=>setKeyType(t)} style={{ padding:'6px 12px', fontSize:'11px', borderRadius:'20px', border:'1px solid', borderColor: keyType===t ? 'var(--vt-accent, #6366f1)' : 'var(--vt-border, rgba(255,255,255,0.1))', background: keyType===t ? 'var(--vt-accent-bg, rgba(99,102,241,0.15))' : 'transparent', color: keyType===t ? 'var(--vt-accent, #6366f1)' : 'var(--vt-text-dim, #9ca3af)', cursor:'pointer', fontFamily:'monospace' }}>{t === 'live' ? 'vortex_live_ (server)' : t === 'publishable' ? 'vortex_pk_ (anon/publishable)' : 'vortex_sk_ (secret/service)'}</button>
+                ))}
+              </div>
+              <div style={{ fontSize:'11px', color:'var(--vt-text-dim, #9ca3af)', marginTop:'6px' }}>
+                {keyType==='publishable' ? 'Publishable → role=anon, safe for browsers. Respects RLS. Use for frontends.' : keyType==='secret' ? 'Secret → role=service, full access. Never expose in browsers. Use for trusted servers.' : 'Live → role=apikey, scoped per user. General server-to-server.'}
+              </div>
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
@@ -216,6 +229,7 @@ export default function ApiKeysPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontWeight: 600, fontSize: '14px' }}>{key.name}</span>
+                      {(key as any).key_type && <Chip tone={(key as any).key_type==='publishable' ? 'green' : (key as any).key_type==='secret' ? 'coral' : 'cyan'}>{(key as any).key_type}</Chip>}
                       {key.scopes && key.scopes.length > 0 && (
                         <span style={{ display: 'flex', gap: '4px' }}>
                           {key.scopes.slice(0, 2).map((s) => (

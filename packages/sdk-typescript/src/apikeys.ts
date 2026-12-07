@@ -24,6 +24,8 @@ export class ApiKeys {
   async create(input: {
     name: string;
     scopes?: string[];
+    keyType?: 'live' | 'publishable' | 'secret';
+    appId?: string;
   }): Promise<ApiKeyCreateResult> {
     const { apiKey } = await this.http.request<{ apiKey: ApiKeyCreateResult }>(
       '/v1/api-keys',

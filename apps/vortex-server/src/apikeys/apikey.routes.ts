@@ -9,6 +9,8 @@ import type { TokenConfig } from '../auth/tokens.js';
 const createSchema = z.object({
   name: z.string().min(1).max(100),
   scopes: z.array(z.string()).optional(),
+  keyType: z.enum(['live', 'publishable', 'secret']).optional().default('live'),
+  appId: z.string().uuid().optional(),
 });
 
 /** `/v1/api-keys` — manage server-to-server API keys. */
@@ -24,6 +26,7 @@ export function createApiKeyRoutes(ctx: AppContext): Router {
         req.auth!.sub,
         req.body.name,
         req.body.scopes,
+        { keyType: req.body.keyType, appId: req.body.appId },
       );
       res.status(201).json({ apiKey: result });
     } catch (err) {

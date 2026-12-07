@@ -52,8 +52,9 @@ export function requireAuthWithApiKeys(db: Knex, config: TokenConfig) {
       return;
     }
 
-    // Try API key first if it has the Vortex key prefix
-    if (token.startsWith('vortex_live_')) {
+    // Try API key first if it has any Vortex key prefix (live/publishable/secret)
+    const isApiKey = token.startsWith('vortex_live_') || token.startsWith('vortex_pk_') || token.startsWith('vortex_sk_');
+    if (isApiKey) {
       apiKeyService.validate(token).then((result) => {
         if (!result) {
           next(ApiError.unauthorized('Invalid or revoked API key'));
@@ -66,7 +67,7 @@ export function requireAuthWithApiKeys(db: Knex, config: TokenConfig) {
         req.auth = {
           sub: result.userId,
           email: '',
-          role: 'apikey' as JwtClaims['role'],
+          role: result.role as JwtClaims['role'],
           iss: 'vortex-api-key',
           iat: Math.floor(Date.now() / 1000),
           exp: 0,
