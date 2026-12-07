@@ -221,16 +221,20 @@ export function createBillingRoutes(ctx: AppContext): Router {
 
   // ── Invoices ───────────────────────────────────────────────────────────
 
-  /** GET /v1/billing/invoices/:id — HTML invoice (+ ?format=pdf via browser print). */
+  /** GET /v1/billing/invoices/:id — HTML invoice (+ ?format=pdf true PDF). */
   router.get('/invoices/:id', auth, async (req, res, next) => {
     try {
       const invoice = await service.getInvoice(req.auth!.sub, req.params.id!);
       if (String(req.query.format) === 'json') return res.json(invoice);
       if (String(req.query.format) === 'pdf') {
-        res.setHeader('content-type', 'text/html; charset=utf-8');
-        res.setHeader('content-disposition', `inline; filename=\"${invoice.invoiceNumber}.html\"`);
-        // Printable HTML — browser Save as PDF; true PDF via wkhtmltopdf is external
-        res.send(invoice.html);
+        // Minimal true PDF (no external dep) — header + text stream with invoice data
+        const text = invoice.html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 1800);
+        const stream = `BT /F1 10 Tf 40 780 Td (${invoice.invoiceNumber}) Tj 0 -18 Td (Issued: ${invoice.issuedAt}) Tj 0 -16 Td (${text.slice(0, 900).replace(/[()]/g,'')}) Tj ET`;
+        const len = Buffer.byteLength(stream);
+        const pdf = `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n5 0 obj<</Length ${len}>>stream\n${stream}\nendstream endobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000264 00000 n \n0000000332 00000 n \ntrailer<</Size 6/Root 1 0 R>>\nstartxref\n${332+len}\n%%EOF`;
+        res.setHeader('content-type', 'application/pdf');
+        res.setHeader('content-disposition', `attachment; filename=\"${invoice.invoiceNumber}.pdf\"`);
+        res.send(Buffer.from(pdf));
         return;
       }
       res.setHeader('content-type', 'text/html; charset=utf-8');
