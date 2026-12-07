@@ -96,6 +96,10 @@ export class CronScheduler {
     if (this._tickCount % 5 === 0) {
       try { await this.enforceLifecycle(); } catch {}
     }
+    // E2E message auto-expiry: purge undelivered messages older than 30 days (expires_at)
+    if (this._tickCount % 60 === 0) {
+      try { await this.ctx.db('e2e_messages').where('expires_at', '<', this.ctx.db.fn.now()).del(); } catch {}
+    }
   }
 
   private async enforceLifecycle(): Promise<void> {

@@ -24,6 +24,7 @@ import { SecurityScore } from './security-score.js';
 import { Billing } from './billing.js';
 import { VCaptcha } from './vcaptcha.js';
 import { Platform } from './platform.js';
+import { Chat } from './chat.js';
 import type {
   AuthSession, LoginInput, SignupInput, TwoFactorChallenge,
   TableChangeHandler, PresenceHandler, BroadcastHandler, ReplayHandler, StatusHandler,
@@ -98,6 +99,7 @@ export class VortexClient {
   readonly billing: Billing;
   readonly vcaptcha: VCaptcha;
   readonly platform: Platform;
+  readonly chat: Chat;
 
   private rt: Realtime | null = null;
 
@@ -140,6 +142,7 @@ export class VortexClient {
     this.billing = new Billing(this.http);
     this.vcaptcha = new VCaptcha(this.http);
     this.platform = new Platform(this.http);
+    this.chat = new Chat(this.http);
   }
 
   /**

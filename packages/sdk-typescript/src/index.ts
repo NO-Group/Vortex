@@ -38,6 +38,7 @@ export { SecurityScore } from './security-score.js';
 export { Billing } from './billing.js';
 export { VCaptcha } from './vcaptcha.js';
 export { Platform } from './platform.js';
+export { Chat, type DecryptedMessage, type SecureStorage } from './chat.js';
 export { HttpClient, VortexApiError } from './http.js';
 
 export type {

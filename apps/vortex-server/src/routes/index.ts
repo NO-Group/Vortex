@@ -33,6 +33,7 @@ import { createSecurityRoutes } from '../security/security-score.routes.js';
 import { createBillingRoutes } from '../billing/billing.routes.js';
 import { createVCaptchaRoutes } from '../vcaptcha/vcaptcha.routes.js';
 import { createPlatformRoutes } from '../platform/platform.routes.js';
+import { createChatRoutes } from '../chat/chat.routes.js';
 
 /** Mount every /v1 API family onto one router. */
 export function createApiRouter(ctx: AppContext): Router {
@@ -70,5 +71,6 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/billing', createBillingRoutes(ctx));
   router.use('/vcaptcha', createVCaptchaRoutes(ctx));
   router.use('/platform', createPlatformRoutes(ctx));
+  router.use('/chat', createChatRoutes(ctx));
   return router;
 }
