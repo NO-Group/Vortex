@@ -191,6 +191,9 @@ public:
     Json listTransactions(int limit = 50);
     Json getSubscription();
     Json cancelSubscription();
+    Json getProration(const std::string& planName) { return client_->request("GET", "/v1/billing/proration?planName="+planName); }
+    Json getInvoice(const std::string& id) { return client_->request("GET", "/v1/billing/invoices/"+id); }
+    Json rotateApiKey(const std::string& id) { return client_->request("POST", "/v1/api-keys/"+id+"/rotate"); }
     Json getMe();
 
 private:

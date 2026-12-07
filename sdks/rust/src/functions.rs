@@ -51,4 +51,10 @@ impl Functions {
         req.send().await?.error_for_status()?;
         Ok(())
     }
+    pub async fn metrics(&self, name: Option<&str>) -> Result<Value, reqwest::Error> {
+        let url = if let Some(n) = name { format!("{}/v1/functions/metrics?name={}", self.base_url, n) } else { format!("{}/v1/functions/metrics", self.base_url) };
+        let mut req = self.http.get(url);
+        if let Some(t) = &self.token { req = req.bearer_auth(t); }
+        Ok(req.send().await?.error_for_status()?.json().await?)
+    }
 }

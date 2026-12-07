@@ -182,6 +182,11 @@ module VortexSDK
       @client.request(:post, "/functions/#{name}", data)
     end
 
+    def metrics(name = nil)
+      params = name ? { name: name } : nil
+      @client.request(:get, "/v1/functions/metrics", nil, params)
+    end
+
     def delete(name)
       @client.request(:delete, "/v1/functions/#{name}")
     end
@@ -231,6 +236,27 @@ module VortexSDK
 
     def cancel_subscription
       @client.request(:post, "/v1/billing/subscription/cancel")
+    end
+
+    def get_proration(plan_name)
+      @client.request(:get, "/v1/billing/proration", nil, { planName: plan_name })
+    end
+
+    def get_invoice(id, format: nil)
+      params = format ? { format: format } : nil
+      @client.request(:get, "/v1/billing/invoices/#{id}", nil, params)
+    end
+
+    def rotate_api_key(id)
+      @client.request(:post, "/v1/api-keys/#{id}/rotate")
+    end
+
+    def checkout_with_prorate(plan_name, email, success_url = nil, cancel_url = nil, prorate: false)
+      body = { planName: plan_name, email: email }
+      body[:successUrl] = success_url if success_url
+      body[:cancelUrl] = cancel_url if cancel_url
+      body[:prorate] = true if prorate
+      @client.request(:post, "/v1/billing/checkout", body)
     end
 
     def get_me

@@ -84,6 +84,9 @@ Commands:
   apps list                  List apps
   billing plans              List billing plans
   billing status             Show billing status
+  billing proration <plan>      Show proration for upgrade
+  billing invoice <id>         Show invoice
+  functions metrics [name]     Show function metrics
   admin sql <statement>      Run raw SQL (admin only)
   --help, -h                 Show this help
 `);
@@ -216,6 +219,16 @@ Commands:
     const client = this.loadClient();
 
     switch (sub) {
+      case 'proration': {
+        if (!rest[0]) throw new Error('Usage: vortex billing proration <planName>');
+        console.log(JSON.stringify(await client.getProration(rest[0]), null, 2));
+        break;
+      }
+      case 'invoice': {
+        if (!rest[0]) throw new Error('Usage: vortex billing invoice <id> [format]');
+        console.log(JSON.stringify(await client.getInvoice(rest[0], rest[1]), null, 2));
+        break;
+      }
       case 'plans': {
         const plans = await client.billing().listPlans();
         console.log(JSON.stringify(plans, null, 2));

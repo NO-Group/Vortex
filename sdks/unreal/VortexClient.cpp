@@ -371,6 +371,10 @@ void UVortexBillingService::CancelSubscription(FVortexResponse OnSuccess, FVorte
     Client->Request(TEXT("POST"), TEXT("/v1/billing/subscription/cancel"), TEXT(""), OnSuccess, OnError);
 }
 
+void UVortexBillingService::GetProration(const FString& PlanName, FVortexResponse OnSuccess, FVortexError OnError) { Client->Request(TEXT("GET"), FString::Printf(TEXT("/v1/billing/proration?planName=%s"), *FGenericPlatformHttp::UrlEncode(PlanName)), TEXT(""), OnSuccess, OnError); }
+void UVortexBillingService::GetInvoice(const FString& Id, const FString& Format, FVortexResponse OnSuccess, FVortexError OnError) { FString Q = Format.IsEmpty() ? TEXT("") : FString::Printf(TEXT("?format=%s"), *Format); Client->Request(TEXT("GET"), FString::Printf(TEXT("/v1/billing/invoices/%s%s"), *Id, *Q), TEXT(""), OnSuccess, OnError); }
+void UVortexBillingService::RotateApiKey(const FString& Id, FVortexResponse OnSuccess, FVortexError OnError) { Client->Request(TEXT("POST"), FString::Printf(TEXT("/v1/api-keys/%s/rotate"), *Id), TEXT(""), OnSuccess, OnError); }
+void UVortexBillingService::CheckoutWithProrate(const FString& PlanName, const FString& Email, const FString& SuccessUrl, const FString& CancelUrl, bool bProrate, FVortexResponse OnSuccess, FVortexError OnError) { FString Body = FString::Printf(TEXT("{\"planName\":\"%s\",\"email\":\"%s\""), *PlanName, *Email); if(!SuccessUrl.IsEmpty()) Body+=FString::Printf(TEXT(",\"successUrl\":\"%s\""), *SuccessUrl); if(!CancelUrl.IsEmpty()) Body+=FString::Printf(TEXT(",\"cancelUrl\":\"%s\""), *CancelUrl); if(bProrate) Body+=TEXT(",\"prorate\":true"); Body+=TEXT("}"); Client->Request(TEXT("POST"), TEXT("/v1/billing/checkout"), Body, OnSuccess, OnError); }
 void UVortexBillingService::GetMe(FVortexResponse OnSuccess, FVortexError OnError)
 {
     Client->Request(TEXT("GET"), TEXT("/v1/billing/me"), TEXT(""), OnSuccess, OnError);

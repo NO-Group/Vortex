@@ -1,6 +1,9 @@
 package vortex
 
-import "context"
+import (
+	"context"
+	"net/url"
+)
 
 type FunctionService struct{ c *Client }
 
@@ -51,4 +54,27 @@ func (f *FunctionService) Get(ctx context.Context, name string) (*Function, erro
 // Delete removes a function by name.
 func (f *FunctionService) Delete(ctx context.Context, name string) error {
 	return f.c.request(ctx, "DELETE", "/v1/functions/"+name, nil, nil)
+}
+
+type FunctionMetrics struct {
+	Buckets map[string]struct {
+		Count      int     `json:"count"`
+		P50        float64 `json:"p50"`
+		P95        float64 `json:"p95"`
+		P99        float64 `json:"p99"`
+		ColdStarts int     `json:"coldStarts"`
+	} `json:"buckets"`
+	Recent []struct {
+		Function  string  `json:"function"`
+		DurationMs float64 `json:"durationMs"`
+		ColdStart bool    `json:"coldStart"`
+	} `json:"recent"`
+}
+
+func (f *FunctionService) Metrics(ctx context.Context, name string) (*FunctionMetrics, error) {
+	q := ""
+	if name != "" { q = "?name=" + url.QueryEscape(name) }
+	var m FunctionMetrics
+	err := f.c.request(ctx, "GET", "/v1/functions/metrics"+q, nil, &m)
+	return &m, err
 }

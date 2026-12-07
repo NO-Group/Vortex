@@ -170,6 +170,11 @@ namespace Com.NoGroup.Vortex
             return _client.Request("POST", $"/functions/{name}", dataJson, onSuccess, onError);
         }
 
+        public IEnumerator Metrics(string name, Action<JsonObject> onSuccess, Action<int, string, string> onError)
+        {
+            var q = string.IsNullOrEmpty(name) ? "" : $"?name={Uri.EscapeDataString(name)}";
+            return _client.Request("GET", $"/v1/functions/metrics{q}", null, onSuccess, onError);
+        }
         public IEnumerator Delete(string name, Action<JsonObject> onSuccess, Action<int, string, string> onError)
         {
             return _client.Request("DELETE", $"/v1/functions/{name}", null, onSuccess, onError);
@@ -240,6 +245,19 @@ namespace Com.NoGroup.Vortex
             return _client.Request("POST", "/v1/billing/subscription/cancel", null, onSuccess, onError);
         }
 
+        public IEnumerator GetProration(string planName, Action<JsonObject> onSuccess, Action<int, string, string> onError)
+        {
+            return _client.Request("GET", $"/v1/billing/proration?planName={Uri.EscapeDataString(planName)}", null, onSuccess, onError);
+        }
+        public IEnumerator GetInvoice(string id, string format, Action<JsonObject> onSuccess, Action<int, string, string> onError)
+        {
+            var q = string.IsNullOrEmpty(format) ? "" : $"?format={Uri.EscapeDataString(format)}";
+            return _client.Request("GET", $"/v1/billing/invoices/{Uri.EscapeDataString(id)}{q}", null, onSuccess, onError);
+        }
+        public IEnumerator RotateApiKey(string id, Action<JsonObject> onSuccess, Action<int, string, string> onError)
+        {
+            return _client.Request("POST", $"/v1/api-keys/{Uri.EscapeDataString(id)}/rotate", null, onSuccess, onError);
+        }
         public IEnumerator GetMe(Action<JsonObject> onSuccess, Action<int, string, string> onError)
         {
             return _client.Request("GET", "/v1/billing/me", null, onSuccess, onError);

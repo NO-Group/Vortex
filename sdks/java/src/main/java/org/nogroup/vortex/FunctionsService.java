@@ -32,6 +32,11 @@ public class FunctionsService {
         return client.request("GET", "/v1/functions/" + name, null);
     }
 
+    public JSONObject metrics(String name) throws IOException {
+        String q = (name != null && !name.isEmpty()) ? "?name=" + java.net.URLEncoder.encode(name, "UTF-8") : "";
+        return client.request("GET", "/v1/functions/metrics" + q, null);
+    }
+
     public void delete(String name) throws IOException {
         client.request("DELETE", "/v1/functions/" + name, null);
     }

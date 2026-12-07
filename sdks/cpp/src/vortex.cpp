@@ -474,7 +474,7 @@ Json BillingService::cancelSubscription() {
     return client_->request("POST", "/v1/billing/subscription/cancel");
 }
 
-Json BillingService::getMe() { return client_->request("GET", "/v1/billing/me"); }
+Json BillingService::getProration(const std::string& planName) { return client->request("GET", "/v1/billing/proration?planName="+planName); }\n    json getInvoice(const std::string& id) { return client->request("GET", "/v1/billing/invoices/"+id); }\n    json rotateApiKey(const std::string& id) { return client->request("POST", "/v1/api-keys/"+id+"/rotate"); }\n    json getMe() { return client_->request("GET", "/v1/billing/me"); }
 
 // --- AdminService ---
 

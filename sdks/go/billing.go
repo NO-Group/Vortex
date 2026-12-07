@@ -1,6 +1,10 @@
 package vortex
 
-import "context"
+import (
+	"context"
+	"fmt"
+	"net/url"
+)
 
 type BillingService struct{ c *Client }
 
@@ -32,9 +36,14 @@ func (b *BillingService) ListPlans(ctx context.Context) ([]map[string]interface{
 }
 
 func (b *BillingService) Checkout(ctx context.Context, planName, email string, successURL, cancelURL string) (*CheckoutResult, error) {
-	body := map[string]string{"planName": planName, "email": email}
+	return b.CheckoutWithProrate(ctx, planName, email, successURL, cancelURL, false)
+}
+
+func (b *BillingService) CheckoutWithProrate(ctx context.Context, planName, email string, successURL, cancelURL string, prorate bool) (*CheckoutResult, error) {
+	body := map[string]interface{}{"planName": planName, "email": email}
 	if successURL != "" { body["successUrl"] = successURL }
 	if cancelURL != "" { body["cancelUrl"] = cancelURL }
+	if prorate { body["prorate"] = true }
 	var result CheckoutResult
 	err := b.c.request(ctx, "POST", "/v1/billing/checkout", body, &result)
 	return &result, err
@@ -63,3 +72,21 @@ func (b *BillingService) GetMe(ctx context.Context) (map[string]interface{}, err
 	err := b.c.request(ctx, "GET", "/v1/billing/me", nil, &result)
 	return result, err
 }
+func (b *BillingService) GetProration(ctx context.Context, planName string) (map[string]interface{}, error) {
+	var result map[string]interface{}
+	err := b.c.request(ctx, "GET", "/v1/billing/proration?planName="+url.QueryEscape(planName), nil, &result)
+	return result, err
+}
+
+func (b *BillingService) GetInvoice(ctx context.Context, id string) (map[string]interface{}, error) {
+	var result map[string]interface{}
+	err := b.c.request(ctx, "GET", "/v1/billing/invoices/"+url.PathEscape(id), nil, &result)
+	return result, err
+}
+
+func (b *BillingService) RotateApiKey(ctx context.Context, id string) (map[string]interface{}, error) {
+	var result map[string]interface{}
+	err := b.c.request(ctx, "POST", "/v1/api-keys/"+url.PathEscape(id)+"/rotate", nil, &result)
+	return result, err
+}
+
