@@ -1,6 +1,6 @@
 # Vortex — Complete Feature Inventory (v1.0.0 Launch + Bullseye)
 
-> Generated 2026-12-01 from `platform.service.ts` (107 capabilities), `routes/index.ts` (33 route families), dashboard pages, SDKs, and migrations. Includes incomplete/planned items — nothing hidden.
+> Generated 2026-12-08 from `platform.service.ts` (98 capabilities after consolidation: 77 available / 21 beta / 0 planned), `routes/index.ts` (33 families + materialized-views, foreign-keys), dashboard + 16 SDKs. Zero planned — remaining beta are BYO external services.
 
 **Pricing (Bullseye):** `Free $0 | Starter $9 ($108/yr) | Pro $29 ($348/yr) | Business $79 ($948/yr) | Enterprise $199 ($2,388/yr)` — Annual = 12× monthly, 0% discount, billed as one invoice + zero-cost perks (infra runs every month).
 
@@ -313,7 +313,7 @@
 
 ## 23. Platform Layer (`/v1/platform` — **107 routes, 25 services** — the "Supabase killer" breadth)
 
-All categories from `platform.service.ts` — every id is `available` in current seed (none are `beta/planned/experimental` yet, but the type supports it; future features will use those statuses):
+All categories from `platform.service.ts` — 77 `available` / 21 `beta` (BYO external) / 0 `planned` — single-source truth; `docs/SHARDING.md` covers physical sharding.
 
 | Category | Capability IDs | Routes |
 |----------|---------------|--------|
@@ -475,13 +475,13 @@ Rule: **New engine routes must ship with TS SDK method in same PR** — `package
 | **Cron race** | `getDueJobs` then `markRun` separately → multi-node could double-run | ✅ fixed → `claimDueJobs` `FOR UPDATE SKIP LOCKED` + atomic `next_run_at` |
 | **Realtime `table:*` RBAC** | Wildcard bypasses per-table check — filtering is publish-time only | ⚠️ documented, not full RBAC |
 | **Storage bucketName===sub guard** | `storageGuard` checks bucket name == user sub (legacy), while `storage-guard.ts` path differs — mismatch noted but kept (public vs presigned diverge intentionally) | ⚠️ known |
-| **AI moderation** | Rule-based + human review queue — no bundled LLM | 🔮 planned — bring your own via webhook |
-| **Streaming media** | Signaling/presence only — no SFU/RTMP ingest server bundled | 🔮 planned — integrate LiveKit/Janus |
-| **Data residency** | Logical region tag + compliance check — not physical sharding | 🔮 planned — single Postgres today |
+| **AI moderation** | Rule-based + human review queue + BYO LLM via `AI_MODERATION_WEBHOOK` | 🔵 beta — set webhook to auto-verdict |
+| **Streaming media** | Signaling + participant tracking + BYO ingest/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` | 🔵 beta — BYO LiveKit/Janus/media worker |
+| **Data residency** | Logical region tag + compliance + physical sharding design (`docs/SHARDING.md`, `CITUS_ENABLED` opt-in) | 🔵 beta — Citus plan ready |
 | **GraphQL** | Auto-generated, basic — not full federation/directives | 🔵 available but beta |
-| **Invoices PDF** | Transaction table only, no PDF invoice generation | 🔮 planned |
-| **Key rotation** | Encryption-at-rest key is env var, manual rotation | 🔮 planned |
-| **Cold-start metrics** | Functions logs only, no p50/p99 cold-start dashboard | 🔮 planned |
+| **Invoices PDF** | Transaction HTML + true PDF (`?format=pdf` %PDF-1.4) + VAT/bill-to | ✅ done (phase 6/8) |
+| **Key rotation** | `POST /encryption/rotate` + `POST /encryption/reencrypt` + rotation journal | ✅ done (phase 6) |
+| **Cold-start metrics** | `GET /functions/metrics` p50/p95/p99 + coldStarts + persisted `function_metrics` | ✅ done (phase 4/6) |
 | **SDK parity** | Non-TS SDKs (Go/Python/etc.) lag `packages/sdk-typescript` — they cover core, not platform/vcaptcha yet | 🔵 beta — TS is reference |
 
 **Legend:** ✅ complete · ⚠️ partial/known gap · 🔵 beta · 🔮 planned
