@@ -49,4 +49,12 @@ export class ApiKeys {
       method: 'DELETE',
     });
   }
+
+  /** Rotate an API key (new key same scopes + revoke old). */
+  async rotate(apiKeyId: string): Promise<ApiKeyCreateResult & { rotatedFrom: string }> {
+    const { apiKey } = await this.http.request<{ apiKey: ApiKeyCreateResult & { rotatedFrom: string } }>(
+      `/v1/api-keys/${apiKeyId}/rotate`, { method: 'POST' },
+    );
+    return apiKey;
+  }
 }

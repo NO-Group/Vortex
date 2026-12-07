@@ -64,6 +64,12 @@ export class Functions {
     await this.http.request(`/v1/functions/${name}`, { method: 'DELETE' });
   }
 
+  /** Get p50/p95/p99 cold-start metrics (admin). */
+  async metrics(name?: string): Promise<import('./types.js').FunctionMetrics> {
+    const q = name ? `?name=${encodeURIComponent(name)}` : '';
+    return this.http.request<import('./types.js').FunctionMetrics>(`/v1/functions/metrics${q}`);
+  }
+
   /**
    * Invoke a function over HTTP. Anonymous invocation (no auth header)
    * is allowed for deployed functions — the function receives the

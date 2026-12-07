@@ -92,6 +92,17 @@ export class Billing {
     });
   }
 
+  /** Get proration estimate when switching plans mid-period. */
+  async getProration(planName: string): Promise<import('./types.js').BillingProration> {
+    return this.http.request<import('./types.js').BillingProration>(`/v1/billing/proration?planName=${encodeURIComponent(planName)}`);
+  }
+
+  /** Get HTML invoice for a transaction (or JSON with ?format=json). */
+  async getInvoice(transactionId: string, format?: 'html' | 'json'): Promise<import('./types.js').BillingInvoice> {
+    const q = format ? `?format=${format}` : '';
+    return this.http.request<import('./types.js').BillingInvoice>(`/v1/billing/invoices/${transactionId}${q}`);
+  }
+
   /** Get the current user's plan, credits, and subscription summary. */
   async getMe(): Promise<UserBilling> {
     return this.http.request<UserBilling>('/v1/billing/me');

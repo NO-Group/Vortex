@@ -835,6 +835,35 @@ export interface CheckoutInput {
   email: string;
   successUrl?: string;
   cancelUrl?: string;
+  prorate?: boolean;
+}
+
+export interface BillingProration {
+  currentPlan: BillingPlan | null;
+  newPlan: BillingPlan;
+  periodDays: number;
+  remainingDays: number;
+  creditCents: number;
+  amountDueCents: number;
+}
+
+export interface BillingInvoice {
+  transaction: BillingTransaction;
+  plan: BillingPlan | null;
+  invoiceNumber: string;
+  issuedAt: string;
+  amountDue: number;
+  currency: string;
+  html: string;
+}
+
+export interface FunctionMetrics {
+  count: number;
+  p50: number | null;
+  p95: number | null;
+  p99: number | null;
+  coldStarts: number;
+  recent: { name: string; durationMs: number; coldStart: boolean; at: number }[];
 }
 
 // ── VCaptcha ─────────────────────────────────────────────────────────────
