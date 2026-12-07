@@ -12,6 +12,7 @@ const checkoutSchema = z.object({
   email: z.string().email(),
   successUrl: z.string().url().optional(),
   cancelUrl: z.string().url().optional(),
+  prorate: z.boolean().optional(),
 });
 
 const cancelSchema = z.object({});
@@ -204,6 +205,30 @@ export function createBillingRoutes(ctx: AppContext): Router {
     } catch (err) {
       next(err);
     }
+  });
+
+  // ── Proration ─────────────────────────────────────────────────────────
+
+  /** GET /v1/billing/proration?planName=pro — estimate credit when switching mid-period. */
+  router.get('/proration', auth, async (req, res, next) => {
+    try {
+      const planName = String(req.query.planName ?? '');
+      if (!planName) throw ApiError.badRequest('planName query required');
+      const proration = await service.getProration(req.auth!.sub, planName);
+      res.json(proration);
+    } catch (err) { next(err); }
+  });
+
+  // ── Invoices ───────────────────────────────────────────────────────────
+
+  /** GET /v1/billing/invoices/:id — HTML invoice for a transaction. */
+  router.get('/invoices/:id', auth, async (req, res, next) => {
+    try {
+      const invoice = await service.getInvoice(req.auth!.sub, req.params.id!);
+      if (String(req.query.format) === 'json') return res.json(invoice);
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      res.send(invoice.html);
+    } catch (err) { next(err); }
   });
 
   // ── Subscription ────────────────────────────────────────────────────
