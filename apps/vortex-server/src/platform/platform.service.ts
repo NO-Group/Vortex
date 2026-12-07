@@ -84,7 +84,7 @@ export class PlatformCapabilityRegistry {
 
       // 7. API
       { id: 'api.rest', category: 'api', name: 'REST API', status: 'available' },
-      { id: 'api.graphql', category: 'api', name: 'GraphQL', status: 'beta', metadata: { note: 'Auto-generated from REST — basic queries, no federation' } },
+      { id: 'api.graphql', category: 'api', name: 'GraphQL', status: 'beta', metadata: { note: 'Auto-generated from REST + BYO federation — set GRAPHQL_FEDERATION_URL to compose' } },
       { id: 'api.rpc', category: 'api', name: 'RPC Endpoints', status: 'available' },
       { id: 'api.versioning', category: 'api', name: 'API Versioning', status: 'available' },
       { id: 'api.idempotency', category: 'api', name: 'Idempotency', status: 'available' },
