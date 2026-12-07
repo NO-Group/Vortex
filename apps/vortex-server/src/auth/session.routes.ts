@@ -53,7 +53,7 @@ export function createSessionRoutes(ctx: AppContext): Router {
   /** POST /v1/auth/sessions/revoke-all — revoke all sessions (except current). */
   router.post('/revoke-all', auth, async (req, res, next) => {
     try {
-      const count = await sessions.revokeAll(req.auth!.sub);
+      const count = await sessions.revokeAll(req.auth!.sub, req.auth!.jti);
       res.json({ revoked: count });
     } catch (err) {
       next(err);

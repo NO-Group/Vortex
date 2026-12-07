@@ -73,7 +73,7 @@ export class CronScheduler {
     return this._tickCount;
   }
 
-  /** One tick: find due jobs and execute them. */
+  /** One tick: find due jobs and execute them with atomic claiming. */
   async tick(): Promise<void> {
     this._tickCount++;
     const now = new Date();
@@ -81,10 +81,10 @@ export class CronScheduler {
 
     let dueJobs: CronJobRow[];
     try {
-      dueJobs = await cron.getDueJobs(now);
+      dueJobs = await cron.claimDueJobs(now);
     } catch (err) {
       // eslint-disable-next-line no-console
-      console.error('[vortex] cron: failed to fetch due jobs:', err);
+      console.error('[vortex] cron: failed to claim due jobs:', err);
       return;
     }
 

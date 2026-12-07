@@ -13,7 +13,7 @@ import { createPublicStorageRoutes } from './storage/public.routes.js';
 import { createPublicFunctionRoutes } from './functions/functions.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { securityHeaders } from './middleware/security-headers.js';
-import { createAppResolverMiddleware } from './tenant/app-resolver.middleware.js';
+import { createAppResolverMiddleware, createTenantOwnershipGuard } from './tenant/app-resolver.middleware.js';
 
 /** Build the express application (factored out for testability). */
 export function createApp(ctx: AppContext): Express {
@@ -122,10 +122,15 @@ export function createApp(ctx: AppContext): Express {
     }
   });
 
+  // Stricter limiter for auth endpoints - brute force protection
+  app.use('/v1/auth', authLimiter);
   // Multi-tenant app resolver — extracts app context from X-App-ID header,
   // custom domain, or subdomain. Runs before routes so req.tenant is set.
   app.use(createAppResolverMiddleware(ctx.tenant));
-  // Rate-limited API surface — auth gets a stricter limit.
+  // Enforce owner-only X-App-ID after auth is available (req.auth populated by downstream requireAuth)
+  // This runs as middleware inside the /v1 router after authentication - we also add guard here for pre-auth downgrade
+  app.use(createTenantOwnershipGuard());
+  // Rate-limited API surface
   app.use('/v1', apiLimiter, createApiRouter(ctx));
 
   // Public static hosting for deployed apps: GET /apps/<name>/*

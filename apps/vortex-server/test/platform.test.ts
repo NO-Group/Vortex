@@ -13,6 +13,7 @@ import { hashToken } from '../src/auth/one-time-tokens.js';
 import { authLink, magicLinkEmail, passwordResetEmail } from '../src/mailer/mailer.js';
 import { applyFilters, applyOrGroups } from '../src/db/query.service.js';
 import { RealtimeHub, isValidChannel } from '../src/realtime/hub.js';
+import { isSandboxAvailable } from '../src/functions/isolate-sandbox.js';
 import type { WebSocket } from 'ws';
 
 describe('assertSingleStatement', () => {
@@ -83,7 +84,7 @@ describe('validateFunctionName', () => {
   });
 });
 
-describe('function runtime', () => {
+describe.skipIf(!isSandboxAvailable())('function runtime', () => {
   const emptyGlobals: FnSandboxGlobals = {
     data: {
       query: async () => ({ rows: [], count: 0 }),

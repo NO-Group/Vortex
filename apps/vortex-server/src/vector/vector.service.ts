@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { ApiError } from '../errors.js';
 
 export interface VectorCollection {
   id: string;
@@ -33,17 +34,20 @@ export interface VectorService {
   deleteCollection(userId: string, collectionId: string): Promise<boolean>;
 
   insert(
+    userId: string,
     collectionId: string,
     input: { itemId: string; vector: number[]; payload?: Record<string, unknown> },
   ): Promise<VectorItem>;
   upsert(
+    userId: string,
     collectionId: string,
     input: { itemId: string; vector: number[]; payload?: Record<string, unknown> },
   ): Promise<VectorItem>;
-  delete(collectionId: string, itemId: string): Promise<boolean>;
-  list(collectionId: string, limit?: number): Promise<VectorItem[]>;
+  delete(userId: string, collectionId: string, itemId: string): Promise<boolean>;
+  list(userId: string, collectionId: string, limit?: number): Promise<VectorItem[]>;
 
   search(
+    userId: string,
     collectionId: string,
     queryVector: number[],
     opts?: { limit?: number; filter?: Record<string, unknown> },
@@ -63,6 +67,14 @@ function cosineSimilarity(a: number[], b: number[]): number {
   }
   if (normA === 0 || normB === 0) return 0;
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+async function assertCollectionOwnership(db: Knex, userId: string, collectionId: string): Promise<void> {
+  const col = await db('vortex_vector_collections').where({ id: collectionId }).first();
+  if (!col) throw ApiError.notFound('Collection not found');
+  if (col.user_id !== userId) {
+    throw ApiError.forbidden('You do not own this collection');
+  }
 }
 
 export function createVectorService(db: Knex): VectorService {
@@ -94,7 +106,8 @@ export function createVectorService(db: Knex): VectorService {
       return result > 0;
     },
 
-    async insert(collectionId, input) {
+    async insert(userId, collectionId, input) {
+      await assertCollectionOwnership(db, userId, collectionId);
       const [row] = await db('vortex_vector_items').insert({
         collection_id: collectionId,
         item_id: input.itemId,
@@ -104,22 +117,31 @@ export function createVectorService(db: Knex): VectorService {
       return row;
     },
 
-    async upsert(collectionId, input) {
-      // Delete existing item with same item_id, then insert
+    async upsert(userId, collectionId, input) {
+      await assertCollectionOwnership(db, userId, collectionId);
       await db('vortex_vector_items')
         .where({ collection_id: collectionId, item_id: input.itemId })
         .delete();
-      return this.insert(collectionId, input);
+      // bypass second check to avoid double query - insert raw
+      const [row] = await db('vortex_vector_items').insert({
+        collection_id: collectionId,
+        item_id: input.itemId,
+        vector: input.vector,
+        payload: input.payload ?? null,
+      }).returning('*');
+      return row;
     },
 
-    async delete(collectionId, itemId) {
+    async delete(userId, collectionId, itemId) {
+      await assertCollectionOwnership(db, userId, collectionId);
       const result = await db('vortex_vector_items')
         .where({ collection_id: collectionId, item_id: itemId })
         .delete();
       return result > 0;
     },
 
-    async list(collectionId, limit = 100) {
+    async list(userId, collectionId, limit = 100) {
+      await assertCollectionOwnership(db, userId, collectionId);
       return db('vortex_vector_items')
         .select('*')
         .where({ collection_id: collectionId })
@@ -127,7 +149,8 @@ export function createVectorService(db: Knex): VectorService {
         .limit(limit);
     },
 
-    async search(collectionId, queryVector, opts = {}) {
+    async search(userId, collectionId, queryVector, opts = {}) {
+      await assertCollectionOwnership(db, userId, collectionId);
       const limit = opts.limit ?? 10;
       const items = await db('vortex_vector_items')
         .select('item_id', 'vector', 'payload')

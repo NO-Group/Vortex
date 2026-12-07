@@ -1,49 +1,26 @@
-import type { HttpClient } from './http.js';
+import { HttpClient } from './http.js';
+import type {
+  VCaptchaChallenge,
+  VCaptchaConfig,
+  VCaptchaSolution,
+  VCaptchaStats,
+  VCaptchaVerifyResult,
+} from './types.js';
 
-export type VCaptchaMode = 'sequence' | 'negative' | 'pattern';
-
-export interface VCaptchaChallenge {
-  challengeId: string;
-  mode: VCaptchaMode;
-  gridSize: number;
-  cellCount: number;
-  sequenceLength: number;
-  expiresAt: string;
-  patternName?: string;
-}
-
-export interface VCaptchaSolution {
-  challengeId: string;
-  clicks: number[];
-}
-
-export interface VCaptchaVerifyResult {
-  valid: boolean;
-  message: string;
-  newChallenge?: VCaptchaChallenge;
-}
-
-export interface VCaptchaConfig {
-  id: string;
-  enabled: boolean;
-  default_mode: VCaptchaMode;
-  default_grid_size: number;
-  default_sequence_length: number;
-  ttl_seconds: number;
-  require_on_signup: boolean;
-  require_on_login: boolean;
-  max_attempts: number;
-  updated_at: string;
-}
-
-export interface VCaptchaStats {
-  total: number;
-  solved: number;
-  failed: number;
-  expired: number;
-  active: number;
-}
-
+/**
+ * VCaptcha — temporal-spatial sequence recall captcha.
+ *
+ * The user watches cells light up in sequence on a grid, then reproduces
+ * the sequence by clicking. This tests cognition (working memory + spatial
+ * recall), not perception — immune to OCR, vision AI, and behavioral
+ * profiling.
+ *
+ * ```ts
+ * const challenge = await vortex.vcaptcha.challenge();
+ * // flash cells per challenge.mode / gridSize / sequenceLength
+ * const result = await vortex.vcaptcha.verify({ challengeId: challenge.challengeId, clicks });
+ * ```
+ */
 export class VCaptcha {
   constructor(private readonly http: HttpClient) {}
 
@@ -52,14 +29,9 @@ export class VCaptcha {
    *
    * Returns the grid dimensions and metadata. The correct sequence
    * is stored server-side and never exposed to the client.
-   *
-   * The client should:
-   * 1. Flash cells in random order on the grid (server has the answer)
-   * 2. Let the user click cells to reproduce the sequence
-   * 3. Call `verify()` with the clicked cell indices
    */
   async challenge(opts?: {
-    mode?: VCaptchaMode;
+    mode?: 'sequence' | 'negative' | 'pattern';
     gridSize?: number;
     sequenceLength?: number;
   }): Promise<VCaptchaChallenge> {
@@ -90,7 +62,9 @@ export class VCaptcha {
   }
 
   /** Update VCaptcha configuration (admin only). */
-  async updateConfig(patch: Partial<Omit<VCaptchaConfig, 'id' | 'updated_at'>>): Promise<VCaptchaConfig> {
+  async updateConfig(
+    patch: Partial<Omit<VCaptchaConfig, 'id' | 'updated_at'>>,
+  ): Promise<VCaptchaConfig> {
     const resp = await this.http.request<{ config: VCaptchaConfig }>('/v1/vcaptcha/config', {
       method: 'PATCH',
       body: patch,

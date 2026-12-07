@@ -30,6 +30,15 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Archives / native build artifacts
+*.tgz
+*.node
+
 # Vortex runtime chunks
 .vortex-chunks/
 secrets.env
