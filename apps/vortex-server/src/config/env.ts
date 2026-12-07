@@ -62,6 +62,8 @@ export interface ServerEnv {
   maxQueryCost: number | undefined;
   /** Log queries at or above this duration (ms) to the audit table. */
   slowQueryMs: number;
+  /** When true and maxQueryCost is set, EXPLAIN failure rejects the query (fail-closed). Default: false (fail-open + warn). */
+  governorFailClosed: boolean;
   /** FCM server key for push notifications (optional). */
   fcmServerKey: string | undefined;
   /** FCM HTTP v1: Firebase project ID. */
@@ -212,6 +214,8 @@ export function loadEnv(): ServerEnv {
     maxQueryCost: process.env.MAX_QUERY_COST ? Number(process.env.MAX_QUERY_COST) : undefined,
     /** Log queries at or above this duration (ms) to the audit table. */
     slowQueryMs: int('SLOW_QUERY_MS', 250),
+    /** When true, EXPLAIN failure while maxQueryCost is set rejects the query (fail-closed). Default false = fail-open + warn. */
+    governorFailClosed: bool('GOVERNOR_FAIL_CLOSED', false),
     /** FCM server key for push notifications (optional). */
     fcmServerKey: process.env.FCM_SERVER_KEY || undefined,
     fcmProjectId: process.env.FCM_PROJECT_ID || undefined,

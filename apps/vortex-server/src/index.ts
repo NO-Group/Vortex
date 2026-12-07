@@ -60,6 +60,7 @@ async function main(): Promise<void> {
     governor: new QueryGovernor(db, {
       maxCost: env.maxQueryCost,
       slowQueryMs: env.slowQueryMs,
+      failClosed: env.governorFailClosed,
     }),
     edgeCache: new EdgeCache({
       maxEntries: env.edgeCacheMaxEntries,
@@ -93,6 +94,16 @@ async function main(): Promise<void> {
     typing: new TypingService(db),
     tracing: new TracingService(db),
   };
+
+  // Seed the platform capability registry (idempotent upserts).
+  // Wrapped so a missing table (fresh DB without migrations) never
+  // blocks boot — the dashboard simply shows an empty registry.
+  try {
+    await ctx.platformRegistry.seed();
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn('[vortex] capability seed skipped:', (err as Error).message);
+  }
 
   // Create the cron scheduler with the real context, then attach it.
   const cronScheduler = new CronScheduler(ctx);
