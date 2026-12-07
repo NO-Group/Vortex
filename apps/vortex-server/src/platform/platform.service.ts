@@ -118,8 +118,8 @@ export class PlatformCapabilityRegistry {
 
       // 11. Streaming — signaling only (no SFU/media server bundled)
       { id: 'streaming.webrtc', category: 'streaming', name: 'WebRTC Support', status: 'beta', metadata: { note: 'Signaling only — bring LiveKit/Janus for SFU' } },
-      { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'planned', metadata: { note: 'Not yet — ingest server not bundled' } },
-      { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'planned', metadata: { note: 'Not yet — transcode/packager not bundled' } },
+      { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'beta', metadata: { note: 'BYO ingest — set STREAM_RTMP_WEBHOOK to provision ingestUrl on create' } },
+      { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'beta', metadata: { note: 'BYO packager — set STREAM_HLS_WORKER_URL to provision hlsUrl on create' } },
       { id: 'streaming.recording', category: 'streaming', name: 'Recording & Replay', status: 'beta', metadata: { note: 'Session signaling recorded — no media SFU' } },
 
       // 12. Analytics

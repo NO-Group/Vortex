@@ -22,8 +22,23 @@ export class StreamService {
     room: string | null,
     ownerId: string,
     metadata: Record<string, unknown> = {},
-  ): Promise<{ id: string }> {
+  ): Promise<{ id: string; ingestUrl?: string; hlsUrl?: string }> {
     const id = randomUUID();
+    // BYO media worker hooks — if configured, provision ingest/HLS URLs
+    let ingestUrl: string | undefined;
+    let hlsUrl: string | undefined;
+    if (type === 'rtmp' && process.env.STREAM_RTMP_WEBHOOK) {
+      try {
+        const r = await fetch(process.env.STREAM_RTMP_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessionId: id, room, ownerId, metadata }) });
+        const j: any = await r.json().catch(()=>({})); ingestUrl = j.ingestUrl; hlsUrl = j.hlsUrl;
+      } catch {}
+    }
+    if (type === 'hls' && process.env.STREAM_HLS_WORKER_URL) {
+      try {
+        const r = await fetch(`${process.env.STREAM_HLS_WORKER_URL}/provision`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessionId: id, room, ownerId }) });
+        const j: any = await r.json().catch(()=>({})); hlsUrl = j.hlsUrl;
+      } catch {}
+    }
     await this.db('stream_sessions').insert({
       id,
       type,
@@ -31,9 +46,9 @@ export class StreamService {
       owner_id: ownerId,
       participants: [ownerId],
       status: 'active',
-      metadata,
+      metadata: { ...metadata, ...(ingestUrl ? { ingestUrl } : {}), ...(hlsUrl ? { hlsUrl } : {}) },
     });
-    return { id };
+    return { id, ingestUrl, hlsUrl };
   }
 
   async getSession(id: string) {
