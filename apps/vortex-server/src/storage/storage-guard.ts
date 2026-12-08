@@ -100,13 +100,12 @@ export function checkAccess(
       return;
     }
 
-    // General bucket: enforce ownership. The bucket name must match the
-    // authenticated user's ID — this prevents any authenticated user from
-    // reading or writing to another user's private bucket.
-    const bucketName = match[1];
-    if (bucketName !== claims.sub) {
-      throw ApiError.forbidden('You can only access your own buckets');
-    }
+    // General bucket: ownership is enforced by BucketService (DB-backed —
+    // bucket.owner_id) and by the storage registry (object.ownerId) in the
+    // route handlers, not by bucket-name === user-id. Guard allows any
+    // authenticated user here; per-object checks in storage.routes.ts
+    // (registry.find → ownerId vs auth.sub) still apply. Public bucket
+    // write is already denied above.
     return;
   }
 

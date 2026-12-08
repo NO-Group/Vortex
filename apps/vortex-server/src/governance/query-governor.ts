@@ -71,7 +71,10 @@ export async function explainQuery(
     const result = await db.raw(`EXPLAIN (FORMAT JSON) ${sql}`, bindings as never[]);
     const rows = result?.rows ?? [];
     return extractPlan(rows[0]?.['QUERY PLAN']);
-  } catch {
+  } catch (err) {
+    // Log EXPLAIN failure for observability - caller decides fail-open vs fail-closed
+    // eslint-disable-next-line no-console
+    console.warn('[vortex] EXPLAIN failed:', (err as Error).message?.slice(0, 200));
     return null;
   }
 }
@@ -95,6 +98,8 @@ export class QueryGovernor {
       maxCost?: number;
       /** Log queries at or above this duration (ms). */
       slowQueryMs?: number;
+      /** When true and maxCost is set, EXPLAIN failure rejects the query (fail-closed). Default: false (fail-open + warn). */
+      failClosed?: boolean;
     } = {},
   ) {}
 
@@ -115,7 +120,13 @@ export class QueryGovernor {
 
   /** Throw when a plan breaches the configured ceiling. */
   enforce(plan: QueryPlan | null): void {
-    if (!plan || this.opts.maxCost === undefined) return;
+    if (this.opts.maxCost === undefined) return;
+    if (!plan) {
+      if (this.opts.failClosed) {
+        throw ApiError.tooExpensive(0, this.opts.maxCost, { plan: ['EXPLAIN failed — query rejected (GOVERNOR_FAIL_CLOSED=1)'] });
+      }
+      return;
+    }
     if (plan.cost !== null && plan.cost > this.opts.maxCost) {
       throw ApiError.tooExpensive(plan.cost, this.opts.maxCost, { plan: plan.summary });
     }

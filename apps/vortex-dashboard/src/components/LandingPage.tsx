@@ -895,11 +895,15 @@ function Architecture() {
 function Pricing({ onSignUp }: { onSignUp: () => void }) {
   const [annual, setAnnual] = useState(false);
 
+  // Gemini-corrected: annual is billed as 12× monthly (0% discount) for infra margin protection.
+  // Annual billing is a convenience (one invoice), not a 2-free-months giveaway.
+  // Perks that don't raise server cost are bundled instead of a discount.
   const plans = [
     {
       name: 'Free',
       monthly: '$0',
       annual: '$0',
+      billedYearly: null as string | null,
       period: '/mo',
       desc: 'For individuals and side projects getting started with Vortex.',
       features: [
@@ -909,13 +913,15 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
         '10K realtime events/day',
         'Community support',
       ],
+      annualPerks: [] as string[],
       cta: 'Start Free',
       highlight: false,
     },
     {
       name: 'Starter',
       monthly: '$9',
-      annual: '$8',
+      annual: '$9',
+      billedYearly: '$108 /yr',
       period: '/mo',
       desc: 'For developers building personal apps and experiments.',
       features: [
@@ -925,13 +931,15 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
         '100K realtime events/day',
         'Email support',
       ],
+      annualPerks: ['Billed yearly — one invoice', 'Early access to new features'],
       cta: 'Choose Starter',
       highlight: false,
     },
     {
       name: 'Pro',
       monthly: '$29',
-      annual: '$24',
+      annual: '$29',
+      billedYearly: '$348 /yr',
       period: '/mo',
       desc: 'For teams building production applications with Vortex.',
       features: [
@@ -943,13 +951,15 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
         'Custom domains',
         'Priority queue',
       ],
+      annualPerks: ['Billed yearly — one invoice', 'Priority feature requests', 'Custom domain badge'],
       cta: 'Choose Pro',
       highlight: true,
     },
     {
       name: 'Business',
       monthly: '$79',
-      annual: '$64',
+      annual: '$79',
+      billedYearly: '$948 /yr',
       period: '/mo',
       desc: 'For growing applications that need more power and scale.',
       features: [
@@ -962,13 +972,15 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
         'Webhook integrations',
         'SLA 99.9% uptime',
       ],
+      annualPerks: ['Billed yearly — one invoice', 'Extended 90-day log retention', 'Quarterly health check'],
       cta: 'Choose Business',
       highlight: false,
     },
     {
       name: 'Enterprise',
       monthly: '$199',
-      annual: '$165',
+      annual: '$199',
+      billedYearly: '$2,388 /yr',
       period: '/mo',
       desc: 'For high-traffic applications that need maximum performance.',
       features: [
@@ -982,6 +994,7 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
         'On-premise option',
         'SSO & SAML',
       ],
+      annualPerks: ['Billed yearly — one invoice', 'Dedicated onboarding', 'Annual architecture review'],
       cta: 'Contact Sales',
       highlight: false,
     },
@@ -991,7 +1004,8 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
     { q: 'Can I change or cancel my plan anytime?', a: "Yes. You can upgrade, downgrade, or cancel your plan at any time from your dashboard. Changes take effect immediately — if you downgrade, you'll see the credit applied to your next billing cycle." },
     { q: 'Is there really a free tier?', a: "Yes. The Free plan gives you 1 project with 1 GB of database, 1 GB of storage, and 10K realtime events per day. No credit card required to get started." },
     { q: 'What counts as a realtime event?', a: "A realtime event is any message pushed through the WebSocket hub — a database insert, update, delete, or a custom pub/sub message. Each event counts toward your daily quota, which resets every day." },
-    { q: 'Do you offer discounts for annual billing?', a: "Yes. Annual billing gives you roughly 17% off compared to monthly pricing. The toggle above lets you switch between monthly and annual anytime." },
+    { q: 'Do you offer discounts for annual billing?', a: "No — monthly and annual cost the same ($9, $29, $79, $199). Annual is $108 / $348 / $948 / $2,388 paid upfront so you get one invoice instead of 12, plus zero-cost perks like extended log retention and priority feature requests. We don't give away 2 months of compute/bandwidth/storage for free — infrastructure costs run every month." },
+    { q: 'Why does annual cost the same as 12 × monthly?', a: "Vortex is infrastructure — you consume compute, bandwidth, storage and DB every month you stay. Discounting annual by 17% means we absorb 2 months of server overhead for free. Annual billing is for convenience (one invoice, upfront commitment) with perks that don't raise our server bill, so margins stay healthy." },
     { q: 'What happens if I exceed my plan limits?', a: "We'll notify you when you're approaching your limits. You can upgrade at any time, or we can help you optimize your usage. We never cut off your production application without warning." },
     { q: 'Can I self-host instead of using the cloud?', a: "Yes. All paid plans can be self-hosted. Self-hosting gives you full control over your infrastructure with no per-seat or usage-based fees on the server side. See the Enterprise page for details." },
   ];
@@ -1005,19 +1019,22 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
           subtitle="Start free, upgrade when you need more. No hidden fees, no surprise bills. Cancel anytime."
         />
 
-        {/* Billing toggle */}
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <span className={`text-sm font-medium transition-colors ${!annual ? 'text-white' : 'text-white/40'}`}>Monthly</span>
-          <button
-            onClick={() => setAnnual(!annual)}
-            className="relative h-7 w-14 rounded-full bg-white/[0.06] transition-colors"
-            role="switch"
-            aria-checked={annual}
-          >
-            <span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-gradient-to-br from-spectrum-blue to-spectrum-cyan transition-all duration-300 ${annual ? 'left-8' : ''}`} />
-          </button>
-          <span className={`text-sm font-medium transition-colors ${annual ? 'text-white' : 'text-white/40'}`}>Annual</span>
-          <span className="rounded-full bg-interactive-success/10 px-2 py-0.5 text-xs font-medium text-interactive-success">Save 17%</span>
+        {/* Billing toggle — no discount: annual = 12 × monthly */}
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <div className="flex items-center justify-center gap-4">
+            <span className={`text-sm font-medium transition-colors ${!annual ? 'text-white' : 'text-white/40'}`}>Monthly</span>
+            <button
+              onClick={() => setAnnual(!annual)}
+              className="relative h-7 w-14 rounded-full bg-white/[0.06] transition-colors"
+              role="switch"
+              aria-checked={annual}
+            >
+              <span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-gradient-to-br from-spectrum-blue to-spectrum-cyan transition-all duration-300 ${annual ? 'left-8' : ''}`} />
+            </button>
+            <span className={`text-sm font-medium transition-colors ${annual ? 'text-white' : 'text-white/40'}`}>Annual</span>
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-white/60">One invoice · same rate</span>
+          </div>
+          <p className="text-center text-xs text-white/30">Annual = 12× monthly, paid upfront. No 17% giveaway — infra runs every month. Annual adds zero-cost perks instead.</p>
         </div>
 
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -1039,9 +1056,21 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
               )}
               <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
               <p className="mt-1 text-sm text-white/40">{plan.desc}</p>
-              <div className="mt-5 flex items-baseline gap-1">
-                <span className="text-gradient text-4xl font-bold">{annual ? plan.annual : plan.monthly}</span>
-                <span className="text-sm text-white/30">{plan.period}</span>
+              <div className="mt-5 flex flex-col gap-1">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-gradient text-4xl font-bold">{annual ? plan.annual : plan.monthly}</span>
+                  <span className="text-sm text-white/30">{plan.period}</span>
+                </div>
+                {annual && plan.billedYearly && (
+                  <span className="text-xs text-white/30">Billed {plan.billedYearly} yearly</span>
+                )}
+                {annual && plan.annualPerks.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {plan.annualPerks.map((perk) => (
+                      <span key={perk} className="rounded-full bg-spectrum-cyan/10 px-2 py-0.5 text-[10px] font-medium text-spectrum-cyan">+ {perk}</span>
+                    ))}
+                  </div>
+                )}
               </div>
               <ul className="mt-5 flex-1 space-y-2.5">
                 {plan.features.map((f) => (
@@ -1062,7 +1091,7 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
         </div>
 
         <p className="mt-12 text-center text-xs text-white/30">
-          All plans include SSL, global CDN, and automatic backups. Prices in USD, billed monthly or annually.
+          All plans include SSL, global CDN, and automatic backups. Prices in USD. Monthly and annual cost the same — annual is one upfront invoice (12× monthly) + zero-cost perks. No margin giveaway.
         </p>
 
         {/* Pricing FAQ */}
@@ -1641,7 +1670,7 @@ function Changelog() {
         '🎉 Official public launch of Vortex',
         '24-page marketing site: Home, Features, Architecture, Pricing, How to Use, FAQ, Changelog, Integrations, Compare, Security, Roadmap, Use Cases, Status, Contact, Community, Glossary, Tutorials, Blog, Case Studies, Open Source, Enterprise, Docs, Legal, 404',
         'Professional navbar with grouped dropdowns and mobile hamburger menu',
-        'Monthly/annual pricing toggle with 17% annual discount',
+        'Monthly/annual pricing toggle — annual = 12× monthly (same rate, one invoice) + zero-cost perks (no 17% margin giveaway)',
         'Pricing FAQ, scroll progress bar, back-to-top button, FAQ search filter',
         'Testimonials with category filters, footer newsletter signup',
         'Production deployment suite: Docker Compose, Caddy TLS, systemd auto-start, automated backups, health monitoring',

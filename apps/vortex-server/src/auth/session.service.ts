@@ -97,12 +97,13 @@ export class SessionService {
     return updated;
   }
 
-  /** Check if a session is still active. */
+  /** Check if a session is still active. Fails open if row doesn't exist (old token). */
   async isActive(sessionId: string): Promise<boolean> {
     const row = await this.db<SessionRow>('user_sessions')
       .where({ session_id: sessionId })
       .first();
-    return !!row && !row.revoked;
+    if (!row) return true; // no record yet = allow, ensure() will create it
+    return !row.revoked;
   }
 }
 

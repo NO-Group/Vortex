@@ -39,6 +39,26 @@ public class BillingService {
         return client.request("POST", "/v1/billing/subscription/cancel", null);
     }
 
+    public JSONObject getProration(String planName) throws IOException {
+        return client.request("GET", "/v1/billing/proration?planName=" + java.net.URLEncoder.encode(planName, "UTF-8"), null);
+    }
+
+    public JSONObject getInvoice(String id) throws IOException {
+        return client.request("GET", "/v1/billing/invoices/" + id, null);
+    }
+
+    public JSONObject rotateApiKey(String id) throws IOException {
+        return client.request("POST", "/v1/api-keys/" + id + "/rotate", null);
+    }
+
+    public JSONObject checkoutWithProrate(String planName, String email, String successUrl, String cancelUrl, boolean prorate) throws IOException {
+        JSONObject body = new JSONObject().put("planName", planName).put("email", email);
+        if (successUrl != null) body.put("successUrl", successUrl);
+        if (cancelUrl != null) body.put("cancelUrl", cancelUrl);
+        if (prorate) body.put("prorate", true);
+        return client.request("POST", "/v1/billing/checkout", body);
+    }
+
     public JSONObject getMe() throws IOException {
         return client.request("GET", "/v1/billing/me", null);
     }

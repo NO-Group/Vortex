@@ -241,6 +241,7 @@ public sealed class FunctionsService
     public Task<JsonElement> InvokeAsync(string name, object data) =>
         _client.RequestAsync<JsonElement>(HttpMethod.Post, $"functions/{name}", data);
 
+    public Task<JsonElement> MetricsAsync(string? name = null) => _client.RequestAsync<JsonElement>(HttpMethod.Get, "v1/functions/metrics" + (name != null ? $"?name={Uri.EscapeDataString(name)}" : ""), null);
     public Task DeleteAsync(string name) =>
         _client.RequestAsync(HttpMethod.Delete, $"v1/functions/{name}", null);
 }
@@ -291,6 +292,10 @@ public sealed class BillingService
     public Task<JsonElement> CancelSubscriptionAsync() =>
         _client.RequestAsync<JsonElement>(HttpMethod.Post, "v1/billing/subscription/cancel", null);
 
+    public Task<JsonElement> GetProrationAsync(string planName) => _client.RequestAsync<JsonElement>(HttpMethod.Get, $"v1/billing/proration?planName={Uri.EscapeDataString(planName)}", null);
+    public Task<JsonElement> GetInvoiceAsync(string id, string? format = null) => _client.RequestAsync<JsonElement>(HttpMethod.Get, $"v1/billing/invoices/{Uri.EscapeDataString(id)}" + (format != null ? $"?format={format}" : ""), null);
+    public Task<JsonElement> RotateApiKeyAsync(string id) => _client.RequestAsync<JsonElement>(HttpMethod.Post, $"v1/api-keys/{Uri.EscapeDataString(id)}/rotate", null);
+    public Task<JsonElement> CheckoutWithProrateAsync(string planName, string email, string? successUrl = null, string? cancelUrl = null, bool prorate = false) => _client.RequestAsync<JsonElement>(HttpMethod.Post, "v1/billing/checkout", new Dictionary<string, object> { ["planName"] = planName, ["email"] = email, ["successUrl"] = successUrl!, ["cancelUrl"] = cancelUrl!, ["prorate"] = prorate });
     public Task<JsonElement> GetMeAsync() =>
         _client.RequestAsync<JsonElement>(HttpMethod.Get, "v1/billing/me", null);
 }

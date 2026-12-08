@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { ApiError } from '../errors.js';
 import { MediaTransformService } from './media-transform.service.js';
@@ -36,7 +36,7 @@ const transformSchema = z.object({
  */
 export function createTransformRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const service = new MediaTransformService(ctx.db, getWebhookService(ctx));
   const registry = new StorageRegistry(ctx.db);
 

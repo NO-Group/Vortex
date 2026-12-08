@@ -292,6 +292,17 @@ export function DatabasePage() {
             (<span className="font-mono">users</span>, <span className="font-mono">table_permissions</span>,
             <span className="font-mono">storage_objects</span>) are protected from non-admin writes.
           </p>
+
+          {/* FK visualizer + Materialized views (admin) */}
+          <div className="glass p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">FK Cascade · Materialized Views</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <GlassButton onClick={async()=>{const r=await api.get<{foreignKeys:any[]}>('/v1/db/foreign-keys'); alert(r.foreignKeys.length? r.foreignKeys.map(f=>`${f.table}.${f.column} → ${f.foreign_table}.${f.foreign_column} (${f.delete_rule})`).join('\n') : 'No FKs yet');}}>Show FKs</GlassButton>
+              <GlassButton onClick={async()=>{const r=await api.get<{views:any[]}>('/v1/db/materialized-views'); alert(r.views.length? r.views.map(v=>v.matviewname).join(', ') : 'No materialized views');}}>List MVs</GlassButton>
+              <GlassButton onClick={async()=>{const n=prompt('View name (mv_ prefix added):'); const q=prompt('SELECT query:'); if(n&&q){await api.post('/v1/db/materialized-views',{name:n,query:q}); alert('Created mv_'+n);}}}>Create MV</GlassButton>
+              <GlassButton onClick={async()=>{const n=prompt('View name to refresh:'); if(n) {await api.post(`/v1/db/materialized-views/${n}/refresh`); alert('Refreshed '+n);}}}>Refresh MV</GlassButton>
+            </div>
+          </div>
         </div>
       </div>
 

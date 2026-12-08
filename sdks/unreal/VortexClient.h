@@ -200,6 +200,8 @@ public:
         FVortexResponse OnSuccess, FVortexError OnError);
 
     UFUNCTION(BlueprintCallable, Category = "Vortex|Functions")
+    void Metrics(const FString& Name, FVortexResponse OnSuccess, FVortexError OnError);
+    UFUNCTION(BlueprintCallable, Category = "Vortex|Functions")
     void Delete(const FString& Name, FVortexResponse OnSuccess, FVortexError OnError);
 
     UVortexClient* Client = nullptr;
@@ -252,6 +254,14 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Vortex|Billing")
     void CancelSubscription(FVortexResponse OnSuccess, FVortexError OnError);
 
+    UFUNCTION(BlueprintCallable, Category = "Vortex|Billing")
+    void GetProration(const FString& PlanName, FVortexResponse OnSuccess, FVortexError OnError);
+    UFUNCTION(BlueprintCallable, Category = "Vortex|Billing")
+    void GetInvoice(const FString& Id, const FString& Format, FVortexResponse OnSuccess, FVortexError OnError);
+    UFUNCTION(BlueprintCallable, Category = "Vortex|Billing")
+    void RotateApiKey(const FString& Id, FVortexResponse OnSuccess, FVortexError OnError);
+    UFUNCTION(BlueprintCallable, Category = "Vortex|Billing")
+    void CheckoutWithProrate(const FString& PlanName, const FString& Email, const FString& SuccessUrl, const FString& CancelUrl, bool bProrate, FVortexResponse OnSuccess, FVortexError OnError);
     UFUNCTION(BlueprintCallable, Category = "Vortex|Billing")
     void GetMe(FVortexResponse OnSuccess, FVortexError OnError);
 

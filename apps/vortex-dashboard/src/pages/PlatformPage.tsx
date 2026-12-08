@@ -6,6 +6,11 @@ import {
   LineChart, Line, Area, AreaChart,
 } from 'recharts';
 import { api } from '../lib/api.js';
+import { PlatformPanel, type PanelConfig } from './platform/PlatformPanel.js';
+import { CachePanel } from './platform/CachePanel.js';
+import { PhonePanel } from './platform/PhonePanel.js';
+import { TypingPanel } from './platform/TypingPanel.js';
+import { SeamsPage } from './platform/SeamsPage.js';
 
 interface Capability {
   id: string;
@@ -46,7 +51,9 @@ const CATEGORY_COLORS = [
   '#a855f7', '#ef4444', '#22c55e', '#eab308', '#64748b',
 ];
 
-export function PlatformPage() {
+// ── Overview tab (capability charts) ───────────────────────────────────
+
+function OverviewTab() {
   const [capabilities, setCapabilities] = useState<Capability[]>([]);
   const [summary, setSummary] = useState<CapabilitySummary | null>(null);
   const [eventStats, setEventStats] = useState<AnalyticsEventStat[]>([]);
@@ -81,31 +88,20 @@ export function PlatformPage() {
     return () => { alive = false; };
   }, []);
 
-  // ── Pie chart data: capability status distribution ──
   const statusData = summary?.byStatus
     ? Object.entries(summary.byStatus).map(([name, value]) => ({ name, value }))
     : [];
 
-  // ── Bar chart data: capabilities by category ──
   const categoryData = summary?.byCategory
     ? Object.entries(summary.byCategory).map(([name, value]) => ({ name, value }))
     : [];
 
-  // ── Line chart data: event counts over categories (simulated trend) ──
   const lineData = eventStats.map((e) => ({ name: e.eventName, count: e.count }));
 
-  // ── Queue bar chart ──
   const queueData = Object.entries(queueStats).map(([name, value]) => ({ name, value }));
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Platform Capabilities</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Unified engine layer — all 15 capability categories synchronized
-        </p>
-      </div>
-
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
@@ -346,6 +342,346 @@ export function PlatformPage() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+// ── Area tab configs ───────────────────────────────────────────────────
+
+const TABS: Array<{ key: string; label: string; config?: PanelConfig; custom?: 'cache' | 'phone' | 'typing' | 'seams' }> = [
+  { key: 'seams', label: 'Seams', custom: 'seams' },
+  { key: 'overview', label: 'Overview' },
+  {
+    key: 'orgs', label: 'Orgs',
+    config: {
+      title: 'Organizations', subtitle: 'Teams & membership.',
+      listPath: '/v1/platform/orgs', listKey: 'orgs',
+      createPath: '/v1/platform/orgs',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'Acme Inc' },
+        { name: 'slug', label: 'Slug', placeholder: 'acme' },
+      ],
+      idField: 'name',
+    },
+  },
+  {
+    key: 'docdb', label: 'DocDB',
+    config: {
+      title: 'Document DB', subtitle: 'Collections & documents.',
+      listPath: '/v1/platform/docdb/collections', listKey: 'collections',
+      createPath: '/v1/platform/docdb/collections',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'posts' },
+        { name: 'schema', label: 'Schema (JSON)', type: 'json', placeholder: '{"title":"string"}' },
+        { name: 'indexed', label: 'Indexed', type: 'checkbox' },
+      ],
+      deletePath: (r) => `/v1/platform/docdb/collections/${r.id}`,
+      idField: 'name',
+    },
+  },
+  {
+    key: 'procedures', label: 'Procedures',
+    config: {
+      title: 'Stored Procedures', subtitle: 'SQL functions you can call over HTTP.',
+      listPath: '/v1/platform/procedures', listKey: 'procedures',
+      createPath: '/v1/platform/procedures',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'count_users' },
+        { name: 'body', label: 'Body (SQL)', type: 'textarea', required: true, placeholder: 'SELECT count(*) FROM users' },
+        { name: 'language', label: 'Language', placeholder: 'sql' },
+      ],
+      deletePath: (r) => `/v1/platform/procedures/${r.name}`,
+      idField: 'name',
+    },
+  },
+  {
+    key: 'backups', label: 'Backups',
+    config: {
+      title: 'Backups', subtitle: 'Database backups & restore.',
+      listPath: '/v1/platform/backups', listKey: 'backups',
+      createPath: '/v1/platform/backups',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'nightly' },
+        { name: 'type', label: 'Type', type: 'select', options: ['full', 'incremental', 'logical'] },
+      ],
+      deletePath: (r) => `/v1/platform/backups/${r.id}`,
+      idField: 'name',
+    },
+  },
+  {
+    key: 'queue', label: 'Queue',
+    config: {
+      title: 'Job Queue', subtitle: 'Background jobs with retries & DLQ.',
+      listPath: '/v1/platform/queue/jobs', listKey: 'jobs',
+      createPath: '/v1/platform/queue/jobs',
+      createFields: [
+        { name: 'type', label: 'Type', required: true, placeholder: 'send-email' },
+        { name: 'payload', label: 'Payload (JSON)', type: 'json', required: true, placeholder: '{"to":"a@b.com"}' },
+        { name: 'queue', label: 'Queue', placeholder: 'default' },
+        { name: 'priority', label: 'Priority', type: 'number', placeholder: '5' },
+        { name: 'maxAttempts', label: 'Max attempts', type: 'number', placeholder: '3' },
+      ],
+    },
+  },
+  {
+    key: 'abac', label: 'ABAC',
+    config: {
+      title: 'ABAC Policies', subtitle: 'Attribute-based access control.',
+      listPath: '/v1/platform/abac/policies', listKey: 'policies',
+      createPath: '/v1/platform/abac/policies',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'owners-can-read' },
+        { name: 'table_name', label: 'Table', required: true, placeholder: 'notes' },
+        { name: 'action', label: 'Action', required: true, placeholder: 'select' },
+        { name: 'attributes', label: 'Attributes (JSON)', type: 'json', required: true, placeholder: '{"role":"admin"}' },
+        { name: 'condition', label: 'Condition (JSON)', type: 'json', required: true, placeholder: '{}' },
+        { name: 'effect', label: 'Effect', type: 'select', options: ['allow', 'deny'], required: true },
+        { name: 'priority', label: 'Priority', type: 'number', placeholder: '0' },
+      ],
+      deletePath: (r) => `/v1/platform/abac/policies/${r.id}`,
+      idField: 'name',
+    },
+  },
+  {
+    key: 'media', label: 'Media',
+    config: {
+      title: 'Media Jobs', subtitle: 'Thumbnails, transcode, resize, watermark.',
+      listPath: '/v1/platform/media/jobs', listKey: 'jobs',
+      createPath: '/v1/platform/media/jobs',
+      createFields: [
+        { name: 'type', label: 'Type', type: 'select', options: ['image', 'video', 'audio'], required: true },
+        { name: 'operation', label: 'Operation', type: 'select', options: ['thumbnail', 'transcode', 'extract_audio', 'compress', 'resize', 'watermark'], required: true },
+        { name: 'sourceUrl', label: 'Source URL', required: true, placeholder: 'https://…' },
+        { name: 'options', label: 'Options (JSON)', type: 'json', placeholder: '{"width":400}' },
+      ],
+      deletePath: (r) => `/v1/platform/media/jobs/${r.id}`,
+      idField: 'operation',
+    },
+  },
+  {
+    key: 'stream', label: 'Streaming',
+    config: {
+      title: 'Streaming', subtitle: 'WebRTC / RTMP / HLS sessions.',
+      listPath: '/v1/platform/stream/sessions', listKey: 'sessions',
+      createPath: '/v1/platform/stream/sessions',
+      createFields: [
+        { name: 'type', label: 'Type', type: 'select', options: ['webrtc', 'rtmp', 'hls'], required: true },
+        { name: 'room', label: 'Room', placeholder: 'lobby' },
+        { name: 'metadata', label: 'Metadata (JSON)', type: 'json', placeholder: '{}' },
+      ],
+    },
+  },
+  {
+    key: 'analytics', label: 'Analytics',
+    config: {
+      title: 'Analytics', subtitle: 'Track events, query activity.',
+      listPath: '/v1/platform/analytics/events', listKey: 'events',
+      createPath: '/v1/platform/analytics/track',
+      createFields: [
+        { name: 'eventType', label: 'Event type', required: true, placeholder: 'app_event' },
+        { name: 'eventName', label: 'Event name', required: true, placeholder: 'button_click' },
+        { name: 'metadata', label: 'Metadata (JSON)', type: 'json', placeholder: '{}' },
+      ],
+      createLabel: 'Track event',
+    },
+  },
+  {
+    key: 'quotas', label: 'Quotas',
+    config: {
+      title: 'Quotas', subtitle: 'Resource limits & metering.',
+      listPath: '/v1/platform/quotas', listKey: 'quotas',
+      createPath: '/v1/platform/quotas',
+      createFields: [
+        { name: 'projectId', label: 'Project ID', required: true },
+        { name: 'resource', label: 'Resource', required: true, placeholder: 'api_calls' },
+        { name: 'limit', label: 'Limit', type: 'number', required: true, placeholder: '10000' },
+        { name: 'period', label: 'Period', type: 'select', options: ['hour', 'day', 'month'] },
+      ],
+    },
+  },
+  {
+    key: 'exports', label: 'Exports',
+    config: {
+      title: 'Data Exports', subtitle: 'Export tables as JSON/CSV/SQL/Parquet.',
+      listPath: '/v1/platform/data-exports', listKey: 'exports',
+      createPath: '/v1/platform/data-exports',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'users-export' },
+        { name: 'format', label: 'Format', type: 'select', options: ['json', 'csv', 'sql', 'parquet'], required: true },
+        { name: 'tables', label: 'Tables (JSON array)', type: 'json', required: true, placeholder: '["users"]' },
+        { name: 'projectId', label: 'Project ID', placeholder: 'optional' },
+      ],
+      deletePath: (r) => `/v1/platform/data-exports/${r.id}`,
+      idField: 'name',
+    },
+  },
+  {
+    key: 'residency', label: 'Residency',
+    config: {
+      title: 'Data Residency', subtitle: 'Region pinning & compliance.',
+      listPath: '/v1/platform/data-residency', listKey: 'residency',
+      createPath: '/v1/platform/data-residency',
+      createFields: [
+        { name: 'projectId', label: 'Project ID', required: true },
+        { name: 'region', label: 'Region', required: true, placeholder: 'eu-west-1' },
+        { name: 'compliance', label: 'Compliance (JSON array)', type: 'json', required: true, placeholder: '["GDPR"]' },
+        { name: 'enforced', label: 'Enforced', type: 'checkbox' },
+      ],
+    },
+  },
+  {
+    key: 'lifecycle', label: 'Lifecycle',
+    config: {
+      title: 'Lifecycle Policies', subtitle: 'Retain / archive / delete / tier rules.',
+      listPath: '/v1/platform/lifecycle/policies', listKey: 'policies',
+      createPath: '/v1/platform/lifecycle/policies',
+      createFields: [
+        { name: 'resource', label: 'Resource', required: true, placeholder: 'storage_objects' },
+        { name: 'action', label: 'Action', type: 'select', options: ['retain', 'archive', 'delete', 'tier'], required: true },
+        { name: 'conditions', label: 'Conditions (JSON)', type: 'json', required: true, placeholder: '{"older_than_days":90}' },
+        { name: 'enabled', label: 'Enabled', type: 'checkbox' },
+      ],
+      deletePath: (r) => `/v1/platform/lifecycle/policies/${r.id}`,
+      idField: 'resource',
+    },
+  },
+  { key: 'cache', label: 'Cache', custom: 'cache' },
+  {
+    key: 'cdn', label: 'CDN',
+    config: {
+      title: 'CDN', subtitle: 'CDN configs & cache rules.',
+      listPath: '/v1/platform/cdn/configs', listKey: 'configs',
+      createPath: '/v1/platform/cdn/configs',
+      createFields: [
+        { name: 'name', label: 'Name', required: true, placeholder: 'main-cdn' },
+        { name: 'provider', label: 'Provider', required: true, placeholder: 'cloudflare' },
+        { name: 'origin', label: 'Origin', required: true, placeholder: 'https://origin.example.com' },
+        { name: 'cacheTtl', label: 'Cache TTL (s)', type: 'number', placeholder: '3600' },
+        { name: 'enabled', label: 'Enabled', type: 'checkbox' },
+      ],
+      deletePath: (r) => `/v1/platform/cdn/configs/${r.id}`,
+      idField: 'name',
+    },
+  },
+  {
+    key: 'tracing', label: 'Tracing',
+    config: {
+      title: 'Tracing', subtitle: 'Distributed traces.',
+      listPath: '/v1/platform/tracing/traces', listKey: 'traces',
+      createPath: '/v1/platform/tracing/traces',
+      createFields: [
+        { name: 'service', label: 'Service', required: true, placeholder: 'api' },
+        { name: 'operation', label: 'Operation', required: true, placeholder: 'checkout' },
+        { name: 'attributes', label: 'Attributes (JSON)', type: 'json', placeholder: '{}' },
+      ],
+    },
+  },
+  { key: 'typing', label: 'Typing', custom: 'typing' },
+  {
+    key: 'ai', label: 'AI',
+    config: {
+      title: 'AI Moderation', subtitle: 'Content moderation queue, tags & recommendations.',
+      listPath: '/v1/platform/ai/moderation', listKey: 'items',
+      createPath: '/v1/platform/ai/moderation/submit',
+      createFields: [
+        { name: 'contentType', label: 'Content type', required: true, placeholder: 'post' },
+        { name: 'contentId', label: 'Content ID', required: true },
+        { name: 'content', label: 'Content', type: 'textarea', required: true },
+      ],
+      createLabel: 'Submit for moderation',
+    },
+  },
+  {
+    key: 'notifications', label: 'Notifs',
+    config: {
+      title: 'Notifications (ext)', subtitle: 'Preferences & queued deliveries.',
+      listPath: '/v1/platform/notifications/queue', listKey: 'notifications',
+      createPath: '/v1/platform/notifications/enqueue',
+      createFields: [
+        { name: 'eventType', label: 'Event type', required: true, placeholder: 'welcome' },
+        { name: 'payload', label: 'Payload (JSON)', type: 'json', required: true, placeholder: '{}' },
+        { name: 'priority', label: 'Priority', type: 'number', placeholder: '5' },
+      ],
+      createLabel: 'Enqueue notification',
+    },
+  },
+  { key: 'phone', label: 'Phone', custom: 'phone' },
+  {
+    key: 'passkeys', label: 'Passkeys',
+    config: {
+      title: 'Passkeys', subtitle: 'WebAuthn credentials for this account.',
+      listPath: '/v1/platform/passkeys', listKey: 'passkeys',
+      deletePath: (r) => `/v1/platform/passkeys/${r.id}`,
+      idField: 'credentialId',
+    },
+  },
+  {
+    key: 'search', label: 'Search',
+    config: {
+      title: 'Search Ranking', subtitle: 'Field weights & trending.',
+      listPath: '/v1/platform/search/ranking', listKey: 'rankings',
+      createPath: '/v1/platform/search/ranking',
+      createFields: [
+        { name: 'index', label: 'Index', required: true, placeholder: 'posts' },
+        { name: 'field', label: 'Field', required: true, placeholder: 'title' },
+        { name: 'weight', label: 'Weight', type: 'number', required: true, placeholder: '2' },
+        { name: 'boost', label: 'Boost', type: 'number', placeholder: '1' },
+      ],
+    },
+  },
+  {
+    key: 'idempotency', label: 'Idempotency',
+    config: {
+      title: 'Idempotency Keys', subtitle: 'Keys for safe retries (read-only).',
+      listPath: '/v1/platform/idempotency', listKey: 'keys',
+    },
+  },
+];
+
+// ── Page shell ─────────────────────────────────────────────────────────
+
+export function PlatformPage() {
+  const [tab, setTab] = useState('overview');
+  const active = TABS.find((t) => t.key === tab) ?? TABS[0]!;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-white">Platform</h1>
+        <p className="mt-1 text-sm text-slate-400">
+          Capability layer — 25 services, 107 routes. One console for the whole backend.
+        </p>
+      </div>
+
+      <div
+        style={{
+          display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '4px',
+          scrollbarWidth: 'thin',
+        }}
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            style={{
+              whiteSpace: 'nowrap', padding: '6px 14px', borderRadius: '999px',
+              fontSize: '12px', fontWeight: 500, cursor: 'pointer',
+              border: '1px solid rgba(255,255,255,0.1)',
+              background: tab === t.key ? 'rgba(94,140,255,0.18)' : 'rgba(255,255,255,0.04)',
+              color: tab === t.key ? '#93c5fd' : '#94a3b8',
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' && <OverviewTab />}
+      {active.custom === 'cache' && <CachePanel />}
+      {active.custom === 'phone' && <PhonePanel />}
+      {active.custom === 'typing' && <TypingPanel />}
+      {active.custom === 'seams' && <SeamsPage />}
+      {active.config && <PlatformPanel config={active.config} />}
     </div>
   );
 }

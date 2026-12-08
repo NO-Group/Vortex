@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { RbacService } from './rbac.js';
 import { QueryService } from './query.service.js';
@@ -122,7 +122,7 @@ const createTableSchema = z.object({
 
 export function createDbRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
 
   // v0.7: queries run through compiled row policies and, when a cost ceiling
   // is configured, are EXPLAINed before they're allowed to execute.
@@ -299,6 +299,58 @@ export function createDbRoutes(ctx: AppContext): Router {
     } catch (err) {
       next(err);
     }
+  });
+
+  // ── Materialized views ───────────────────────────────────────────────
+  const createViewSchema = z.object({ name: z.string().min(2).max(63).regex(/^[a-z_][a-z0-9_]*$/i), query: z.string().min(10).max(8000) });
+  router.get('/materialized-views', auth, async (_req, res, next) => {
+    try {
+      const rows = await ctx.db.raw<{rows: Array<{matviewname: string, definition: string}>}>(`SELECT matviewname, definition FROM pg_matviews WHERE schemaname='public' ORDER BY matviewname`);
+      res.json({ views: rows.rows });
+    } catch (err) { next(err); }
+  });
+  router.post('/materialized-views', auth, validateBody(createViewSchema), async (req, res, next) => {
+    try {
+      if (req.auth!.role !== 'admin') throw ApiError.forbidden('Admin only');
+      const name = req.body.name.toLowerCase();
+      const viewName = `mv_${name}`;
+      // Only allow SELECT queries — prevent DDL injection via query
+      const q = req.body.query.trim();
+      if (!/^select\s/i.test(q) || /;\s*(drop|delete|insert|update|create|alter)\s/i.test(q)) throw ApiError.badRequest('Query must be a single SELECT (no semicolon + DDL/DML)');
+      await ctx.db.raw(`CREATE MATERIALIZED VIEW IF NOT EXISTS "${viewName}" AS ${q}`);
+      await ctx.db.raw(`CREATE UNIQUE INDEX IF NOT EXISTS "${viewName}_pk" ON "${viewName}" (id)`);
+      res.status(201).json({ view: viewName });
+    } catch (err) { next(err); }
+  });
+  router.post('/materialized-views/:name/refresh', auth, async (req, res, next) => {
+    try {
+      if (req.auth!.role !== 'admin') throw ApiError.forbidden('Admin only');
+      const name = req.params.name!.toLowerCase();
+      if (!/^[a-z_][a-z0-9_]*$/.test(name)) throw ApiError.badRequest('Invalid view name');
+      await ctx.db.raw(`REFRESH MATERIALIZED VIEW CONCURRENTLY "${name}"`);
+      res.json({ refreshed: name });
+    } catch (err) { next(err); }
+  });
+  router.delete('/materialized-views/:name', auth, async (req, res, next) => {
+    try {
+      if (req.auth!.role !== 'admin') throw ApiError.forbidden('Admin only');
+      await ctx.db.raw(`DROP MATERIALIZED VIEW IF EXISTS "${req.params.name!}"`);
+      res.status(204).end();
+    } catch (err) { next(err); }
+  });
+
+  // FK cascade visualizer
+  router.get('/foreign-keys', auth, async (_req, res, next) => {
+    try {
+      const rows = await ctx.db.raw<{rows: Array<{table: string, column: string, foreign_table: string, foreign_column: string, delete_rule: string}>}>(`
+        SELECT tc.table_name as table, kcu.column_name as column, ccu.table_name as foreign_table, ccu.column_name as foreign_column, rc.delete_rule
+        FROM information_schema.table_constraints tc
+        JOIN information_schema.key_column_usage kcu ON tc.constraint_name=kcu.constraint_name AND tc.table_schema=kcu.table_schema
+        JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name=tc.constraint_name
+        JOIN information_schema.referential_constraints rc ON rc.constraint_name=tc.constraint_name
+        WHERE tc.constraint_type='FOREIGN KEY' AND tc.table_schema='public'`);
+      res.json({ foreignKeys: rows.rows });
+    } catch (err) { next(err); }
   });
 
   /** GET /v1/db/:table/schema — get column definitions for a table. */

@@ -835,4 +835,99 @@ export interface CheckoutInput {
   email: string;
   successUrl?: string;
   cancelUrl?: string;
+  prorate?: boolean;
+}
+
+export interface BillingProration {
+  currentPlan: BillingPlan | null;
+  newPlan: BillingPlan;
+  periodDays: number;
+  remainingDays: number;
+  creditCents: number;
+  amountDueCents: number;
+}
+
+export interface BillingInvoice {
+  transaction: BillingTransaction;
+  plan: BillingPlan | null;
+  invoiceNumber: string;
+  issuedAt: string;
+  amountDue: number;
+  currency: string;
+  html: string;
+}
+
+export interface FunctionMetrics {
+  count: number;
+  p50: number | null;
+  p95: number | null;
+  p99: number | null;
+  coldStarts: number;
+  recent: { name: string; durationMs: number; coldStart: boolean; at: number }[];
+}
+
+// ── VCaptcha ─────────────────────────────────────────────────────────────
+
+export type VCaptchaMode = 'sequence' | 'negative' | 'pattern';
+
+export interface VCaptchaChallenge {
+  challengeId: string;
+  mode: VCaptchaMode;
+  gridSize: number;
+  cellCount: number;
+  sequenceLength: number;
+  expiresAt: string;
+  patternName?: string;
+}
+
+export interface VCaptchaSolution {
+  challengeId: string;
+  clicks: number[];
+}
+
+export interface VCaptchaVerifyResult {
+  valid: boolean;
+  message: string;
+  newChallenge?: VCaptchaChallenge;
+}
+
+export interface VCaptchaConfig {
+  id: string;
+  enabled: boolean;
+  default_mode: VCaptchaMode;
+  default_grid_size: number;
+  default_sequence_length: number;
+  ttl_seconds: number;
+  require_on_signup: boolean;
+  require_on_login: boolean;
+  max_attempts: number;
+  updated_at: string;
+}
+
+export interface VCaptchaStats {
+  total: number;
+  solved: number;
+  failed: number;
+  expired: number;
+  active: number;
+}
+
+// ── Platform (capability layer) ──────────────────────────────────────────
+
+/** Generic platform row (server returns Knex rows in snake_case). */
+export type PlatformRecord = Record<string, unknown>;
+
+export interface PlatformCapability {
+  id: string;
+  category: string;
+  name: string;
+  status: 'available' | 'beta' | 'planned' | 'experimental';
+  version?: string | null;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface CapabilitySummary {
+  total: number;
+  byCategory: Record<string, number>;
+  byStatus: Record<string, number>;
 }

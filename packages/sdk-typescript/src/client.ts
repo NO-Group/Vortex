@@ -22,6 +22,10 @@ import { Sessions } from './sessions.js';
 import { PasswordSecurity } from './password-security.js';
 import { SecurityScore } from './security-score.js';
 import { Billing } from './billing.js';
+import { VCaptcha } from './vcaptcha.js';
+import { Platform } from './platform.js';
+import { Chat } from './chat.js';
+import { Jason } from './jason.js';
 import type {
   AuthSession, LoginInput, SignupInput, TwoFactorChallenge,
   TableChangeHandler, PresenceHandler, BroadcastHandler, ReplayHandler, StatusHandler,
@@ -94,6 +98,10 @@ export class VortexClient {
   readonly passwordSecurity: PasswordSecurity;
   readonly securityScore: SecurityScore;
   readonly billing: Billing;
+  readonly vcaptcha: VCaptcha;
+  readonly platform: Platform;
+  readonly chat: Chat;
+  readonly jason: Jason;
 
   private rt: Realtime | null = null;
 
@@ -134,6 +142,10 @@ export class VortexClient {
     this.passwordSecurity = new PasswordSecurity(this.http);
     this.securityScore = new SecurityScore(this.http);
     this.billing = new Billing(this.http);
+    this.vcaptcha = new VCaptcha(this.http);
+    this.platform = new Platform(this.http);
+    this.chat = new Chat(this.http);
+    this.jason = new Jason(this.http);
   }
 
   /**

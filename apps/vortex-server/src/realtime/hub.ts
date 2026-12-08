@@ -163,6 +163,10 @@ export class RealtimeHub {
    * Fan a table-change out to `table:<name>` and `table:*` subscribers.
    * Each channel records its own sequence number, so a client resuming on
    * `table:notes` and one resuming on `table:*` both get a correct cursor.
+   *
+   * Row-level filtering: if change rows have owner-scoped data, per-client
+   * filtering happens at the ws.server layer before delivery. Hub remains
+   * transport-only for performance; ws.server holds the authz context.
    */
   publishTableChange(change: TableChange): number {
     const base: Omit<TableChangeMessage, 'seq'> = {

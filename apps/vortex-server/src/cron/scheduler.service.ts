@@ -73,7 +73,7 @@ export class CronScheduler {
     return this._tickCount;
   }
 
-  /** One tick: find due jobs and execute them. */
+  /** One tick: find due jobs and execute them with atomic claiming + lifecycle enforcement. */
   async tick(): Promise<void> {
     this._tickCount++;
     const now = new Date();
@@ -81,16 +81,51 @@ export class CronScheduler {
 
     let dueJobs: CronJobRow[];
     try {
-      dueJobs = await cron.getDueJobs(now);
+      dueJobs = await cron.claimDueJobs(now);
     } catch (err) {
       // eslint-disable-next-line no-console
-      console.error('[vortex] cron: failed to fetch due jobs:', err);
+      console.error('[vortex] cron: failed to claim due jobs:', err);
       return;
     }
 
     for (const job of dueJobs) {
       await this.executeJobRow(job);
     }
+
+    // Opportunistic lifecycle enforcement every ~5 ticks (5 min) — storage TTLs
+    if (this._tickCount % 5 === 0) {
+      try { await this.enforceLifecycle(); } catch {}
+    }
+    // E2E message auto-expiry: purge undelivered messages older than 30 days (expires_at)
+    if (this._tickCount % 60 === 0) {
+      try { await this.ctx.db('e2e_messages').where('expires_at', '<', this.ctx.db.fn.now()).del(); } catch {}
+    }
+  }
+
+  private async enforceLifecycle(): Promise<void> {
+    try {
+      const policies: any[] = await this.ctx.db('lifecycle_policies').where({ enabled: true });
+      for (const p of policies) {
+        const cond: any = typeof p.conditions === 'string' ? JSON.parse(p.conditions) : p.conditions;
+        const maxAgeDays = cond?.ageDays?.gt ?? cond?.age_days?.gt;
+        if (p.resource === 'storage' && maxAgeDays && typeof maxAgeDays === 'number') {
+          const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000);
+          const old = await this.ctx.db('storage_objects').where('created_at', '<', cutoff).select('key');
+          let deleted = 0;
+          for (const o of old) {
+            try {
+              await this.ctx.storage.delete(o.key);
+              await this.ctx.db('storage_objects').where({ key: o.key }).del();
+              this.ctx.edgeCache.delete(`storage:public:${o.key}`);
+              deleted++;
+            } catch {}
+          }
+          if (deleted) {
+            await this.ctx.db('lifecycle_runs').insert({ policy_id: p.id, resource: p.resource, action: p.action, matched: old.length, affected: deleted, details: JSON.stringify({ cutoff: cutoff.toISOString() }) });
+          }
+        }
+      }
+    } catch {}
   }
 
   /**

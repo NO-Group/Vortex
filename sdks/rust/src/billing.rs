@@ -39,6 +39,38 @@ impl Billing {
         Ok(req.send().await?.error_for_status()?.json().await?)
     }
 
+    pub async fn get_proration(&self, plan_name: &str) -> Result<Value, reqwest::Error> {
+        let url = format!("{}/v1/billing/proration?planName={}", self.base_url, plan_name);
+        let mut req = self.http.get(url);
+        if let Some(t) = &self.token { req = req.bearer_auth(t); }
+        Ok(req.send().await?.error_for_status()?.json().await?)
+    }
+
+    pub async fn get_invoice(&self, id: &str) -> Result<Value, reqwest::Error> {
+        let url = format!("{}/v1/billing/invoices/{}", self.base_url, id);
+        let mut req = self.http.get(url);
+        if let Some(t) = &self.token { req = req.bearer_auth(t); }
+        Ok(req.send().await?.error_for_status()?.json().await?)
+    }
+
+    pub async fn rotate_api_key(&self, id: &str) -> Result<Value, reqwest::Error> {
+        let url = format!("{}/v1/api-keys/{}/rotate", self.base_url, id);
+        let mut req = self.http.post(url);
+        if let Some(t) = &self.token { req = req.bearer_auth(t); }
+        Ok(req.send().await?.error_for_status()?.json().await?)
+    }
+
+    pub async fn checkout_with_prorate(&self, plan_name: &str, email: &str, success_url: Option<&str>, cancel_url: Option<&str>, prorate: bool) -> Result<Value, reqwest::Error> {
+        let mut body = json!({"planName": plan_name, "email": email});
+        if let Some(u) = success_url { body["successUrl"] = json!(u); }
+        if let Some(u) = cancel_url { body["cancelUrl"] = json!(u); }
+        if prorate { body["prorate"] = json!(true); }
+        let url = format!("{}/v1/billing/checkout", self.base_url);
+        let mut req = self.http.post(url).json(&body);
+        if let Some(t) = &self.token { req = req.bearer_auth(t); }
+        Ok(req.send().await?.error_for_status()?.json().await?)
+    }
+
     pub async fn get_me(&self) -> Result<Value, reqwest::Error> {
         let url = format!("{}/v1/billing/me", self.base_url);
         let mut req = self.http.get(url);

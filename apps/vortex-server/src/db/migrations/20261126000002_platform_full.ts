@@ -218,16 +218,17 @@ export async function up(knex: Knex): Promise<void> {
 
   // ── Idempotency ──────────────────────────────────────────────────────
   await knex.schema.createTable('idempotency_keys', (t) => {
-    t.text('key').primary();
-    t.text('user_id').nullable();
+    t.text('idempotency_key').primary();
     t.text('api_key_id').nullable();
-    t.text('endpoint').notNullable();
     t.text('method').notNullable();
+    t.text('path').notNullable();
+    t.text('request_hash').notNullable();
     t.jsonb('response').nullable();
-    t.text('status_code').nullable();
-    t.timestamp('expires_at', { useTz: true }).notNullable();
+    t.integer('status_code').nullable();
+    t.text('status').notNullable().defaultTo('completed');
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['user_id']);
+    t.timestamp('expires_at', { useTz: true }).nullable();
+    t.index(['api_key_id']);
     t.index(['expires_at']);
   });
 
@@ -242,124 +243,130 @@ export async function up(knex: Knex): Promise<void> {
   });
 
   // ── Search: Ranking & Trending ──────────────────────────────────────
+  // Must match SearchRankingService: index_name, field_name, weight, boost
   await knex.schema.createTable('search_rankings', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('collection').notNullable();
-    t.text('document_id').notNullable();
-    t.text('query').notNullable();
-    t.double('score').notNullable();
-    t.integer('rank').notNullable();
+    t.text('index_name').notNullable();
+    t.text('field_name').notNullable();
+    t.double('weight').notNullable();
+    t.double('boost').notNullable().defaultTo(1);
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['collection', 'query']);
-    t.index(['rank']);
+    t.unique(['index_name', 'field_name']);
+    t.index(['index_name']);
   });
 
   await knex.schema.createTable('trending_content', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('collection').notNullable();
-    t.text('document_id').notNullable();
-    t.integer('view_count').notNullable().defaultTo(0);
-    t.integer('engagement_score').notNullable().defaultTo(0);
-    t.text('window').notNullable().defaultTo('24h'); // 1h | 24h | 7d
-    t.timestamp('computed_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['collection', 'window']);
-    t.index(['engagement_score']);
+    t.text('index_name').notNullable();
+    t.text('content_id').notNullable();
+    t.text('query').notNullable();
+    t.integer('score').notNullable().defaultTo(1);
+    t.timestamp('updated_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.unique(['index_name', 'content_id']);
+    t.index(['index_name']);
   });
 
   // ── Notification Preferences & Queues ───────────────────────────────
+  // Must match NotificationsExtService: user_id, channel, event_type
   await knex.schema.createTable('notification_preferences', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
     t.text('user_id').notNullable();
-    t.text('category').notNullable(); // auth | billing | system | social | marketing
-    t.text('channel').notNullable(); // push | email | sms | in_app
+    t.text('channel').notNullable();
+    t.text('event_type').notNullable();
     t.boolean('enabled').notNullable().defaultTo(true);
-    t.jsonb('filters').nullable();
     t.timestamp('updated_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['user_id', 'category']);
-    t.index(['user_id', 'channel']);
+    t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.unique(['user_id', 'channel', 'event_type']);
+    t.index(['user_id']);
   });
 
   await knex.schema.createTable('notification_queue', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
     t.text('user_id').notNullable();
-    t.text('category').notNullable();
-    t.text('channel').notNullable();
+    t.text('event_type').notNullable();
+    t.text('channel').notNullable().defaultTo('in_app');
     t.jsonb('payload').notNullable();
-    t.text('status').notNullable().defaultTo('queued'); // queued | sending | sent | failed
+    t.integer('priority').notNullable().defaultTo(5);
+    t.text('status').notNullable().defaultTo('queued');
     t.integer('attempts').notNullable().defaultTo(0);
-    t.integer('max_attempts').notNullable().defaultTo(3);
-    t.timestamp('scheduled_at', { useTz: true }).nullable();
-    t.text('error').nullable();
-    t.timestamp('sent_at', { useTz: true }).nullable();
+    t.timestamp('delivered_at', { useTz: true }).nullable();
+    t.text('last_error').nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['status', 'scheduled_at']);
     t.index(['user_id']);
+    t.index(['status']);
+    t.index(['channel']);
   });
 
   // ── AI: Moderation, Tagging, Recommendations ────────────────────────
+  // Must match AIService
   await knex.schema.createTable('moderation_queue', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('content_type').notNullable(); // text | image | video | audio
-    t.text('content_ref').notNullable(); // reference to the content
-    t.text('status').notNullable().defaultTo('pending'); // pending | reviewed | flagged | approved
-    t.jsonb('model_result').nullable();
-    t.text('reviewed_by').nullable();
+    t.text('content_type').notNullable();
+    t.text('content_id').notNullable();
+    t.text('content').notNullable();
+    t.text('submitted_by').nullable();
+    t.text('status').notNullable().defaultTo('pending');
+    t.text('verdict').nullable();
+    t.text('review_reason').nullable();
     t.timestamp('reviewed_at', { useTz: true }).nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['content_type', 'status']);
+    t.index(['content_type']);
     t.index(['status']);
   });
 
   await knex.schema.createTable('auto_tags', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('content_ref').notNullable();
+    t.text('content_type').notNullable();
+    t.text('content_id').notNullable();
     t.text('tag').notNullable();
-    t.text('category').notNullable(); // object | concept | emotion | topic
-    t.double('confidence').notNullable();
+    t.text('source').notNullable().defaultTo('ai');
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['content_ref']);
+    t.unique(['content_type', 'content_id', 'tag']);
+    t.index(['content_type', 'content_id']);
     t.index(['tag']);
   });
 
   await knex.schema.createTable('recommendations', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
     t.text('user_id').notNullable();
-    t.text('target_type').notNullable(); // content | user | product
-    t.text('target_id').notNullable();
+    t.text('content_type').notNullable();
+    t.text('content_id').notNullable();
+    t.text('interaction').notNullable();
     t.double('score').notNullable();
-    t.text('algorithm').notNullable().defaultTo('collab'); // collab | content | trending
-    t.jsonb('reason').nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['user_id', 'target_type']);
+    t.index(['user_id', 'content_type']);
     t.index(['score']);
   });
 
   // ── Streaming ────────────────────────────────────────────────────────
+  // Must match StreamService: type, room, owner_id, participants, status, metadata
   await knex.schema.createTable('stream_sessions', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('stream_id').notNullable();
-    t.text('user_id').nullable();
-    t.text('stream_type').notNullable(); // live_video | live_audio | broadcast
-    t.text('status').notNullable().defaultTo('active'); // active | ended | recording
-    t.text('protocol').nullable(); // webrtc | rtmp | hls
-    t.integer('viewer_count').notNullable().defaultTo(0);
-    t.text('recording_path').nullable();
-    t.timestamp('started_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.text('type').notNullable(); // webrtc | rtmp | hls
+    t.text('room').nullable();
+    t.text('owner_id').notNullable();
+    t.jsonb('participants').notNullable().defaultTo('[]');
+    t.text('status').notNullable().defaultTo('active');
+    t.jsonb('metadata').nullable();
+    t.timestamp('last_activity_at', { useTz: true }).nullable();
     t.timestamp('ended_at', { useTz: true }).nullable();
-    t.index(['stream_id']);
+    t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.index(['type']);
+    t.index(['room']);
     t.index(['status']);
-    t.index(['stream_type']);
   });
 
   // ── Analytics ────────────────────────────────────────────────────────
+  // Must match AnalyticsService: event_type, event_name, user_id, metadata + api_usage_metrics
   await knex.schema.createTable('analytics_events', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
+    t.text('event_type').notNullable();
     t.text('event_name').notNullable();
     t.text('user_id').nullable();
-    t.text('session_id').nullable();
-    t.text('ip_address').nullable();
-    t.jsonb('properties').nullable();
+    t.jsonb('metadata').nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.index(['event_type']);
     t.index(['event_name']);
     t.index(['user_id']);
     t.index(['created_at']);
@@ -367,122 +374,137 @@ export async function up(knex: Knex): Promise<void> {
 
   await knex.schema.createTable('api_usage_metrics', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('endpoint').notNullable();
-    t.text('method').notNullable();
-    t.text('user_id').nullable();
     t.text('api_key_id').nullable();
+    t.text('method').notNullable();
+    t.text('endpoint').notNullable();
     t.integer('status_code').notNullable();
     t.integer('duration_ms').notNullable();
-    t.integer('response_size').notNullable().defaultTo(0);
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['endpoint', 'method']);
+    t.index(['api_key_id']);
+    t.index(['endpoint']);
     t.index(['created_at']);
   });
 
   // ── Resource Quotas ──────────────────────────────────────────────────
+  // Must match QuotasService: project_id, resource, limit, period, used
   await knex.schema.createTable('resource_quotas', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('subject_type').notNullable(); // org | app | user | plan
-    t.text('subject_id').notNullable();
-    t.text('resource').notNullable(); // api_calls | storage_bytes | functions | database_size | realtime_connections
-    t.text('limit_value').notNullable();
-    t.text('period').notNullable().defaultTo('monthly'); // hourly | daily | monthly
-    t.text('usage_value').notNullable().defaultTo('0');
-    t.timestamp('reset_at', { useTz: true }).nullable();
+    t.text('project_id').notNullable();
+    t.text('resource').notNullable();
+    t.integer('limit').notNullable();
+    t.text('period').notNullable().defaultTo('month');
+    t.integer('used').notNullable().defaultTo(0);
+    t.timestamp('last_reset_at', { useTz: true }).nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['subject_type', 'subject_id']);
+    t.unique(['project_id', 'resource', 'period']);
+    t.index(['project_id']);
     t.index(['resource']);
   });
 
   // ── Data Export ─────────────────────────────────────────────────────
+  // Must match DataExportService: name, format, tables, project_id, status, file_size_bytes, error
   await knex.schema.createTable('data_exports', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('user_id').notNullable();
-    t.text('org_id').nullable();
-    t.text('format').notNullable().defaultTo('json'); // json | csv | sql
-    t.text('status').notNullable().defaultTo('pending'); // pending | running | completed | failed
-    t.text('storage_path').nullable();
-    t.text('size_bytes').nullable();
-    t.jsonb('filters').nullable();
-    t.timestamp('completed_at', { useTz: true }).nullable();
+    t.text('name').notNullable();
+    t.text('format').notNullable(); // json | csv | sql | parquet
+    t.jsonb('tables').nullable();
+    t.text('project_id').nullable();
+    t.text('status').notNullable().defaultTo('pending');
+    t.integer('file_size_bytes').nullable();
+    t.text('error').nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['user_id']);
+    t.timestamp('completed_at', { useTz: true }).nullable();
+    t.index(['project_id']);
     t.index(['status']);
   });
 
   // ── Data Residency ───────────────────────────────────────────────────
+  // Must match ResidencyService: project_id, region, compliance, enforced
   await knex.schema.createTable('data_residency', (t) => {
-    t.text('org_id').primary();
-    t.text('region').notNullable(); // us-east-1 | eu-west-1 | ap-southeast-1
-    t.text('data_classification').notNullable().defaultTo('standard'); // standard | sensitive | regulated
-    t.boolean('restrict_cross_region').notNullable().defaultTo(true);
-    t.jsonb('policies').nullable();
+    t.text('project_id').primary();
+    t.text('region').notNullable();
+    t.jsonb('compliance').nullable();
+    t.boolean('enforced').notNullable().defaultTo(true);
     t.timestamp('updated_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.index(['region']);
   });
 
   // ── Storage Lifecycle Policies ──────────────────────────────────────
+  // Must match LifecycleService: resource, action, conditions, enabled
   await knex.schema.createTable('lifecycle_policies', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('bucket').notNullable();
-    t.text('prefix').nullable();
-    t.text('action').notNullable(); // delete | archive | transition
-    t.text('transition_to').nullable(); // cold_storage | glacier
-    t.integer('days_after').notNullable();
+    t.text('resource').notNullable();
+    t.text('action').notNullable(); // retain | archive | delete | tier
+    t.jsonb('conditions').nullable();
     t.boolean('enabled').notNullable().defaultTo(true);
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['bucket']);
+    t.timestamp('updated_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.index(['resource']);
     t.index(['enabled']);
   });
 
   // ── Media Transcoding Jobs ───────────────────────────────────────────
+  // Must match MediaService: media_type, operation, source_url, options, owner_id, status, result, error
   await knex.schema.createTable('media_jobs', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('bucket').notNullable();
-    t.text('object_key').notNullable();
-    t.text('operation').notNullable(); // transcode | thumbnail | blur_faces | extract_audio | format_convert
-    t.text('status').notNullable().defaultTo('pending'); // pending | processing | completed | failed
-    t.jsonb('outputs').nullable();
+    t.text('media_type').notNullable();
+    t.text('operation').notNullable();
+    t.text('source_url').notNullable();
+    t.jsonb('options').nullable();
+    t.text('owner_id').nullable();
+    t.text('status').notNullable().defaultTo('queued');
+    t.jsonb('result').nullable();
     t.text('error').nullable();
+    t.timestamp('started_at', { useTz: true }).nullable();
     t.timestamp('completed_at', { useTz: true }).nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
     t.index(['status']);
-    t.index(['bucket']);
+    t.index(['operation']);
+    t.index(['owner_id']);
   });
 
   // ── Distributed Cache ────────────────────────────────────────────────
+  // Must match DistCacheService: cache_key, namespace, value, expires_at, hits
   await knex.schema.createTable('distributed_cache', (t) => {
-    t.text('key').primary();
-    t.text('scope').notNullable().defaultTo('global');
-    t.text('value_type').notNullable();
-    t.jsonb('value').nullable();
-    t.text('ttl_seconds').nullable();
+    t.text('cache_key').primary();
+    t.text('namespace').nullable();
+    t.text('value').nullable(); // JSON stringified
     t.timestamp('expires_at', { useTz: true }).nullable();
+    t.integer('hits').notNullable().defaultTo(0);
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['scope']);
+    t.index(['namespace']);
     t.index(['expires_at']);
   });
 
   // ── CDN Integration ──────────────────────────────────────────────────
+  // Must match CDNService: name, provider, origin, cache_ttl_seconds, enabled, config
   await knex.schema.createTable('cdn_configs', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
     t.text('name').notNullable();
-    t.text('provider').notNullable().defaultTo('cloudflare'); // cloudflare | aws_cloudfront | fastly
-    t.text('domain').nullable();
-    t.text('zone_id').nullable();
-    t.text('api_token_ref').nullable(); // reference to secrets env
-    t.text('status').notNullable().defaultTo('inactive'); // inactive | active | error
+    t.text('provider').notNullable().defaultTo('cloudflare');
+    t.text('origin').notNullable();
+    t.integer('cache_ttl_seconds').notNullable().defaultTo(3600);
+    t.boolean('enabled').notNullable().defaultTo(true);
     t.jsonb('config').nullable();
+    t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
     t.timestamp('updated_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.index(['provider']);
+    t.index(['enabled']);
   });
 
   // ── Typing Indicators & Presence (extends realtime) ──────────────────
+  // Must match TypingService: user_id, room, is_typing, expires_at
   await knex.schema.createTable('typing_indicators', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
     t.text('room').notNullable();
     t.text('user_id').notNullable();
-    t.text('state').notNullable(); // typing | stopped
+    t.boolean('is_typing').notNullable().defaultTo(false);
+    t.timestamp('expires_at', { useTz: true }).nullable();
     t.timestamp('updated_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
-    t.index(['room', 'user_id']);
+    t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.unique(['user_id', 'room']);
+    t.index(['room']);
   });
 
   // ── Platform Capability Registry ─────────────────────────────────────
@@ -500,20 +522,23 @@ export async function up(knex: Knex): Promise<void> {
   });
 
   // ── Distributed Tracing ──────────────────────────────────────────────
+  // Must match TracingService: trace_id, span_id, parent_span_id, service, operation, start_time, end_time, duration_ms, status, attributes
   await knex.schema.createTable('traces', (t) => {
     t.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'));
-    t.text('trace_id').notNullable().unique();
-    t.text('span_id').notNullable();
+    t.text('trace_id').notNullable();
+    t.text('span_id').notNullable().unique();
     t.text('parent_span_id').nullable();
-    t.text('name').notNullable();
-    t.text('service').notNullable().defaultTo('vortex-server');
-    t.integer('duration_ms').notNullable().defaultTo(0);
+    t.text('service').notNullable();
+    t.text('operation').notNullable();
+    t.timestamp('start_time', { useTz: true }).notNullable().defaultTo(knex.fn.now());
+    t.timestamp('end_time', { useTz: true }).nullable();
+    t.integer('duration_ms').nullable();
     t.text('status').notNullable().defaultTo('ok'); // ok | error
-    t.jsonb('tags').nullable();
+    t.jsonb('attributes').nullable();
     t.timestamp('created_at', { useTz: true }).notNullable().defaultTo(knex.fn.now());
     t.index(['trace_id']);
     t.index(['service']);
-    t.index(['name']);
+    t.index(['operation']);
   });
 }
 

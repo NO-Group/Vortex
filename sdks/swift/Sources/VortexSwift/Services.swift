@@ -162,6 +162,10 @@ public final class FunctionsService {
         try await client.request("POST", "/functions/\(name)", body: data)
     }
 
+    public func metrics(_ name: String? = nil) async throws -> JSONValue {
+        let q = name != nil ? "?name=\((name!.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name!))" : ""
+        return try await client.request("GET", "/v1/functions/metrics\(q)")
+    }
     public func delete(_ name: String) async throws {
         try await client.request("DELETE", "/v1/functions/\(name)")
     }
@@ -198,10 +202,11 @@ public final class BillingService {
         try await client.request("GET", "/v1/billing/plans")
     }
 
-    public func checkout(_ planName: String, email: String, successURL: String? = nil, cancelURL: String? = nil) async throws -> JSONValue {
+    public func checkout(_ planName: String, email: String, successURL: String? = nil, cancelURL: String? = nil, prorate: Bool = false) async throws -> JSONValue {
         var body: [String: Any] = ["planName": planName, "email": email]
         if let url = successURL { body["successUrl"] = url }
         if let url = cancelURL { body["cancelUrl"] = url }
+        if prorate { body["prorate"] = true }
         return try await client.request("POST", "/v1/billing/checkout", body: body)
     }
 
@@ -217,6 +222,17 @@ public final class BillingService {
         try await client.request("POST", "/v1/billing/subscription/cancel")
     }
 
+    public func getProration(_ planName: String) async throws -> JSONValue {
+        let enc = planName.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? planName
+        return try await client.request("GET", "/v1/billing/proration?planName=\(enc)")
+    }
+    public func getInvoice(_ id: String, format: String? = nil) async throws -> JSONValue {
+        let q = format != nil ? "?format=\(format!)" : ""
+        return try await client.request("GET", "/v1/billing/invoices/\(id)\(q)")
+    }
+    public func rotateApiKey(_ id: String) async throws -> JSONValue {
+        try await client.request("POST", "/v1/api-keys/\(id)/rotate", body: [:])
+    }
     public func getMe() async throws -> JSONValue {
         try await client.request("GET", "/v1/billing/me")
     }

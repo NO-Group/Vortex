@@ -176,7 +176,33 @@ export class CronService {
     await this.db('vortex_cron_jobs').where({ id: row.id }).del();
   }
 
-  /** Get all enabled jobs due for execution before `deadline`. */
+  /** Get all enabled jobs due for execution before `deadline`. Atomically claim them with lease to prevent duplicate execution across instances/ticks. */
+  async claimDueJobs(deadline: Date): Promise<CronJobRow[]> {
+    // Use transaction with SELECT FOR UPDATE SKIP LOCKED to atomically claim jobs
+    return this.db.transaction(async (trx) => {
+      const due = await trx<CronJobRow>('vortex_cron_jobs')
+        .where('status', 'enabled')
+        .where('next_run_at', '<=', deadline)
+        .orderBy('next_run_at', 'asc')
+        .forUpdate()
+        .skipLocked();
+      
+      if (due.length === 0) return [];
+      
+      // Advance next_run_at immediately to prevent other tickers claiming same job
+      for (const job of due) {
+        try {
+          const nextRun = validateCronExpression(job.cron_expression);
+          await trx('vortex_cron_jobs').where({ id: job.id }).update({ last_run_at: new Date(), next_run_at: nextRun });
+        } catch {
+          await trx('vortex_cron_jobs').where({ id: job.id }).update({ status: 'disabled', next_run_at: null });
+        }
+      }
+      return due;
+    });
+  }
+
+  /** Get all enabled jobs due for execution before `deadline`. @deprecated Use claimDueJobs */
   async getDueJobs(deadline: Date): Promise<CronJobRow[]> {
     return this.db<CronJobRow>('vortex_cron_jobs')
       .where('status', 'enabled')
@@ -193,7 +219,7 @@ export class CronService {
     durationMs: number,
   ): Promise<void> {
     const now = new Date();
-    const run = await this.db<CronRunRow>('vortex_cron_runs')
+    await this.db<CronRunRow>('vortex_cron_runs')
       .insert({
         job_id: jobRow.id,
         function_name: jobRow.function_name,
@@ -203,27 +229,17 @@ export class CronService {
         duration_ms: durationMs,
         started_at: now,
         completed_at: now,
-      })
-      .returning('*');
+      });
 
-    // Schedule the next run.
-    let nextRun: Date | null = null;
+    // If job was claimed via claimDueJobs, next_run_at already advanced - only handle invalid cron case
     try {
-      const interval = parseExpression(jobRow.cron_expression);
-      nextRun = interval.next().toDate();
+      parseExpression(jobRow.cron_expression).next();
     } catch {
-      // If the cron expression is now invalid, disable the job.
       await this.db('vortex_cron_jobs')
         .where({ id: jobRow.id })
         .update({ status: 'disabled', next_run_at: null });
-      return;
     }
-
-    await this.db('vortex_cron_jobs')
-      .where({ id: jobRow.id })
-      .update({ last_run_at: now, next_run_at: nextRun });
-
-    void run; // run row captured for future inspection
+    // Note: successful runs don't need to advance next_run_at again - claimDueJobs already did
   }
 
   /** List execution history for a job. */

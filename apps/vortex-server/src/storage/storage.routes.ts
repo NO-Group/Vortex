@@ -2,7 +2,7 @@ import { Router, raw } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { ApiError } from '../errors.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
 import { LocalStorageDriver } from './local.driver.js';
@@ -81,7 +81,7 @@ const deleteSchema = z.object({
 
 export function createStorageRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const registry = new StorageRegistry(ctx.db);
   const bucketService = new BucketService(ctx.db);
   const driver = ctx.storage;
@@ -168,13 +168,28 @@ export function createStorageRoutes(ctx: AppContext): Router {
 
         const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
         // req.body is guaranteed to be a Buffer after the raw() middleware
-        const bodyBuffer = body;
+        // .jason interconnection — if caller sends x-vortex-jason: 1, encrypt server-side via ENCRYPTION_KEY
+        let putBody: Buffer = body;
+        let putContentType: string = contentType;
+        if (req.header('x-vortex-jason') === '1') {
+          try {
+            const { JasonService } = await import('../platform/jason.service.js');
+            const svc = new JasonService(ctx.db);
+            const pw = req.header('x-vortex-jason-password') ?? undefined;
+            const sealed = await svc.wrapForStorage(new Uint8Array(body), pw ? { password: pw } : {});
+            putBody = Buffer.from(sealed);
+            putContentType = 'application/x-jason';
+          } catch (e) {
+            // Fallback to plaintext if no ENCRYPTION_KEY / password — caller should set one
+            throw ApiError.badRequest(`jason: ${(e as Error).message}`);
+          }
+        }
 
-        const result = await driver.put({ key, body, contentType });
+        const result = await driver.put({ key, body: putBody, contentType: putContentType });
         const meta = await registry.record({
           key: result.key,
           size: result.size,
-          contentType,
+          contentType: putContentType,
           ownerId: req.auth!.sub,
           appId: req.tenant?.id ?? null,
         });
@@ -204,10 +219,28 @@ export function createStorageRoutes(ctx: AppContext): Router {
         throw ApiError.forbidden('You do not own this object');
       }
 
-      const object = await driver.get(key);
-      res.setHeader('content-type', meta?.contentType ?? object.contentType);
-      res.setHeader('content-length', String(object.size));
-      res.send(object.body);
+      const fetched = await driver.get(key);
+      let body: Buffer | Uint8Array | string = fetched.body;
+      let contentType = meta?.contentType ?? fetched.contentType;
+      let size = fetched.size;
+      // .jason interconnection — transparent decrypt if stored as application/x-jason and caller opts in
+      if (contentType === 'application/x-jason' && req.query.decrypt === '1') {
+        try {
+          const { JasonService } = await import('../platform/jason.service.js');
+          const svc = new JasonService(ctx.db);
+          const pw = req.header('x-vortex-jason-password') ?? undefined;
+          const raw = body instanceof Buffer ? body : Buffer.isBuffer(body) ? body as Buffer : Buffer.from(body as any);
+          const plain = await svc.unwrapForStorage(new Uint8Array(raw), pw ? { password: pw } : {});
+          body = Buffer.from(plain);
+          contentType = 'application/octet-stream';
+        } catch {
+          // Return encrypted blob as-is with 400 hint if key missing
+          res.setHeader('x-vortex-jason-error', 'decrypt failed — check ENCRYPTION_KEY or x-vortex-jason-password');
+        }
+      }
+      res.setHeader('content-type', contentType);
+      res.setHeader('content-length', String((body as any).length ?? size));
+      res.send(body);
     } catch (err) {
       next(err);
     }

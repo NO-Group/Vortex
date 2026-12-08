@@ -95,7 +95,7 @@ export function attachRealtimeServer(httpServer: HttpServer, ctx: AppContext): W
       }
     }
 
-    socket.on('message', (raw: RawData) => {
+    socket.on('message', async (raw: RawData) => {
       const message = parseClientMessage(raw);
       if (!message) {
         send(socket, {
@@ -136,6 +136,43 @@ export function attachRealtimeServer(httpServer: HttpServer, ctx: AppContext): W
               id: message.id,
             });
             break;
+          }
+          // Authorization: table channels require select permission on that table
+          // Room channels are open to any authenticated user (app-level collaboration)
+          if (message.channel.startsWith('table:')) {
+            const tableName = message.channel.slice(6);
+            if (tableName !== '*') {
+              try {
+                const rbac = (ctx as any).rbac ?? (await import('../db/rbac.js').then(m => new m.RbacService(ctx.db)));
+                // Need user role - look up from DB or trust token? Use DB lookup for freshness
+                const userRow = await ctx.db('users').where({ id: client.userId }).select('role').first();
+                const role = userRow?.role ?? 'user';
+                if (role !== 'admin') {
+                  await rbac.authorize({ role, userId: client.userId, table: tableName, action: 'select' });
+                }
+              } catch (err: any) {
+                send(socket, {
+                  type: PROTOCOL.error,
+                  code: 'forbidden',
+                  message: err?.message ?? `No select permission on "${tableName}"`,
+                  id: message.id,
+                });
+                break;
+              }
+            } else {
+              // table:* is admin-only. Non-admins must subscribe per-table so each table can be RBAC-checked individually.
+              const userRow = await ctx.db('users').where({ id: client.userId }).select('role').first();
+              const role = userRow?.role ?? 'user';
+              if (role !== 'admin') {
+                send(socket, {
+                  type: PROTOCOL.error,
+                  code: 'forbidden',
+                  message: 'table:* is admin-only — subscribe to table:<name> per table',
+                  id: message.id,
+                });
+                break;
+              }
+            }
           }
           // `since` turns a plain subscribe into a resume: the server replays
           // buffered events after that cursor, then marks where history ended.

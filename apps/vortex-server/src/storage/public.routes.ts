@@ -29,7 +29,10 @@ export function createPublicStorageRoutes(ctx: AppContext): Router {
       const bucketName = String(req.params.bucket ?? '');
       const rest = String((req.params as Record<string, string>)[0] ?? '').replace(/^\/+/, '');
       const key = `${bucketName}/${rest}`;
-      const cacheKey = `storage:public:${key}`;
+      // Parse transform parameters first to include in cache key - different transforms must not collide
+      const transforms = parseTransforms(req.query as Record<string, string | string[] | undefined>);
+      const transformSuffix = hasTransforms(transforms) ? `:${JSON.stringify(transforms)}` : '';
+      const cacheKey = `storage:public:${key}${transformSuffix}`;
 
       // Check the edge cache first.
       const cached = edgeCache.get(cacheKey);
@@ -66,8 +69,6 @@ export function createPublicStorageRoutes(ctx: AppContext): Router {
         return;
       }
 
-      // Parse transform parameters (Cloudinary-compatible).
-      const transforms = parseTransforms(req.query as Record<string, string | string[] | undefined>);
       const transformCacheDir = join(process.cwd(), '.vortex-data', 'transform-cache');
 
       if (hasTransforms(transforms)) {

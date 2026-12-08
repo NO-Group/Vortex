@@ -9,6 +9,8 @@ import type { TokenConfig } from '../auth/tokens.js';
 const createSchema = z.object({
   name: z.string().min(1).max(100),
   scopes: z.array(z.string()).optional(),
+  keyType: z.enum(['live', 'publishable', 'secret']).optional().default('live'),
+  appId: z.string().uuid().optional(),
 });
 
 /** `/v1/api-keys` — manage server-to-server API keys. */
@@ -24,6 +26,7 @@ export function createApiKeyRoutes(ctx: AppContext): Router {
         req.auth!.sub,
         req.body.name,
         req.body.scopes,
+        { keyType: req.body.keyType, appId: req.body.appId },
       );
       res.status(201).json({ apiKey: result });
     } catch (err) {
@@ -39,6 +42,15 @@ export function createApiKeyRoutes(ctx: AppContext): Router {
     } catch (err) {
       next(err);
     }
+  });
+
+  /** POST /v1/api-keys/:id/rotate — rotate (create new + revoke old, same scopes). */
+  router.post('/:id/rotate', auth, async (req, res, next) => {
+    try {
+      const rotated = await service.rotate(req.auth!.sub, req.params.id!);
+      if (!rotated) return res.status(404).json({ error: 'API key not found' });
+      res.status(201).json({ apiKey: rotated });
+    } catch (err) { next(err); }
   });
 
   /** DELETE /v1/api-keys/:id — revoke an API key. */

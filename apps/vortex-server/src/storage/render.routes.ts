@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { storageGuard, validateKey } from './storage-guard.js';
 import { createStorageDriver } from './storage.factory.js';
 import { EdgeTransformService } from './edge-transform.service.js';
@@ -16,7 +16,7 @@ import type { TokenConfig } from '../auth/tokens.js';
  */
 export function createRenderRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
 
   // Create driver and transform service
   const driver = createStorageDriver({

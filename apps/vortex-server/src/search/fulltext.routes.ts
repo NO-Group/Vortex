@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
 import { FulltextService } from './fulltext.service.js';
@@ -25,7 +25,7 @@ const searchSchema = z.object({
 /** Management API — `/v1/search/fulltext`. */
 export function createFulltextRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const service = new FulltextService(ctx.db);
 
   /** POST /v1/search/fulltext/index — create a full-text GIN index. */

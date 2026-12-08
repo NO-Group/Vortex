@@ -146,6 +146,11 @@ defmodule VortexSDK.Functions do
   def invoke(%{client: c}, name, data) do
     Http.request(c.http, :post, "/functions/#{name}", data, c.token)
   end
+
+  def metrics(%{client: c}, name \\ nil) do
+    q = if name, do: "?name=#{URI.encode(name)}", else: ""
+    Http.request(c.http, :get, "/v1/functions/metrics#{q}", nil, c.token)
+  end
 end
 
 defmodule VortexSDK.Apps do
@@ -171,15 +176,28 @@ defmodule VortexSDK.Billing do
     Http.request(c.http, :get, "/v1/billing/plans", nil, c.token)
   end
 
-  def checkout(%{client: c}, plan_name, email, success_url \\ nil, cancel_url \\ nil) do
+  def checkout(%{client: c}, plan_name, email, success_url \\ nil, cancel_url \\ nil, prorate \\ false) do
     body = %{"planName" => plan_name, "email" => email}
     body = if success_url, do: Map.put(body, "successUrl", success_url), else: body
     body = if cancel_url, do: Map.put(body, "cancelUrl", cancel_url), else: body
+    body = if prorate, do: Map.put(body, "prorate", true), else: body
     Http.request(c.http, :post, "/v1/billing/checkout", body, c.token)
   end
 
   def list_transactions(%{client: c}, limit \\ 50) do
     Http.request(c.http, :get, "/v1/billing/transactions?limit=#{limit}", nil, c.token)
+  end
+
+  def get_proration(%{client: c}, plan_name) do
+    Http.request(c.http, :get, "/v1/billing/proration?planName=#{URI.encode(plan_name)}", nil, c.token)
+  end
+
+  def get_invoice(%{client: c}, id) do
+    Http.request(c.http, :get, "/v1/billing/invoices/#{id}", nil, c.token)
+  end
+
+  def rotate_api_key(%{client: c}, id) do
+    Http.request(c.http, :post, "/v1/api-keys/#{id}/rotate", nil, c.token)
   end
 
   def get_me(%{client: c}) do

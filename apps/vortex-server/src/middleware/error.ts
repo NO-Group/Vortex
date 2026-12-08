@@ -11,11 +11,10 @@ export function errorHandler(
 ): void {
   if (err instanceof ApiError) {
     if (err.status === 401 || err.status === 403) {
-      // Audit trail for auth failures (e.g. proxies dropping credentials).
+      // Audit trail for auth failures — log path+code only, not attacker-controlled message
+      const rid = (_req as unknown as Record<string, string>).requestId ?? '-';
       // eslint-disable-next-line no-console
-      console.warn(
-        `[vortex] ${err.status} ${err.code} on ${_req.method} ${_req.path}: ${err.message}`,
-      );
+      console.warn(`[vortex] ${err.status} ${err.code} on ${_req.method} ${_req.path} rid=${rid}`);
     }
     res.status(err.status).json(err.toBody());
     return;

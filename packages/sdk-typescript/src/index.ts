@@ -36,6 +36,9 @@ export { Sessions } from './sessions.js';
 export { PasswordSecurity } from './password-security.js';
 export { SecurityScore } from './security-score.js';
 export { Billing } from './billing.js';
+export { VCaptcha } from './vcaptcha.js';
+export { Platform } from './platform.js';
+export { Chat, type DecryptedMessage, type SecureStorage } from './chat.js';
 export { HttpClient, VortexApiError } from './http.js';
 
 export type {
@@ -71,6 +74,9 @@ export type {
   MultipartUploadInit, RenderParams, TransformResult, StorageEngineHealth,
   BillingPlan, BillingTransaction, BillingSubscription, BillingCheckoutResult,
   BillingStatus, UserBilling, CreatePlanInput, UpdatePlanInput, CheckoutInput,
+  VCaptchaMode, VCaptchaChallenge, VCaptchaSolution, VCaptchaVerifyResult,
+  VCaptchaConfig, VCaptchaStats,
+  PlatformRecord, PlatformCapability, CapabilitySummary,
 } from './types.js';
 
 export type { FilterOp } from './types.js';

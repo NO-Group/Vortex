@@ -19,6 +19,16 @@ export class AIService {
       submitted_by: submittedBy ?? null,
       status: 'pending',
     });
+    // BYO LLM hook — if AI_MODERATION_WEBHOOK is set, forward for external verdict (fire-and-forget)
+    const hook = process.env.AI_MODERATION_WEBHOOK;
+    if (hook) {
+      void fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contentType, contentId, content, queueId: id }) }).then(async (r) => {
+        try {
+          const j: any = await r.json();
+          if (j.verdict) await this.db('moderation_queue').where({ id }).update({ status: j.verdict, verdict: j.verdict, review_reason: j.reason ?? 'byo-webhook', reviewed_at: this.db.fn.now() });
+        } catch {}
+      }).catch(()=>{});
+    }
     return { id };
   }
 

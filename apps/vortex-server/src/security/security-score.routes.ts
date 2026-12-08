@@ -46,5 +46,38 @@ export function createSecurityRoutes(ctx: AppContext): Router {
     });
   });
 
+  /** POST /v1/security/encryption/rotate — rotate encryption key version (admin, logs audit). */
+  router.post('/encryption/rotate', auth, async (req, res, next) => {
+    try {
+      if (req.auth!.role !== 'admin') throw new (await import('../errors.js')).ApiError(403, 'forbidden', 'Admin only');
+      const result = encryption.rotateKeyVersion();
+      // Auditable journal — caller should also update ENCRYPTION_KEY env externally
+      try { await ctx.db('encryption_key_rotations').insert({ from_version: String(parseInt(result.version)-1), to_version: result.version, actor_id: req.auth!.sub }); } catch {}
+      res.json({ keyVersion: result.version, rotatedAt: new Date().toISOString(), note: 'Update ENCRYPTION_KEY env to new value; use POST /v1/security/encryption/reencrypt with oldKey to migrate existing rows' });
+    } catch (err) { next(err); }
+  });
+
+  /** POST /v1/security/encryption/reencrypt — re-encrypt payloads from old key (admin). */
+  router.post('/encryption/reencrypt', auth, async (req, res, next) => {
+    try {
+      if (req.auth!.role !== 'admin') throw new (await import('../errors.js')).ApiError(403, 'forbidden', 'Admin only');
+      const { oldKey, table, column } = req.body ?? {};
+      if (!oldKey || !table || !column) throw new (await import('../errors.js')).ApiError(400, 'bad_request', 'oldKey, table, column required');
+      const rows: any[] = await ctx.db(table).select('id', column).whereNotNull(column);
+      let reencrypted = 0;
+      for (const r of rows) {
+        try {
+          const val = r[column] as string;
+          if (!val || !encryption.isEncrypted(val)) continue;
+          const nextVal = encryption.reencryptPayload(val, oldKey);
+          await ctx.db(table).where({ id: r.id }).update({ [column]: nextVal });
+          reencrypted++;
+        } catch {}
+      }
+      try { await ctx.db('encryption_key_rotations').insert({ from_version: 'reencrypt', to_version: encryption.getKeyVersion(), actor_id: req.auth!.sub, reencrypted: true }); } catch {}
+      res.json({ reencrypted, table, column });
+    } catch (err) { next(err); }
+  });
+
   return router;
 }

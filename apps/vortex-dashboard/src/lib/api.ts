@@ -143,9 +143,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   const sentToken = getToken();
   if (sentToken) {
+    // Bearer-only (server removed x-vortex-token for CSRF protection).
     headers.set('authorization', `Bearer ${sentToken}`);
-    // Fallback channel: some preview/proxy edges strip `Authorization`.
-    headers.set('x-vortex-token', sentToken);
   }
 
   const res = await fetch(path, { ...init, headers });
@@ -184,7 +183,7 @@ export const api = {
       method: 'POST',
       headers: {
         'content-type': file.type || 'application/octet-stream',
-        ...(token ? { authorization: `Bearer ${token}`, 'x-vortex-token': token } : {}),
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
       body: file,
     });

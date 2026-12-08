@@ -21,5 +21,8 @@ func list() -> Dictionary:
 func invoke(name: String, data: Dictionary) -> Dictionary:
 	return _client._await_request("POST", "/functions/%s" % name, data)
 
+func metrics(name: String = "") -> Dictionary:
+	var q = name != "" ? "?name=%s" % name.uri_encode() : ""
+	return _client._await_request("GET", "/v1/functions/metrics%s" % q)
 func delete(name: String) -> Dictionary:
 	return _client._await_request("DELETE", "/v1/functions/%s" % name)

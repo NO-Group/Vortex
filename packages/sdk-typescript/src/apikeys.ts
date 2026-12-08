@@ -24,6 +24,8 @@ export class ApiKeys {
   async create(input: {
     name: string;
     scopes?: string[];
+    keyType?: 'live' | 'publishable' | 'secret';
+    appId?: string;
   }): Promise<ApiKeyCreateResult> {
     const { apiKey } = await this.http.request<{ apiKey: ApiKeyCreateResult }>(
       '/v1/api-keys',
@@ -48,5 +50,13 @@ export class ApiKeys {
     await this.http.request(`/v1/api-keys/${apiKeyId}`, {
       method: 'DELETE',
     });
+  }
+
+  /** Rotate an API key (new key same scopes + revoke old). */
+  async rotate(apiKeyId: string): Promise<ApiKeyCreateResult & { rotatedFrom: string }> {
+    const { apiKey } = await this.http.request<{ apiKey: ApiKeyCreateResult & { rotatedFrom: string } }>(
+      `/v1/api-keys/${apiKeyId}/rotate`, { method: 'POST' },
+    );
+    return apiKey;
   }
 }

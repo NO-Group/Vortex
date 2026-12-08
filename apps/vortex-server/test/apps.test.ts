@@ -67,8 +67,8 @@ describe('bearerFrom', () => {
     expect(bearerFrom(fakeReq({ authorization: 'Bearer abc.def' }))).toBe('abc.def');
   });
 
-  it('falls back to x-vortex-token when Authorization is missing', () => {
-    expect(bearerFrom(fakeReq({ 'x-vortex-token': 'abc.def' }))).toBe('abc.def');
+  it('ignores x-vortex-token (CSRF protection — Bearer only)', () => {
+    expect(bearerFrom(fakeReq({ 'x-vortex-token': 'abc.def' }))).toBeNull();
   });
 
   it('prefers Authorization when both are present', () => {

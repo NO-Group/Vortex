@@ -449,7 +449,7 @@ export class BillingService {
    */
   async checkout(
     userId: string,
-    input: { planName: string; email: string; successUrl?: string; cancelUrl?: string },
+    input: { planName: string; email: string; successUrl?: string; cancelUrl?: string; prorate?: boolean },
   ): Promise<{
     transactionId: string;
     reference: string;
@@ -457,6 +457,7 @@ export class BillingService {
     amountCents: number;
     currency: string;
     redirectUrl: string | null;
+    proration?: { creditCents: number; amountDueCents: number };
   }> {
     if (!this.adapter) {
       throw ApiError.badRequest('Billing is not configured. Set BILLING_GATEWAY and the gateway secret key.');
@@ -476,13 +477,25 @@ export class BillingService {
     if (input.successUrl) metadata.successUrl = input.successUrl;
     if (input.cancelUrl) metadata.cancelUrl = input.cancelUrl;
 
+    // Proration: if user has active sub and requests upgrade mid-period, give credit for remaining days.
+    let amountCents = plan.price_cents;
+    let proration: { creditCents: number; amountDueCents: number } | undefined;
+    if (input.prorate) {
+      const p = await this.getProration(userId, plan.name);
+      if (p.creditCents > 0) {
+        amountCents = p.amountDueCents;
+        proration = { creditCents: p.creditCents, amountDueCents: p.amountDueCents };
+        metadata.prorationCreditCents = p.creditCents;
+      }
+    }
+
     // Create the transaction record first.
     const [txRow] = await this.db<TransactionRow>('billing_transactions')
       .insert({
         user_id: userId,
         gateway: this.adapter.name,
         plan_id: plan.id,
-        amount_cents: plan.price_cents,
+        amount_cents: amountCents,
         currency: plan.currency || this.defaultCurrency,
         status: 'pending',
         reference,
@@ -494,7 +507,7 @@ export class BillingService {
 
     // Call the gateway to initialize the payment.
     const gatewayResult = await this.adapter.createTransaction({
-      amountCents: plan.price_cents,
+      amountCents,
       currency: plan.currency || this.defaultCurrency,
       reference,
       email: input.email,
@@ -510,9 +523,10 @@ export class BillingService {
       transactionId: txRow.id,
       reference,
       gateway: this.adapter.name,
-      amountCents: plan.price_cents,
+      amountCents,
       currency: plan.currency || this.defaultCurrency,
       redirectUrl: gatewayResult.redirectUrl ?? null,
+      ...(proration ? { proration } : {}),
     };
   }
 
@@ -574,7 +588,15 @@ export class BillingService {
         (txRow.metadata?.planName as string) ?? '',
       );
       if (plan) {
-        const periodEnd = new Date(Date.now() + plan.interval_count * 30 * 24 * 60 * 60 * 1000);
+        // Infrastructure margin-safe: period length matches the billing interval.
+        // Monthly → ~30d, yearly → 365d × interval_count, one_time → no expiry.
+        const msPerDay = 24 * 60 * 60 * 1000;
+        const periodDays = plan.interval === 'year'
+          ? plan.interval_count * 365
+          : plan.interval === 'month'
+            ? plan.interval_count * 30
+            : 0;
+        const periodEnd = periodDays > 0 ? new Date(Date.now() + periodDays * msPerDay) : null;
 
         // Determine the plan's credit grant from features.
         const features = plan.features as Record<string, unknown> | null;
@@ -657,6 +679,80 @@ export class BillingService {
       .orderBy('created_at', 'desc')
       .first();
     return row ? toBillingSubscription(row) : null;
+  }
+
+  // ── Proration ────────────────────────────────────────────────────────
+
+  /** Estimate proration credit when switching plans mid-period. */
+  async getProration(userId: string, newPlanName: string): Promise<{
+    currentPlan: BillingPlan | null;
+    newPlan: BillingPlan;
+    periodDays: number;
+    remainingDays: number;
+    creditCents: number;
+    amountDueCents: number;
+  }> {
+    const newPlan = await this.getPlan(newPlanName);
+    if (!newPlan) throw ApiError.notFound(`Plan "${newPlanName}" not found`);
+    const sub = await this.getSubscription(userId);
+    if (!sub) {
+      return { currentPlan: null, newPlan, periodDays: 0, remainingDays: 0, creditCents: 0, amountDueCents: newPlan.price_cents };
+    }
+    const currentPlanRow = await this.db<PlanRow>('billing_plans').where({ id: sub.plan_id }).first();
+    const currentPlan = currentPlanRow ? toBillingPlan(currentPlanRow) : null;
+    const periodEnd = sub.current_period_end ? new Date(sub.current_period_end) : null;
+    const periodStart = sub.current_period_start ? new Date(sub.current_period_start) : new Date(sub.created_at);
+    if (!periodEnd || !currentPlan) {
+      return { currentPlan, newPlan, periodDays: 0, remainingDays: 0, creditCents: 0, amountDueCents: newPlan.price_cents };
+    }
+    const periodDays = Math.max(1, Math.round((periodEnd.getTime() - periodStart.getTime()) / (24 * 60 * 60 * 1000)));
+    const remainingMs = periodEnd.getTime() - Date.now();
+    const remainingDays = Math.max(0, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+    const creditCents = Math.round((remainingDays / periodDays) * currentPlan.price_cents);
+    const amountDueCents = Math.max(0, newPlan.price_cents - creditCents);
+    return { currentPlan, newPlan, periodDays, remainingDays, creditCents, amountDueCents };
+  }
+
+  // ── Invoices ──────────────────────────────────────────────────────────
+
+  /** Build invoice data for a transaction (HTML-ready). */
+  async getInvoice(userId: string, transactionId: string): Promise<{
+    transaction: BillingTransaction;
+    plan: BillingPlan | null;
+    invoiceNumber: string;
+    issuedAt: string;
+    amountDue: number;
+    currency: string;
+    html: string;
+  }> {
+    const tx = await this.getTransaction(userId, transactionId);
+    if (!tx) throw ApiError.notFound('Transaction not found');
+    let plan: BillingPlan | null = null;
+    if (tx.plan_id) {
+      const row = await this.db<PlanRow>('billing_plans').where({ id: tx.plan_id }).first();
+      if (row) plan = toBillingPlan(row);
+    }
+    const invoiceNumber = `INV-${tx.reference.toUpperCase().slice(0, 12)}`;
+    const issuedAt = tx.completed_at ?? tx.created_at;
+    const subtotal = tx.amount_cents;
+    const vatRate = 0; // configurable per currency; 0 for now
+    const vat = Math.round(subtotal * vatRate);
+    const total = subtotal + vat;
+    const userRow = await this.db('users').where({ id: tx.user_id }).select('email').first();
+    const html = `
+<!doctype html><html><head><meta charset="utf-8"><title>${invoiceNumber}</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#111}
+h1{font-size:20px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}
+.total{font-weight:bold}.badge{display:inline-block;background:#0ea5e9;color:#fff;border-radius:4px;padding:2px 8px;font-size:11px}</style></head><body>
+<h1>Vortex — Invoice ${invoiceNumber} <span class="badge">${tx.status}</span></h1>
+<p>Issued: ${new Date(issuedAt).toISOString()}<br>Bill to: ${userRow?.email ?? tx.user_id}<br>Reference: ${tx.reference}<br>Gateway: ${tx.gateway} | Currency: ${tx.currency.toUpperCase()}</p>
+<table><tr><th>Description</th><th>Qty</th><th>Amount</th></tr>
+<tr><td>${plan ? plan.display_name : 'Plan'}${plan ? ` (${plan.interval} × ${plan.interval_count})` : ''}<br><small>${plan?.description ?? ''}</small></td><td>1</td><td>${(subtotal/100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr>
+${vat ? `<tr><td>VAT ${(vatRate*100).toFixed(0)}%</td><td></td><td>${(vat/100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr>` : ''}
+<tr class="total"><td>Total</td><td></td><td>${(total/100).toFixed(2)} ${tx.currency.toUpperCase()}</td></tr></table>
+<p style="margin-top:24px;font-size:12px;color:#666">Vortex BaaS · N.O Group · Annual = 12× monthly, 0% discount — one invoice + perks (Annual = 12× monthly, paid upfront).<br>Paid amount reflects proration credit if upgraded mid-period.<br>This is a system-generated invoice. For PDF, append ?format=pdf (served as printable HTML; save as PDF from browser).</p>
+</body></html>`;
+    return { transaction: tx, plan, invoiceNumber, issuedAt, amountDue: total, currency: tx.currency, html };
   }
 
   /** Cancel a user's subscription at the end of the current period. */

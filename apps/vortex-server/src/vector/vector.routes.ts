@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { ApiError } from '../errors.js';
 import { createVectorService } from './vector.service.js';
@@ -28,7 +28,7 @@ const searchSchema = z.object({
 /** `/v1/vector` — vector search for AI applications. */
 export function createVectorRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const service = createVectorService(ctx.db);
 
   // ── Collections ──────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ export function createVectorRoutes(ctx: AppContext): Router {
   /** POST /v1/vector/collections/:id/items — insert a vector. */
   router.post('/collections/:id/items', auth, validateBody(itemSchema), async (req, res, next) => {
     try {
-      const item = await service.insert(req.params.id!, req.body);
+      const item = await service.insert(req.auth!.sub, req.params.id!, req.body);
       res.status(201).json({ item });
     } catch (err) {
       next(err);
@@ -81,7 +81,7 @@ export function createVectorRoutes(ctx: AppContext): Router {
   /** PATCH /v1/vector/collections/:id/items — upsert a vector. */
   router.patch('/collections/:id/items', auth, validateBody(itemSchema), async (req, res, next) => {
     try {
-      const item = await service.upsert(req.params.id!, req.body);
+      const item = await service.upsert(req.auth!.sub, req.params.id!, req.body);
       res.json({ item });
     } catch (err) {
       next(err);
@@ -91,7 +91,7 @@ export function createVectorRoutes(ctx: AppContext): Router {
   /** DELETE /v1/vector/collections/:id/items/:itemId — delete a vector. */
   router.delete('/collections/:id/items/:itemId', auth, async (req, res, next) => {
     try {
-      const deleted = await service.delete(req.params.id!, req.params.itemId!);
+      const deleted = await service.delete(req.auth!.sub, req.params.id!, req.params.itemId!);
       if (!deleted) {
         return res.status(404).json({ error: 'Item not found' });
       }
@@ -105,7 +105,7 @@ export function createVectorRoutes(ctx: AppContext): Router {
   router.get('/collections/:id/items', auth, async (req, res, next) => {
     try {
       const limit = req.query.limit ? Number(req.query.limit) : undefined;
-      const items = await service.list(req.params.id!, limit);
+      const items = await service.list(req.auth!.sub, req.params.id!, limit);
       res.json({ items });
     } catch (err) {
       next(err);
@@ -117,7 +117,7 @@ export function createVectorRoutes(ctx: AppContext): Router {
   /** POST /v1/vector/collections/:id/search — search vectors. */
   router.post('/collections/:id/search', auth, validateBody(searchSchema), async (req, res, next) => {
     try {
-      const results = await service.search(req.params.id!, req.body.vector, {
+      const results = await service.search(req.auth!.sub, req.params.id!, req.body.vector, {
         limit: req.body.limit,
         filter: req.body.filter,
       });

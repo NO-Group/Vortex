@@ -26,7 +26,7 @@ function toAuthUser(row: UserRow): AuthUser {
     role: row.role,
     metadata: {
       ...(row.metadata ?? {}),
-      plan: row.plan,
+      ...(row.plan ? { plan: row.plan } : {}),
       credits: row.credits ?? 0,
       planExpiresAt: row.plan_expires_at?.toISOString() ?? null,
       hasActiveSubscription: Boolean(row.active_subscription_id),
@@ -43,7 +43,7 @@ function sessionFor(row: UserRow, config: TokenConfig): AuthSession {
       role: row.role,
       meta: {
         ...(row.metadata ?? {}),
-        plan: row.plan,
+        ...(row.plan ? { plan: row.plan } : {}),
         credits: row.credits ?? 0,
         planExpiresAt: row.plan_expires_at?.toISOString() ?? null,
         hasActiveSubscription: Boolean(row.active_subscription_id),

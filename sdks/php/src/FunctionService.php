@@ -38,6 +38,13 @@ class FunctionService
     }
 
     /** @throws GuzzleException */
+    /** @throws GuzzleException */
+    public function metrics(?string $name = null): array
+    {
+        $params = $name ? ['name' => $name] : null;
+        return $this->client->request('GET', '/v1/functions/metrics', null, $params);
+    }
+
     public function delete(string $name): void
     {
         $this->client->request('DELETE', '/v1/functions/' . $name);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFirewalledFetch, EgressFirewallError, isBlockedIPv4, isBlockedIPv6 } from '../src/functions/egress-firewall.js';
 import { FunctionQuota, QuotaExceededError } from '../src/functions/quota.js';
-import { IsolateSandbox, SandboxError, SandboxMemoryLimitError } from '../src/functions/isolate-sandbox.js';
+import { IsolateSandbox, SandboxError, SandboxMemoryLimitError, isSandboxAvailable } from '../src/functions/isolate-sandbox.js';
 
 describe('egress firewall', () => {
   describe('IPv4 blocking', () => {
@@ -134,7 +134,7 @@ describe('function quota', () => {
   });
 });
 
-describe('IsolateSandbox', () => {
+describe.skipIf(!isSandboxAvailable())('IsolateSandbox', () => {
   const emptyGlobals = {
     data: {
       query: async () => ({ rows: [], count: 0 }),

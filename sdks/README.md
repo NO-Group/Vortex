@@ -2,12 +2,20 @@
 
 Official SDKs for the Vortex Backend-as-a-Service. Each SDK is self-contained in its own directory with its own manifest, client, and service modules.
 
+> **TypeScript & Dart live in `packages/`, not here.** The canonical
+> TypeScript SDK is [`packages/sdk-typescript`](../packages/sdk-typescript)
+> (`@vortex/client`) and the canonical Dart SDK is
+> [`packages/sdk-dart`](../packages/sdk-dart). They are wired into the
+> monorepo build (`npm run build`) and cover 100% of the engine API,
+> including the platform capability layer. Older copies that lived in
+> `sdks/typescript/` and `sdks/dart/` were removed to prevent drift.
+
 ## SDKs
 
 | Language | Directory | Package | Install |
 |---|---|---|---|
-| TypeScript / JavaScript | [`typescript/`](./typescript) | `@nogroup/vortex` | `npm install @nogroup/vortex` |
-| Dart | [`dart/`](./dart) | `vortex_sdk` | `dart pub add vortex_sdk` |
+| TypeScript / JavaScript | [`../packages/sdk-typescript`](../packages/sdk-typescript) | `@vortex/client` | `npm install @vortex/client` |
+| Dart / Flutter | [`../packages/sdk-dart`](../packages/sdk-dart) | `vortex_sdk` | `dart pub add vortex_sdk` |
 | Python | [`python/`](./python) | `vortex-cloud` | `pip install vortex-cloud` |
 | Go | [`go/`](./go) | `github.com/nogroup/vortex-go` | `go get github.com/nogroup/vortex-go` |
 | Rust | [`rust/`](./rust) | `vortex-sdk` | `cargo add vortex-sdk` |
@@ -34,11 +42,12 @@ All SDKs share the same service surface:
 - **Apps** — create, list, get, delete
 - **Billing** — status, plans, checkout, transactions, subscription
 - **Admin** — raw SQL, policies, users, insights
+- **Platform** — phone OTP, passkeys, orgs, ABAC, docdb, procedures, backups, queue, AI, streaming, analytics, quotas, cache, CDN, tracing (TypeScript/Dart SDKs; other languages cover the core surface)
 
 ## Quick Start (TypeScript)
 
 ```ts
-import { VortexClient } from '@nogroup/vortex';
+import { VortexClient } from '@vortex/client';
 
 const vortex = new VortexClient({ url: 'https://your-vortex.example.com' });
 const session = await vortex.auth.signup({ email: 'user@example.com', password: 'password' });

@@ -50,7 +50,7 @@ export class PlatformCapabilityRegistry {
       { id: 'authz.encryption', category: 'authz', name: 'Encryption at Rest', status: 'available' },
       { id: 'authz.rate_limit', category: 'authz', name: 'Rate Limiting', status: 'available' },
       { id: 'authz.audit', category: 'authz', name: 'Audit Logs', status: 'available' },
-      { id: 'authz.anomaly', category: 'authz', name: 'Suspicious Activity Detection', status: 'available' },
+      { id: 'authz.anomaly', category: 'authz', name: 'Suspicious Activity Detection', status: 'beta', version: '1.0', metadata: { note: 'Pattern-based (many failed logins) — not ML anomaly' } },
 
       // 4. Storage
       { id: 'storage.object', category: 'storage', name: 'Object Storage', status: 'available' },
@@ -59,11 +59,11 @@ export class PlatformCapabilityRegistry {
       { id: 'storage.presigned', category: 'storage', name: 'Signed URLs', status: 'available' },
       { id: 'storage.buckets', category: 'storage', name: 'Public/Private Buckets', status: 'available' },
       { id: 'storage.image_opt', category: 'storage', name: 'Image Optimization', status: 'available' },
-      { id: 'storage.transcode', category: 'storage', name: 'Video/Audio Transcoding', status: 'available' },
+      { id: 'storage.transcode', category: 'storage', name: 'Video/Audio Transcoding', status: 'beta', metadata: { note: 'Job-queued — requires worker, not instant' } },
       { id: 'storage.thumbnails', category: 'storage', name: 'Thumbnail Generation', status: 'available' },
-      { id: 'storage.format_convert', category: 'storage', name: 'Format Conversion', status: 'available' },
+      { id: 'storage.format_convert', category: 'storage', name: 'Format Conversion', status: 'beta', metadata: { note: 'Image format convert available; video queued' } },
       { id: 'storage.lifecycle', category: 'storage', name: 'Storage Lifecycle Policies', status: 'available' },
-      { id: 'storage.cdn', category: 'storage', name: 'CDN Integration', status: 'available' },
+      { id: 'storage.cdn', category: 'storage', name: 'CDN Integration', status: 'beta', metadata: { note: 'Config store only — purge is external (Caddy/Cloudflare)' } },
 
       // 5. Realtime
       { id: 'realtime.websocket', category: 'realtime', name: 'WebSocket Connections', status: 'available' },
@@ -84,7 +84,7 @@ export class PlatformCapabilityRegistry {
 
       // 7. API
       { id: 'api.rest', category: 'api', name: 'REST API', status: 'available' },
-      { id: 'api.graphql', category: 'api', name: 'GraphQL', status: 'available' },
+      { id: 'api.graphql', category: 'api', name: 'GraphQL', status: 'beta', metadata: { note: 'Auto-generated from REST + BYO federation — set GRAPHQL_FEDERATION_URL to compose' } },
       { id: 'api.rpc', category: 'api', name: 'RPC Endpoints', status: 'available' },
       { id: 'api.versioning', category: 'api', name: 'API Versioning', status: 'available' },
       { id: 'api.idempotency', category: 'api', name: 'Idempotency', status: 'available' },
@@ -93,12 +93,12 @@ export class PlatformCapabilityRegistry {
 
       // 8. Search
       { id: 'search.fulltext', category: 'search', name: 'Full-text Search', status: 'available' },
-      { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'available' },
-      { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'available' },
-      { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'available' },
-      { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'available' },
-      { id: 'search.ranking', category: 'search', name: 'Search Ranking', status: 'available' },
-      { id: 'search.trending', category: 'search', name: 'Trending Content', status: 'available' },
+      { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'beta', metadata: { note: 'pg_trgm based — no typo-tolerant ranking yet' } },
+      { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'beta', metadata: { note: 'Postgres vector extension — BYO embeddings, no hosted model' } },
+      { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'beta', metadata: { note: 'PostGIS point/radius — no polygon indexing yet' } },
+      { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'beta', metadata: { note: 'Prefix search — no ML ranking' } },
+      { id: 'search.ranking', category: 'search', name: 'Search Ranking', status: 'beta', metadata: { note: 'Count-based score — not ML ranking' } },
+      { id: 'search.trending', category: 'search', name: 'Trending Content', status: 'beta', metadata: { note: 'Simple window count — not viral ML' } },
 
       // 9. Notifications
       { id: 'notif.push', category: 'notifications', name: 'Push Notifications', status: 'available' },
@@ -109,18 +109,18 @@ export class PlatformCapabilityRegistry {
       { id: 'notif.preferences', category: 'notifications', name: 'Notification Preferences', status: 'available' },
       { id: 'notif.scheduled', category: 'notifications', name: 'Scheduled Notifications', status: 'available' },
 
-      // 10. AI
-      { id: 'ai.moderation', category: 'ai', name: 'Content Moderation', status: 'available' },
-      { id: 'ai.tagging', category: 'ai', name: 'Automated Tagging', status: 'available' },
-      { id: 'ai.recommendations', category: 'ai', name: 'Recommendation Engine', status: 'available' },
-      { id: 'ai.ranking', category: 'ai', name: 'Content Ranking', status: 'available' },
-      { id: 'ai.spam', category: 'ai', name: 'Spam Detection', status: 'available' },
+      // 10. AI — rule-based + human review (no bundled LLM)
+      { id: 'ai.moderation', category: 'ai', name: 'Content Moderation', status: 'beta', metadata: { note: 'Rule-based + human review queue — BYO LLM via webhook' } },
+      { id: 'ai.tagging', category: 'ai', name: 'Automated Tagging', status: 'beta', metadata: { note: 'Keyword/rules — not LLM' } },
+      { id: 'ai.recommendations', category: 'ai', name: 'Recommendation Engine', status: 'beta', metadata: { note: 'Co-occurrence based — not ML' } },
+      { id: 'ai.ranking', category: 'ai', name: 'Content Ranking', status: 'beta', metadata: { note: 'Rule-based score — not ML' } },
+      { id: 'ai.spam', category: 'ai', name: 'Spam Detection', status: 'beta', metadata: { note: 'Keyword heuristics + review' } },
 
-      // 11. Streaming
-      { id: 'streaming.webrtc', category: 'streaming', name: 'WebRTC Support', status: 'available' },
-      { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'available' },
-      { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'available' },
-      { id: 'streaming.recording', category: 'streaming', name: 'Recording & Replay', status: 'available' },
+      // 11. Streaming — signaling only (no SFU/media server bundled)
+      { id: 'streaming.webrtc', category: 'streaming', name: 'WebRTC Support', status: 'beta', metadata: { note: 'Signaling only — bring LiveKit/Janus for SFU' } },
+      { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'beta', metadata: { note: 'BYO ingest — set STREAM_RTMP_WEBHOOK to provision ingestUrl on create' } },
+      { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'beta', metadata: { note: 'BYO packager — set STREAM_HLS_WORKER_URL to provision hlsUrl on create' } },
+      { id: 'streaming.recording', category: 'streaming', name: 'Recording & Replay', status: 'beta', metadata: { note: 'Session signaling recorded — no media SFU' } },
 
       // 12. Analytics
       { id: 'analytics.events', category: 'analytics', name: 'Application Analytics', status: 'available' },
@@ -142,7 +142,7 @@ export class PlatformCapabilityRegistry {
       { id: 'enterprise.multi_tenant', category: 'enterprise', name: 'Multi-tenancy', status: 'available' },
       { id: 'enterprise.quotas', category: 'enterprise', name: 'Resource Quotas', status: 'available' },
       { id: 'enterprise.export', category: 'enterprise', name: 'Data Export', status: 'available' },
-      { id: 'enterprise.residency', category: 'enterprise', name: 'Data Residency', status: 'available' },
+      { id: 'enterprise.residency', category: 'enterprise', name: 'Data Residency', status: 'beta', metadata: { note: 'Logical region tag + compliance check — not physical sharding (single Postgres)' } },
       { id: 'enterprise.billing', category: 'enterprise', name: 'Billing & Subscriptions', status: 'available' },
       { id: 'enterprise.custom_domains', category: 'enterprise', name: 'Custom Domains', status: 'available' },
 
