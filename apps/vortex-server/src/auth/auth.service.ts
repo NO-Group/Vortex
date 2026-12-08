@@ -110,6 +110,22 @@ export class AuthService {
     return { ok: true, delivery };
   }
 
+  /** Founder/Owned emails that are always admin — no CLI needed. */
+  private static readonly FOUNDER_EMAILS = new Set<string>([
+    'n.ogroup@yahoo.com',
+    // FOUNDER_EMAIL env can add more (comma-separated) — handled in signup below
+  ]);
+
+  private isFounder(email: string): boolean {
+    const lower = email.trim().toLowerCase();
+    if (AuthService.FOUNDER_EMAILS.has(lower)) return true;
+    const extra = (process.env.FOUNDER_EMAIL ?? process.env.FOUNDER_EMAILS ?? process.env.OWNER_EMAIL ?? '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    return extra.includes(lower);
+  }
+
   /** Register a new user and return an authenticated session. */
   async signup(input: SignupInput): Promise<AuthSession> {
     const email = input.email.trim().toLowerCase();
@@ -119,11 +135,12 @@ export class AuthService {
     }
 
     const passwordHash = await hashPassword(input.password);
+    const role = this.isFounder(email) ? 'admin' : 'user';
     const [row] = await this.db<UserRow>('users')
       .insert({
         email,
         password_hash: passwordHash,
-        role: 'user',
+        role,
         metadata: input.metadata ?? {},
       })
       .returning('*');

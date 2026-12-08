@@ -404,10 +404,9 @@ function Hero({ onSignUp, onSignIn, onNavigate }: { onSignUp: () => void; onSign
       </h1>
 
       <p className="mx-auto mt-6 max-w-2xl text-lg text-white/40 animate-fade-in">
-        Vortex is the all-in-one BaaS platform that gives you authentication, databases,
-        object storage, and realtime sync — all in one glassmorphic console. Deploy in
-        minutes, scale to millions, and never worry about infrastructure again.
+        Vortex is the proprietary (closed source) BaaS by <span className="text-white">Jason Nwezeh-Onuh Jeremiah (Jason N.O Jeremiah)</span>, Founder & CEO, N.O Group — designed & built solo. Auth, databases, object storage, and realtime sync in one glassmorphic console. Deploy in minutes, scale to millions.
       </p>
+      <p className="mx-auto mt-2 text-xs text-white/30 animate-fade-in">Solo-built in Jos, Plateau State, Nigeria — © N.O Group and all its subsidiaries</p>
 
       {/* CTA buttons */}
       <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row animate-fade-in">
@@ -3204,10 +3203,10 @@ function CaseStudies() {
 function OpenSource() {
   // Now: Closed-source Licensing page (id kept as 'opensource' for hash compat)
   const principles = [
-    { title: 'Proprietary by N.O Group', desc: "Vortex is closed source — © N.O Group. Source is licensed to approved deployers, not public. Every deployment is covered by commercial terms.", icon: IconShield },
+    { title: 'Solo-Built — Jason N.O Jeremiah', desc: "Designed and built solo by Jason Nwezeh-Onuh Jeremiah (Jason N.O Jeremiah), Founder & CEO of N.O Group and all its subsidiaries — Jos, Plateau State, Nigeria. Every line, spec, and pixel from one founder.", icon: IconShield },
+    { title: 'Proprietary by N.O Group', desc: "Closed source © N.O Group since 2026-12-08 (ac62a58). Licensed to approved deployers only. Contact enterprise@vortex.io for commercial terms.", icon: IconConsole },
     { title: 'Licensed Self-Host', desc: "Self-host on your own VPS, VPC, or private cloud under Enterprise license. Your data, your infrastructure, your rules — within licensed terms.", icon: IconDeploy },
-    { title: 'No Third-Party Resale', desc: "You may deploy and operate Vortex for your products; you may not resell, sublicense, or redistribute the engine itself.", icon: IconConsole },
-    { title: 'Commercial License', desc: "Proprietary — All rights reserved. No MIT/Apache grant. Contact enterprise@vortex.io for licensing, audit, and on-premise terms.", icon: IconShield },
+    { title: 'No Third-Party Resale', desc: "You may deploy and operate Vortex for your products; you may not resell, sublicense, or redistribute the engine itself.", icon: IconShield },
   ];
 
   return (
@@ -3215,8 +3214,8 @@ function OpenSource() {
       <div className="mx-auto max-w-5xl">
         <SectionHeader
           eyebrow="Licensing"
-          title="Proprietary — built by N.O Group"
-          subtitle="Vortex is closed source since 2026-12-08 (LICENSE removed in ac62a58). Licensed via commercial/Enterprise terms."
+          title="Proprietary — solo-built by Jason N.O Jeremiah"
+          subtitle="Vortex is closed source since 2026-12-08 (LICENSE removed in ac62a58) — designed & built solo by Jason Nwezeh-Onuh Jeremiah, Founder & CEO, N.O Group and all its subsidiaries. Licensed via commercial/Enterprise terms."
         />
 
         {/* Repo stats */}
@@ -3726,7 +3725,8 @@ function Footer({ onNavigate, onSignIn, onSignUp }: { onNavigate: (page: Page) =
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/[0.04] pt-6 sm:flex-row">
           <p className="text-xs text-white/25">© 2026 Vortex by N.O Group. All rights reserved.</p>
-          <p className="text-xs text-white/20">Built by N.O Group — Proprietary · Closed Source</p>
+          <p className="text-xs text-white/25">© 2026 Vortex — Designed & built solo by Jason Nwezeh-Onuh Jeremiah (Jason N.O Jeremiah), Founder & CEO, N.O Group and all its subsidiaries — Jos, NG</p>
+          <p className="text-xs text-white/20">Proprietary · Closed Source · Licensed deploy only</p>
         </div>
       </div>
     </footer>
