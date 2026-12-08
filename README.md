@@ -23,9 +23,7 @@ real-time sync core. Point it at PostgreSQL and you get instant REST/CRUD with
 row-level security, live table-change streams over WebSockets, and a storage
 gateway with presigned URLs — all behind one JWT.
 
-**Current status: v1.0.0 Launch — the core engine is complete, verified with a 22-step
-end-to-end suite against real PostgreSQL, the glassmorphic console is
-live, and the full deployment suite (Docker, Caddy, backups, monitoring) is production-ready.**
+**Current status: v1.0.0 Launch + Bullseye — core engine complete (364 handlers, 36 families, 29 migrations), glassmorphic console with **Seams** + **Chat** + **JASON**, deployment suite hardened (ws 8.23.1, rate limits, X-Request-Id, pentest `docs/PENTEST_REPORT.md`), verified via E2E + `npm run build` (core→jason→server→dashboard 1016kB gz 273kB).**
 
 ## Features
 
@@ -42,7 +40,10 @@ live, and the full deployment suite (Docker, Caddy, backups, monitoring) is prod
 | Storage Gateway | `/v1/storage` | ✅ buckets (public/private) · local disk + S3/R2 · presigned up/download · multipart · TUS · image transforms |
 | Apps Hosting | `/v1/apps` + `/apps/:name/*` | ✅ deploy static web apps — file manifest, SPA fallback, custom domains, public serving |
 | Vortex Functions | `/functions/:name` | ✅ server functions run by the engine — deploy source, invoke over HTTP, isolated-vm sandbox, wall-clock budget |
-| Platform Layer | `/v1/platform` | ✅ **107 routes, 25 services** — phone OTP · passkeys · orgs · ABAC · docdb · procedures · backups · job queues · AI moderation · streaming · analytics · quotas · data export · residency · lifecycle · media · cache · CDN · typing · tracing |
+| Platform Layer | `/v1/platform` | ✅ **107 routes, 25 services + 47 seams** — phone OTP · passkeys · orgs · ABAC · docdb · procedures · backups · job queues · AI moderation · streaming · analytics · quotas · data export · residency · lifecycle · media · cache · CDN · typing · tracing — every mutation fans to audit/webhook/realtime/analytics (Swallowed fail-open) |
+| E2E Chat | `/v1/chat` | ✅ **5 endpoints** — opportunistic E2E relay (identity keys + prekeys + opaque ciphertext), server never sees plaintext, libsodium client-only — `ws` fan-out |
+| JASON Container | `/v1/platform/jason` + `@vortex/jason` | ✅ **Secure container** — MessagePack → (opt Zstd) → XChaCha20-Poly1305 (24B nonce) + Argon2id via `libsodium-sumo` — 49B header, `seal/open/convert`, Python `vortex-jason` |
+| API Keys | `/v1/api-keys` | ✅ **3 types**: `vortex_pk_` (publishable/anon, public reads) · `vortex_sk_` (secret/service, full) · `vortex_live_` (legacy) — 13 data-plane families via `requireAuthWithApiKeys` + rotate |
 | Dashboard Console | `apps/vortex-dashboard` | ✅ glassmorphic admin UI — vitals, DB explorer, SQL console, event stream + rooms, storage, apps, functions, auth admin, **policy editor with live SQL preview**, platform capabilities |
 | Dart/Flutter SDK | `packages/sdk-dart` | ✅ auth/db/realtime/storage client + N.O Group design system + UI controllers* |
 | TypeScript/JS SDK | `packages/sdk-typescript` | ✅ zero-dep client for **100% of the engine API** — auth, database, realtime, storage, functions, apps, admin, billing, vcaptcha, **platform layer** · image transforms · auto-retry · durable realtime replay |
@@ -240,13 +241,14 @@ checklist: [docs/DEPLOY.md](docs/DEPLOY.md).
 vortex/
 ├── apps/
 │   ├── vortex-server/       # Core engine: API gateway + realtime + storage + functions (TypeScript)
-│   │   └── src/db/migrations/  # Canonical Knex migrations (28 files)
+│   │   └── src/db/migrations/  # Canonical Knex migrations (29 files)
 │   ├── vortex-dashboard/    # Glassmorphic admin console (React + Vite + Tailwind)
 │   ├── vortex-landing/      # Static landing page (plain HTML, served as a hosted app)
 │   └── vortex-showcase/     # Static demo app (plain HTML, one-click deploy from console)
 ├── packages/
 │   ├── vortex-core/         # Shared types, wire protocol, N.O Group brand tokens
-│   ├── sdk-typescript/      # Canonical TS/JS SDK — @vortex/client (100% of engine API)
+│   ├── jason/               # @vortex/jason — Secure Container (MessagePack+XChaCha20+Argon2id)
+│   ├── sdk-typescript/      # Canonical TS/JS SDK — @vortex/client (100% of engine API incl. chat/jason)
 │   └── sdk-dart/            # Canonical Dart/Flutter SDK + design system
 ├── sdks/                    # Community SDKs: Go, Python, Rust, Java, Swift, C#, PHP, Ruby,
 │                            # C++, Elixir, Godot, Unity, Unreal, CLI (see sdks/README.md)
@@ -265,9 +267,9 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the pieces fit togeth
 - **Runtime** — Node.js 20+ / TypeScript (strict), ESM
 - **HTTP** — Express 4 + helmet + CORS + zod validation
 - **Database** — PostgreSQL via Knex.js (migrations, JSONB, `RETURNING *`)
-- **Realtime** — `ws` WebSocket hub with channel pub/sub and heartbeat sweep;
-  optional Redis pub/sub bridge (`REDIS_URL`) makes a cluster of engines behave
-  as one realtime fabric (echo-suppressed, local fan-out stays on the fast path)
+- **Realtime** — `ws@8.23.1` WebSocket hub (GHSA-37g9 fixed) with channel pub/sub, durable replay (`seq`+`since`) + heartbeat sweep;
+  optional Redis pub/sub bridge (`REDIS_URL`) makes a cluster behave as one fabric (echo-suppressed)
+- **Security** — `X-Request-Id` (UUID propagate/validate, sanitized 401/403 logs), rate limiters: `authLimiter` 100/15m on `/v1/auth`, `apiLimiter` 300/m on `/v1/*`, `platformLimiter` 100/m on `/v1/platform`, `jasonLimiter` 10/m on `/v1/jason`, `helmet`+HSTS+CORS fail-closed, `trust proxy 2`
 - **Storage** — local-disk driver (HMAC presigned URLs) · AWS S3 SDK for S3/R2 (Cloudflare R2 in production)
 - **Auth** — jsonwebtoken + bcryptjs · role-based access control with owner-scoped rows
 - **Apps** — deploy static web apps (SPA fallback) — live at `/apps/<name>/`

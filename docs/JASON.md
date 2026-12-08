@@ -1,6 +1,6 @@
 # .jason — Vortex Secure Container Format v1
 
-> **Status:** `v1.0.0` — Platform-native, not a sidecar. Built for absolute security + interconnection.
+> **Status:** `v1.0.0` — Platform-native, not a sidecar. Built for absolute security + interconnection. Engine `720f0de` — `@vortex/jason` built before server, `jasonLimiter` 10/m on `/v1/platform/jason`, `requireAuthWithApiKeys` (pk/sk/live) gated.
 
 A `.jason` file is Vortex's **encrypted, tamper-proof, binary twin to JSON**. It's not plain text. It's a `libsodium`-only container that every Vortex service understands.
 

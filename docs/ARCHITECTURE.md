@@ -30,7 +30,7 @@ Developer app ──▶ VortexClient (one import) ──▶ Vortex Engine (:8080
 
 There is exactly **one** migrations directory
 (`apps/vortex-server/src/db/migrations`), **one** Dockerfile (repo root),
-and **one** Caddyfile (repo root). If you see a second copy of any of
+and **one** Caddyfile (repo root) + `packages/jason` (`@vortex/jason`). If you see a second copy of any of
 these, it is stale — delete it.
 
 ## Engine layout (`apps/vortex-server/src/`)
@@ -39,7 +39,7 @@ these, it is stale — delete it.
 index.ts            Boot: env → db → migrations → seed → ctx → app → listen
 app.ts              Express app: CORS, rate limits, /v1 router, public hosting, console
 context.ts          AppContext — every service injected (no hidden globals)
-routes/index.ts     Mounts all 33 /v1 route families
+routes/index.ts     Mounts all 36 /v1 route families (incl. `chat` + `jason` + `auth` 12+ endpoints)
 config/env.ts       Env parsing + validation
 middleware/         auth (Bearer-only, CSRF-safe), validate, error, security-headers
 db/                 Knex setup, query service (RBAC + policies + governor), migrations
@@ -49,6 +49,8 @@ functions/          isolated-vm sandbox, egress firewall, quota, runtime
 platform/           25 capability services + 107 routes (see below)
 auth/               Email/pass, OAuth, OIDC, 2FA, sessions, QR, biometric, password security
 tenant/             Multi-tenant app resolver (X-App-ID / custom domain / subdomain)
+chat/               E2E relay — identity keys, prekeys, opaque ciphertext (zero-knowledge)
+packages/jason/     Secure Container — MessagePack+Zstd+XChaCha20+Argon2id (libsodium-sumo)
 ```
 
 ### Auth model
@@ -57,8 +59,8 @@ tenant/             Multi-tenant app resolver (X-App-ID / custom domain / subdom
   removed for CSRF protection (custom headers can be set cross-origin via
   `fetch`/`XHR`, bypassing CORS). `bearerFrom()` in `middleware/auth.ts` is
   the single source of truth — every route family uses `requireAuth`.
-- API keys (`vortex_live_…`) are accepted by `requireAuthWithApiKeys` for
-  service-to-service calls.
+- API keys — 3 types: `vortex_pk_` (publishable/anon → public reads, anon role), `vortex_sk_` (secret/service → full, service role), `vortex_live_` (legacy live → apikey role). All via `requireAuthWithApiKeys(db,jwt)` on 16 files: `db/*`, `functions`, `chat`, `vector`, `search`, `storage/*`, `platform/*`, `jason`. JWT still accepted. See `apps/vortex-server/src/apikeys/apikey.service.ts` + migration `20261203000001_publishable_keys`.
+- `X-Request-Id` middleware (`src/app.ts`): generates `randomUUID()` if missing/invalid, validates `^[0-9a-f-]{36}$`, echoes via `x-request-id` header, sanitizes 401/403 logs to `{path,code,rid}` only.
 - Platform routes (`/v1/platform`) require auth **except** phone OTP
   request/verify, which are public for the signup flow (possession of the
   phone is proven by the one-time code).
@@ -95,6 +97,19 @@ tenant/             Multi-tenant app resolver (X-App-ID / custom domain / subdom
 | Typing | set / get room |
 | Tracing | start / list / get / stats |
 
+### Platform seams (47)
+
+Every mutating `platform.routes.ts` handler calls `seam()` → `emitPlatform()` (`src/platform/events.ts`) which fans to 4 sinks: `vortex_audit_log` append, `deliverWebhook(x-vortex-signature)`, `bus.emitTableChange` → `ws` `/v1/realtime`, `analytics.track`. Fail-open (swallowed) so platform writes never break on audit/webhook failure. Verified `grep -c seam` = 47. Dashboard `Platform → Seams` shows credential matrix + audit.
+
+### Chat + JASON
+
+- **Chat** (`src/chat`): E2E relay only — server stores public keys + opaque ciphertext, never plaintext. Rate: `keyLimiter` 30/m + `msgLimiter` 60/m.
+- **JASON** (`packages/jason` + `src/platform/jason`): 49B header (MAGIC JASON + VERSION + FLAGS + KDF + SALT 16B + NONCE 24B + CIPHERTEXT). Raw key (32B) or Argon2id password. `jasonLimiter` 10/m.
+
+### Hardening (pentest `docs/PENTEST_REPORT.md` → `720f0de`)
+
+- `ws` 8.18→8.23.1 (`GHSA-37g9-w4hg-h9qr`), `platformLimiter` 100/m, `jasonLimiter` 10/m, `X-Request-Id`, S3 prod guard, sanitized logs.
+
 The TypeScript SDK mirrors this 1:1 as `vortex.platform.*`
 (`packages/sdk-typescript/src/platform.ts`).
 
@@ -128,7 +143,7 @@ Internet ──▶ Cloudflare (WAF/CDN) ──▶ Caddy (TLS) ──▶ Engine :
 ## Testing
 
 ```bash
-npm run build      # core → server → dashboard → client
+npm run build      # core → jason → server → dashboard → client
 npm run typecheck  # all workspaces
 npm test           # vitest (118 tests; sandbox tests skip if isolated-vm unbuilt)
 npm run smoke      # full e2e against embedded Postgres

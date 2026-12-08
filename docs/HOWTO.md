@@ -25,6 +25,10 @@
 17. [Console](#17-console)
 18. [Deployment](#18-deployment)
 19. [Multi-Node Setup](#19-multi-node-setup)
+12a. [E2E Chat](#12a-e2e-chat)
+12b. [JASON Secure Container](#12b-jason-secure-container)
+12c. [API Keys (publishable/secret/live)](#12c-api-keys)
+12d. [Platform Seams](#12d-platform-seams)
 20. [API Reference](#20-api-reference)
 21. [Vortex vs. the Competition](#21-vortex-vs-the-competition)
 
@@ -792,6 +796,112 @@ await vortex.apps.remove('my-app');
 ```
 
 ---
+
+
+## 12a. E2E Chat
+
+Vortex relays end-to-end encrypted 1:1 messages — server never sees plaintext. Crypto is client-only via `libsodium` (X25519 + XChaCha20-Poly1305). Server stores only public keys + opaque ciphertext blobs.
+
+**Flow (Signal-style):**
+
+1. Alice publishes identity key + 20 prekeys:
+```ts
+await vortex.chat.publishKeys({
+  identityKey: { publicKey: alicePub, fingerprint: aliceFingerprint },
+  prekeys: prekeyBatch // 1..200 strings
+})
+```
+2. Bob fetches Alice's bundle, derives shared secret locally, encrypts:
+```ts
+const bundle = await vortex.chat.getPrekeyBundle(aliceUserId)
+// bundle.prekey is atomically marked used = true on server
+const ciphertext = await myCrypto.encrypt(plaintext, bundle.identityKey.publicKey, bundle.prekey?.public_key)
+await vortex.chat.sendMessage({ recipientId: aliceUserId, ciphertext, nonce, ephemeralPubkey })
+```
+3. Alice lists pending:
+```ts
+const { messages } = await vortex.chat.listMessages()
+// each {id, sender_id, recipient_id, ciphertext, created_at, expires_at}
+const plain = await myCrypto.decrypt(messages[0].ciphertext)
+await vortex.chat.ackMessage(messages[0].id) // DELETE /chat/messages/:id
+```
+
+**Endpoints:** `POST /chat/keys` (30/m), `GET /chat/keys/:userId` (30/m), `POST /chat/messages` (60/m), `GET /chat/messages` (60/m), `DELETE /chat/messages/:id` + realtime `table:e2e_messages` via `/v1/realtime` `seq`/`since` replay.
+
+**Security:** No key logging — only `rid` in logs. `expires_at` default 7d. Rate-limited per IP. See `src/chat/chat.service.ts`.
+
+## 12b. JASON Secure Container
+
+`.jason` is Vortex's encrypted twin to JSON — 49B header + ciphertext, `libsodium` only.
+
+| Layer | Choice | Why |
+|-------|--------|-----|
+| Serialization | MessagePack (`@msgpack/msgpack`) | 30-50% smaller, types preserved |
+| Compression | Zstd (disabled default) | Before encryption, only for backups/storage_objects to avoid CRIME |
+| Encryption | XChaCha20-Poly1305 (24B nonce) | No nonce-reuse risk, constant-time |
+| KDF | Argon2id `OPSLIMIT_MODERATE`+`MEMLIMIT_MODERATE` | ~700ms, 128MB; raw 32B key skips KDF |
+
+**Header:** `MAGIC JASON (5B)` + `VERSION 0x01` + `FLAGS (compressed|password|streaming)` + `KDF 0x00/0x01/0x02` + `SALT 16B` + `NONCE 24B` → CIPHERTEXT.
+
+**Usage:**
+
+```ts
+import { Jason } from '@vortex/jason'
+await Jason.ready() // libsodium init
+const bytes = await Jason.seal({ hello: 'world' }, { key: raw32B })
+// or { password: 'correct horse' }
+const data = await Jason.open(bytes, { key: raw32B })
+```
+
+CLI: `npx @vortex/jason seal export.json --key-file /run/secrets/jason.key -o export.jason`
+
+Python: `pip install vortex-jason` → `from vortex_jason import dump_jason, load_jason`
+
+Platform API: `POST /platform/jason/seal|open|convert` (10/m, `requireAuthWithApiKeys`). Full spec: `docs/JASON.md`.
+
+## 12c. API Keys (publishable / secret / live)
+
+Vortex now has 3 key types — Supabase `anon`/`service_role` parity:
+
+| Prefix | Type | Role | Use |
+|--------|------|------|-----|
+| `vortex_pk_` | **publishable** | `anon` | Browser/public writes — read public buckets/tables only |
+| `vortex_sk_` | **secret** | `service` | Server-side — full access, bypasses RLS where service allowed |
+| `vortex_live_` | **live** | `apikey` | Legacy — full access, same as before |
+
+**Create:**
+
+```bash
+curl -X POST $VORTEX/v1/api-keys -H "Authorization: Bearer $JWT" -H content-type:application/json \
+  -d '{"name":"my-app-publishable","key_type":"publishable"}'
+# → { apiKey: { id, name, key: "vortex_pk_...", key_prefix, key_type, created_at } }
+# Full `key` shown once!
+```
+
+**Use:**
+
+```bash
+curl $VORTEX/v1/db/notes/query -H "Authorization: Bearer vortex_pk_..." -d '{"filters":[]}'
+# Works on 13 data-plane families: db/*, functions, chat, vector, search, storage/* (6), platform/*, jason
+```
+
+Rotate: `POST /v1/api-keys/:id/rotate` → new key, old revoked atomically. Scopes optional; `app_id` scoping per app.
+
+See `src/apikeys/apikey.service.ts` + migration `20261203000001_publishable_keys`.
+
+## 12d. Platform Seams
+
+Every mutating platform write (`platform.routes.ts` 47 `seam()` calls) fans to 4 sinks via `emitPlatform()` (`src/platform/events.ts`):
+
+```ts
+await seam({ action: 'backups.create', resource: 'backup', resourceId: id, metadata: { region } })
+// → vortex_audit_log append (actor/rid, no PII)
+// → deliverWebhook(x-vortex-signature) to registered endpoints
+// → bus.emitTableChange → /v1/realtime table:* subscribers (ws 8.23.1)
+// → analytics.track
+```
+
+Fail-open — platform write never throws if a seam fails (swallowed + warn). Dashboard **Platform → Seams** (first tab) shows credential matrix (13 data-plane rows, which prefix works where), 4 seam badges, audit table, capability grid. Verify: `grep -c seam platform.routes.ts` → 47.
 
 ## 13. Push Notifications
 

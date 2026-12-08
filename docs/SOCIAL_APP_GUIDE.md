@@ -13,8 +13,11 @@ The social app validates every Vortex service:
 | **Auth** | User signup, login, profiles |
 | **Database** | Posts, comments, likes, follows |
 | **Storage** | User avatars, post images |
-| **Realtime** | Live feed — new posts appear instantly |
-| **Webhooks** | Notifications, activity tracking |
+| **Realtime** | Live feed — new posts appear instantly (durable replay `since:seq`) |
+| **Webhooks** | Notifications, activity tracking (seam fan-out) |
+| **Chat** | DMs — E2E relay `/v1/chat` (opaque ciphertext, server never sees plaintext) |
+| **JASON** | Encrypted exports/backups — `.jason` MessagePack+XChaCha20+Argon2id |
+| **API Keys** | `vortex_pk_` (public reads) / `vortex_sk_` (secret) / `vortex_live_` (legacy) via `requireAuthWithApiKeys` |
 
 ---
 
@@ -384,4 +387,4 @@ If issues are found:
 
 ---
 
-*Last updated: 2026-10-23*
+*Last updated: 2026-11-28 — added chat E2E + api keys (vortex_pk_/sk_/live_) to social stack (posts/comments/likes now can use live chat)*

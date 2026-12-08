@@ -17,6 +17,8 @@ dependencies:
 import 'package:vortex_client/vortex_client.dart';
 
 void main() async {
+  // API key auth (alternative to JWT): VortexClient(baseUrl: '...', apiKey: 'vortex_pk_...')
+  // publishable (anon, public reads) · secret (service, full) · live (legacy)
   final vortex = VortexClient(baseUrl: 'https://vortex.example.com');
 
   // Sign in

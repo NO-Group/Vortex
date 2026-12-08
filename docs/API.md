@@ -526,6 +526,98 @@ Check engine health (public, no auth required).
 
 ---
 
+## Chat (E2E Relay)
+
+All chat endpoints require auth (`Authorization: Bearer <JWT>` or `vortex_live_/pk_/sk_` via `requireAuthWithApiKeys`). Server is zero-knowledge — never inspects plaintext.
+
+### POST /v1/chat/keys
+
+Publish identity public key + batch of one-time prekeys (public material only).
+
+**Body:**
+```json
+{ "identityKey": { "publicKey": "base64...", "fingerprint": "abc123..." }, "prekeys": ["base64...", "..."] }
+```
+`prekeys` 1..200, each 20..5000 chars. Rate 30/min.
+
+**Response 201:** `{ "ok": true }`
+
+### GET /v1/chat/keys/:userId
+
+Fetch prekey bundle for a user. Atomically marks one `e2e_prekeys` row `used=true`.
+
+**Response 200:**
+```json
+{ "identityKey": { "user_id": "...", "public_key": "...", "fingerprint": "..." }, "prekey": { "id": "...", "public_key": "...", "used": true } }
+```
+`prekey` may be `null` if exhausted — caller must handle (Signal-style).
+
+### POST /v1/chat/messages
+
+Relay opaque ciphertext. Server validates shape only.
+
+**Body:**
+```json
+{ "recipientId": "uuid", "ciphertext": "opaque...", "nonce": "...", "ephemeralPubkey": "..." }
+```
+`ciphertext` 16..80_000 chars. Rate 60/min.
+
+**Response 201:**
+```json
+{ "id": "...", "senderId": "...", "recipientId": "...", "createdAt": "..." }
+```
+
+### GET /v1/chat/messages
+
+List pending ciphertexts addressed to caller.
+
+**Response 200:** `{ "messages": [{ "id": "...", "sender_id": "...", "recipient_id": "...", "ciphertext": "...", "created_at": "...", "expires_at": "..." }] }`
+
+### DELETE /v1/chat/messages/:id
+
+Delete (ack) a message — recipient only. Also `POST /chat/messages/:id/read` marks read.
+
+**SDK:** `vortex.chat.publishKeys()`, `getPrekeyBundle(userId)`, `sendMessage({recipientId,ciphertext})`, `listMessages()`, `ackMessage(id)`.
+
+---
+
+## JASON — Secure Container
+
+### POST /v1/platform/jason/seal
+
+Seal JSON into `.jason` bytes. Rate 10/min.
+
+**Body:**
+```json
+{ "data": { "hello": "world" }, "password": "optional", "key": "base64-32B-optional" }
+```
+Provide `key` (raw 32B base64) OR `password` (Argon2id). No key → password required.
+
+**Response 200:** `{ "jason": "base64...", "header": { "magic": "JASON", "version": 1, "flags": 0, "kdf": "argon2id" } }`
+
+### POST /v1/platform/jason/open
+
+Open `.jason` bytes to JSON.
+
+**Body:**
+```json
+{ "jason": "base64...", "password": "...", "key": "base64..." }
+```
+
+**Response 200:** `{ "data": { "hello": "world" } }`
+
+### POST /v1/platform/jason/convert
+
+Bulk convert DB rows or file to/from JASON (streaming flag for >64MB).
+
+**Headers:** `X-Request-Id: <uuid>` — echoed on every response; generate one if missing. Invalid UUIDs get a fresh `randomUUID()`.
+
+**Rate limits (per IP):** `auth` 100/15m on `/v1/auth`, `api` 300/m on `/v1/*`, `platform` 100/m on `/v1/platform/*`, `jason` 10/m on `/v1/platform/jason*`, `chat:keys` 30/m, `chat:messages` 60/m, `upload` 200/h, `public storage` 60/m.
+
+---
+
+---
+
 ## Audit
 
 ### GET /v1/audit/log
@@ -573,7 +665,7 @@ Create a new service API key. The full key is returned only at creation.
 
 **Body:**
 ```json
-{ "name": "production-server", "scopes": ["database:read", "storage:write"] }
+{ "name": "production-server", "key_type": "live|publishable|secret", "scopes": ["database:read", "storage:write"], "app_id": "optional" }
 ```
 
 **Response (201):**
@@ -608,15 +700,26 @@ Revoke (permanently delete) an API key. Irreversible.
 
 **Response:** 204 No Content
 
-### Using API keys
+### POST /v1/api-keys/:id/rotate
 
-API keys authenticate via the standard bearer header:
+Rotate a key — creates new key with same `name/scopes/key_type/app_id`, revokes old atomically. Returns new `key` (show once).
+
+### Using API keys (3 types)
+
+| Prefix | Type | Role | Grants |
+|--------|------|------|--------|
+| `vortex_pk_` | **publishable** | `anon` | Public reads only (public buckets/tables) — Supabase `anon` equivalent |
+| `vortex_sk_` | **secret** | `service` | Full service access — bypasses RLS where service role allowed |
+| `vortex_live_` | **live** | `apikey` | Legacy full access — same as before |
+
+All data-plane families accept them via `requireAuthWithApiKeys(ctx.db, jwt)`: `db/*`, `functions`, `chat`, `vector`, `search/fulltext`, `storage/*` (6 files), `platform/*`, `jason`. Send as bearer:
 
 ```
-Authorization: Bearer vortex_live_abc123...
+Authorization: Bearer vortex_pk_abc123...
+# or vortex_sk_... or vortex_live_...
 ```
 
-Keys can be used on any endpoint that requires authentication — no JWT needed. The key's `scopes` field controls access (optional; unscoped keys have full access).
+Or via `X-Vortex-Api-Key` header. Keys are hashed `sha256` at rest, prefix stored as `key_prefix` for display. `scopes` (optional) controls per-key access; unscoped = full for that key type's role.
 
 ---
 

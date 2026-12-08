@@ -42,7 +42,7 @@ All SDKs share the same service surface:
 - **Apps** — create, list, get, delete
 - **Billing** — status, plans, checkout, transactions, subscription
 - **Admin** — raw SQL, policies, users, insights
-- **Platform** — phone OTP, passkeys, orgs, ABAC, docdb, procedures, backups, queue, AI, streaming, analytics, quotas, cache, CDN, tracing (TypeScript/Dart SDKs; other languages cover the core surface)
+- **Platform** — phone OTP, passkeys, orgs, ABAC, docdb, procedures, backups, queue, AI, streaming, analytics, quotas, cache, CDN, tracing + **JASON** (seal/open) + **Chat** (E2E relay) + **Seams** (audit/webhook/realtime/analytics fan-out) (TypeScript/Dart SDKs; other languages cover the core surface + publishable `vortex_pk_`/`secret`/`live` keys)
 
 ## Quick Start (TypeScript)
 
@@ -51,6 +51,7 @@ import { VortexClient } from '@vortex/client';
 
 const vortex = new VortexClient({ url: 'https://your-vortex.example.com' });
 const session = await vortex.auth.signup({ email: 'user@example.com', password: 'password' });
+// Or API key: new VortexClient({ url, apiKey: 'vortex_pk_...' }) // publishable, or vortex_sk_/live_
 const notes = await vortex.database.from('notes')
   .filter('owner_id', 'eq', session.user.id)
   .limit(10)

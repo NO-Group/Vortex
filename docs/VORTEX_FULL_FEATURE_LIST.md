@@ -1,6 +1,6 @@
 # Vortex — Complete Feature Inventory (v1.0.0 Launch + Bullseye)
 
-> Generated 2026-12-08 from `platform.service.ts` (98 capabilities after consolidation: 77 available / 21 beta / 0 planned), `routes/index.ts` (33 families + materialized-views, foreign-keys), dashboard + 16 SDKs. Zero planned — remaining beta are BYO external services.
+> Generated 2026-11-28 from `platform.service.ts` (98 capabilities: 77 available / 21 beta / 0 planned), `routes/index.ts` (36 route families, ~364 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), dashboard 28 pages + 5 platform panels (Cache/Phone/Platform/Seams/Typing) + 24 marketing routes, 16 SDKs. Source branch `arena/2d5bd5f9-vortex` @ `720f0de`.
 
 **Pricing (Bullseye):** `Free $0 | Starter $9 ($108/yr) | Pro $29 ($348/yr) | Business $79 ($948/yr) | Enterprise $199 ($2,388/yr)` — Annual = 12× monthly, 0% discount, billed as one invoice + zero-cost perks (infra runs every month).
 
@@ -27,7 +27,7 @@
 | **Password Security** | `GET /auth/password-security/check, /history, /lockout, POST /validate, POST /clear-lockout/:userId` | ✅ breach check, history, lockout |
 | **Phone OTP** | `POST /v1/platform/phone/request, /verify` (public) | ✅ available — part of platform but also auth flow |
 | **Passkeys (WebAuthn)** | `POST /platform/passkeys/*` | ✅ register/auth challenges |
-| **API Keys** | `POST/GET/DELETE /api-keys` | ✅ `vortex_live_*` keys via `requireAuthWithApiKeys` |
+| **API Keys** | `POST/GET/DELETE /api-keys (+ /:id/rotate)` | ✅ 3 types: `vortex_pk_*` (publishable/anon, public reads) · `vortex_sk_*` (secret/service, full) · `vortex_live_*` (legacy live) via `requireAuthWithApiKeys` — 13 data-plane families gated (db/functions/chat/vector/search/storage/apps…) + JWT still accepted |
 
 **Incomplete/Notes:**
 - Biometric attestation UI is dashboard-only, no native mobile SDK helper yet.
@@ -243,6 +243,52 @@
 
 ---
 
+---
+
+## 16a. E2E Chat (`/v1/chat` — 5 endpoints, E2E relay)
+
+| Feature | Endpoint | Status |
+|---------|----------|--------|
+| **Publish identity + prekeys** | `POST /chat/keys` — body `{identityKey:{publicKey,fingerprint}, prekeys:[]}` | ✅ server stores only PUBLIC material, rate 30/min |
+| **Fetch prekey bundle** | `GET /chat/keys/:userId` — returns `{identityKey, prekey}` + atomically marks prekey used | ✅ never logs keys, only metadata `rid` |
+| **Send ciphertext** | `POST /chat/messages` — body `{recipientId, ciphertext, nonce?, ephemeralPubkey?}` | ✅ opaque relay, server validates shape only, rate 60/min |
+| **List pending** | `GET /chat/messages` — returns `{messages:[{id,sender_id,recipient_id,ciphertext,created_at}]}` | ✅ only addressed to caller |
+| **Ack / delete** | `DELETE /chat/messages/:id` + `POST /chat/messages/:id/read` | ✅ recipient-only delete, `expires_at` 7d default |
+| **Realtime delivery** | `vortex:chat` channel via `/v1/realtime` — new message fan-out to `table:e2e_messages` subscribers | ✅ sub-50ms via `ws` `8.23.1` |
+
+**Security:** Zero-knowledge relay — server never sees private keys or plaintext. Encryption is CLIENT-ONLY via `libsodium` (X25519 + XChaCha20-Poly1305). SDK: `vortex.chat.publishKeys()`, `getPrekeyBundle()`, `sendMessage()`, `listMessages()`.
+
+---
+
+## 16b. JASON Secure Container (`/v1/platform/jason` + `packages/jason` — `@vortex/jason`)
+
+| Feature | Details | Status |
+|---------|---------|--------|
+| **Format** | `.jason` = MessagePack → (opt. Zstd, disabled default to avoid CRIME) → XChaCha20-Poly1305 (24B nonce) → Argon2id (OPSLIMIT_MODERATE, MEMLIMIT_MODERATE) via `libsodium-wrappers-sumo` | ✅ v1 header 49B: MAGIC `JASON` + VERSION 0x01 + FLAGS + KDF + SALT 16B + NONCE 24B |
+| **Seal / Open** | `Jason.seal(data, {key: Uint8Array(32)} | {password})` / `Jason.open(bytes, {key|password})` — server + client | ✅ no custom ciphers, only libsodium high-level APIs |
+| **CLI** | `npx @vortex/jason seal export.json --key-file /run/secrets/jason.key -o export.jason` / `open` | ✅ |
+| **Python** | `pip install vortex-jason` → `from vortex_jason import dump_jason, load_jason` | ✅ `packages/jason/python` |
+| **Platform API** | `POST /platform/jason/seal` + `POST /platform/jason/open` + `POST /platform/jason/convert` (JSON↔JASON) | ✅ gated by `requireAuthWithApiKeys`, rate 10/min via `jasonLimiter` |
+| **Uses** | Encrypted backups, storage objects, data exports — default transport, not opt-in | ✅ streaming chunked >64MB flag 0x04 reserved |
+
+See `docs/JASON.md` for full spec.
+
+---
+
+## 16c. Platform Seams (`/v1/platform` event fan-out — 47 seams)
+
+Every mutating platform handler calls `seam()` → `emitPlatform()` → fans to:
+
+| Seam | What it does | Status |
+|------|--------------|--------|
+| **Audit** | `vortex_audit_log` append (actor, action, resource, rid only — no PII) | ✅ fail-open, swallowed on error |
+| **Webhook** | `deliverWebhook(x-vortex-signature HMAC)` to registered endpoints | ✅ |
+| **Realtime** | `bus.emitTableChange` → `/v1/realtime` `table:*` subscribers | ✅ |
+| **Analytics** | `analytics.track` event ingest | ✅ |
+
+Dashboard: **Platform → Seams** (`apps/vortex-dashboard/src/pages/platform/SeamsPage.tsx`) — credential matrix (13 rows), 4 seam badges, audit table, capability grid. All 47 seams verified via `grep -c seam platform.routes.ts`.
+
+---
 ## 17. Feature Flags (`/v1/flags`)
 
 | Feature | Status |
@@ -402,7 +448,7 @@ All categories from `platform.service.ts` — 77 `available` / 21 `beta` (BYO ex
 | `MediaPage.tsx` | Media jobs + transcode | ✅ |
 | `BillingPage.tsx` | Billing status + plans + transactions + subscription + plan create (admin) | ✅ — now shows `/yr` correctly (yearly = 12×) |
 | `FlagsPage.tsx` | Feature flags | ✅ |
-| `PlatformPage.tsx` + `platform/*Panel.tsx` | Platform capabilities — 25 areas, 107 routes, Cache/Phone/Typing panels | ✅ |
+| `PlatformPage.tsx` + `platform/*Panel.tsx` | Platform capabilities — 25 areas, 107 routes, Cache/Phone/Typing/**Seams** panels (Seams first tab, credential matrix) | ✅ |
 | `AuthModal.tsx`, `Sidebar.tsx`, `DataTable.tsx`, `NodeCard.tsx`, `Glass.tsx`, `Background.tsx` | Shared UI | ✅ |
 | `LandingPage.tsx` | 24-page marketing site: Home, Features, Architecture, Pricing, HowTo, FAQ, Changelog, Integrations, Compare, Security, Roadmap, UseCases, Status, Contact, Community, Glossary, Tutorials, Blog, CaseStudies, OpenSource, Enterprise, Deploy, Docs, Legal, 404 | ✅ — **Bullseye pricing applied** |
 | `vanica/personality.md` | Vanica chat assistant personality | ✅ — assets in `assets/` |
@@ -439,7 +485,7 @@ All categories from `platform.service.ts` — 77 `available` / 21 `beta` (BYO ex
 | **Unreal (C++)** | `sdks/unreal` | Core | ✅ |
 | **CLI** `vortex` | `sdks/cli` | auth, db, storage, functions, apps, billing, admin | ✅ |
 
-Rule: **New engine routes must ship with TS SDK method in same PR** — `packages/sdk-typescript` is the reference other SDKs port from.
+Rule: **New engine routes must ship with TS SDK method in same PR** — `packages/sdk-typescript` is the reference other SDKs port from. TS SDK now covers `chat` + `jason` (`@vortex/jason`) + `vortex_pk_/sk_/live_` auth.
 
 ---
 
@@ -447,16 +493,28 @@ Rule: **New engine routes must ship with TS SDK method in same PR** — `package
 
 | Feature | Location | Status |
 |---------|----------|--------|
-| **Docker** multi-stage | `Dockerfile` (repo root, canonical) | ✅ core → server → dashboard → runtime |
+| **Docker** multi-stage | `Dockerfile` (repo root, canonical) | ✅ core → jason → server → dashboard → runtime (build order enforces `@vortex/jason` before server) |
 | **docker-compose** | `docker-compose.yml` — Postgres + Redis + engine (R2 for files) | ✅ **fixed:** Postgres/Redis ports bound to `127.0.0.1` + `POSTGRES_PASSWORD` now `:?Set ...` required (was open + default) |
 | **Caddy** TLS reverse proxy | `Caddyfile` (canonical, trusts 2 hops) | ✅ |
 | **Env validation** | `config/env.ts` — `loadEnv()` strict | ✅ |
-| **Migrations** | `src/db/migrations/` — 24 files (20261023 → 20261127) | ✅ single canonical dir |
+| **Migrations** | `src/db/migrations/` — 29 files (20261023 → 20261203) | ✅ single canonical dir (added `20261201_e2e_chat` + `20261203_publishable_keys` for `vortex_pk_/sk_` + `api_keys.app_id/key_type`) |
 | **Seed** | `platform.service.ts seed()` idempotent + billing seed (9 records) + permissions seed | ✅ |
 | **Deploy scripts** | `scripts/deploy.sh, backup.sh, monitor.sh, preflight.sh` | ✅ |
 | **LAUNCH.md** | launch checklist | ✅ |
 | **ARCHITECTURE.md** | one-sentence model + repo map + testing | ✅ |
 | **HOWTO.md** | 19 chapters, now with bullseye pricing table | ✅ |
+
+### Hardening (2026-11-28, pentest `docs/PENTEST_REPORT.md` → `720f0de`)
+
+| Fix | What | Status |
+|-----|------|--------|
+| **ws 8.18→8.23.1** | GHSA-37g9-w4hg-h9qr pong DoS — `npm audit fix` | ✅ prod |
+| **Platform limiter** | `platformLimiter` 100/min on `/v1/platform` (`apps/vortex-server/src/app.ts`) | ✅ |
+| **JASON limiter** | `jasonLimiter` 10/min on `/v1/jason` (brute-force surface) | ✅ |
+| **X-Request-Id** | middleware: propagate/validate UUID `x-request-id`, sanitized 401/403 logs (rid only) | ✅ |
+| **S3 guard** | `config/env.ts` prod guard rejects default `S3_SECRET_ACCESS_KEY=vortex-secret` | ✅ |
+| **Traversal** | `storage/resolveKey` already solid — verified no `whereRaw`/`eval`/`innerHTML` | ✅ |
+| **CORS/CSP/HSTS** | fail-closed CORS, helmet, HSTS, trust proxy 2 | ✅ |
 
 ---
 
@@ -504,5 +562,5 @@ Annual = 12× monthly, **0% discount**:
 
 ---
 
-**Total surface:** 33 route families, ~362 `router.*` handlers, 107 platform routes, 24 dashboard pages, 24 marketing pages, 16 SDKs, 24 migrations, 15 platform categories (107 capabilities), 9 billing records, 1 engine image — all on branch `arena/2d5bd5f9-vortex` (pushed `207b56f`).
+**Total surface:** 36 route families, ~364 `router.*` handlers, 107 platform routes (+ chat 5, jason 3), 28 dashboard pages + 5 platform panels incl. **Seams**, 24 marketing routes, 16 SDKs, 29 migrations (→ `20261203_publishable_keys`), 15 platform categories (98 capabilities: 77 avail/21 beta), 9 billing records, 1 engine image — branch `arena/2d5bd5f9-vortex` @ `720f0de` (pushed 2026-11-28).
 

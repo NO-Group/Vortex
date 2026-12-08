@@ -6,11 +6,19 @@
 2. Enable the plugin in **Edit → Plugins → VortexSDK**.
 3. Restart the editor.
 
+## Quick Start
+
+> API keys: `vortex_pk_` (publishable/anon) · `vortex_sk_` (secret/service) · `vortex_live_` (legacy) via `Authorization: Bearer <key>` on 13 data-plane families. Chat `/v1/chat` + JASON `packages/jason` also available via REST.
+
 ## Quick Start (Blueprint)
 
 1. Create a `VortexClient` actor or variable.
 2. Call `Initialize` with your Vortex URL (e.g. `https://your-vortex.example.com`).
 3. Call `Auth → Signup` with email/password and bind success/error delegates.
+
+## Quick Start
+
+> API keys: `vortex_pk_` (publishable/anon) · `vortex_sk_` (secret/service) · `vortex_live_` (legacy) via `Authorization: Bearer <key>` on 13 data-plane families. Chat `/v1/chat` + JASON `packages/jason` also available via REST.
 
 ## Quick Start (C++)
 

@@ -169,7 +169,7 @@ console. Sign in with your admin credentials.
 Check the health endpoint:
 ```bash
 curl https://vortex.example.com/healthz
-# → {"status":"ok","engine":"vortex","version":"0.1.0",...}
+# → {"status":"ok","engine":"vortex","version":"1.0.0",...}
 ```
 
 ## 12. Enable Push Notifications (Optional)
@@ -220,7 +220,17 @@ docker compose up -d
 # Or if bare metal: restart the server process
 ```
 
-## 15. Security Checklist
+## 15. Hardening (post-pentest 2026-11-28 @ `720f0de`)
+
+- **ws 8.23.1** — `npm audit fix` from 8.18 (GHSA-37g9-w4hg-h9qr pong DoS)
+- **Rate limits** — `authLimiter` 100/15m on `/v1/auth`, `apiLimiter` 300/m on `/v1/*`, `platformLimiter` 100/m on `/v1/platform`, `jasonLimiter` 10/m on `/v1/jason`
+- **X-Request-Id** — every response echoes `x-request-id` (UUID v4); invalid values get a fresh one; 401/403 logs sanitized to `{path,code,rid}` only
+- **S3 prod guard** — `config/env.ts` rejects default `S3_SECRET_ACCESS_KEY=vortex-secret` when `NODE_ENV=production`
+- **CORS fail-closed** — `CORS_ORIGINS=*` or unset → deny cross-origin
+- **Trust proxy 2** — Cloudflare → Caddy → Engine (no `X-Forwarded-For` spoof)
+- **No injection sinks** — verified `whereRaw`/`eval`/`innerHTML` absent, CSP/HSTS via `helmet`+`securityHeaders`
+
+## 16. Security Checklist
 
 - [ ] Strong JWT_SECRET (48+ chars, base64)
 - [ ] Strong PostgreSQL password
@@ -232,7 +242,7 @@ docker compose up -d
 - [ ] Storage volume backups
 - [ ] VAPID keys persisted
 
-## 16. Domain DNS Setup (Cloudflare)
+## 17. Domain DNS Setup (Cloudflare)
 
 After buying from Cloudflare:
 

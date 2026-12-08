@@ -259,4 +259,4 @@ After your developer wires in the credentials, you (or they) configure OAuth pro
 
 ---
 
-*Last updated: 2026-10-23*
+*Last updated: 2026-11-28 — no change, OAuth 6 providers still via /auth/oauth, FCM via /notifications*

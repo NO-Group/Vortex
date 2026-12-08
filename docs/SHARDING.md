@@ -1,6 +1,6 @@
 # Vortex Physical Sharding — Design & Migration Sketch
 
-> Status: `planned` → `beta` via logical region tags today; physical sharding is a `pluggable` Citus extension. This doc is the execution plan.
+> Status: `beta` via logical region tags today (2026-11-28 @ `720f0de`); physical sharding remains a pluggable Citus extension (`CITUS_ENABLED=true` opt-in). This doc is the execution plan. No change from prior — enterprise residency is still logical-region+compliance, not physical shards.
 
 ## 1. Current state (single Postgres)
 
