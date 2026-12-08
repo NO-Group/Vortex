@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -76,6 +77,22 @@ export function createApp(ctx: AppContext): Express {
     legacyHeaders: false,
     message: { error: 'rate_limit_exceeded', message: 'Too many storage requests. Try again later.' },
   });
+  // Platform mutations (backups, queue, ai, etc.) — DB-filling surface.
+  const platformLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'rate_limit_exceeded', message: 'Platform rate limit exceeded. Try again shortly.' },
+  });
+  // JASON decryption is CPU-bound (Argon2id) — throttle brute-force guessing.
+  const jasonLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'rate_limit_exceeded', message: 'JASON decrypt rate limit exceeded. Try again shortly.' },
+  });
 
   // Raw body capture for storage/app uploads MUST run before the JSON parser
   // so binary/JSON file payloads land intact instead of being re-serialized.
@@ -122,8 +139,20 @@ export function createApp(ctx: AppContext): Express {
     }
   });
 
+  // Request ID — propagated to responses and available for error logging / IR.
+  app.use((req, _res, next) => {
+    const existing = req.header('x-request-id');
+    const id = existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing) ? existing : randomUUID();
+    (req as unknown as Record<string, string>).requestId = id;
+    _res.setHeader('x-request-id', id);
+    next();
+  });
+
   // Stricter limiter for auth endpoints - brute force protection
   app.use('/v1/auth', authLimiter);
+  // Platform + JASON — rate-limit DB-filling / CPU-bound endpoints before they hit route handlers
+  app.use('/v1/platform', platformLimiter);
+  app.use('/v1/jason', jasonLimiter);
   // Multi-tenant app resolver — extracts app context from X-App-ID header,
   // custom domain, or subdomain. Runs before routes so req.tenant is set.
   app.use(createAppResolverMiddleware(ctx.tenant));

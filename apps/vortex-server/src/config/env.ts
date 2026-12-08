@@ -255,6 +255,9 @@ export function loadEnv(): ServerEnv {
     if (env.jwt.secret === 'dev-only-change-me') {
       throw new Error('JWT_SECRET must be set to a long random value in production');
     }
+    if (env.storage.s3.secretAccessKey === 'vortex-secret') {
+      throw new Error('S3_SECRET_ACCESS_KEY must be set to a real value in production');
+    }
     if (env.devLinks) {
       console.warn(
         '[vortex] WARNING: VORTEX_DEV_LINKS is on in production — sign-in links are returned via the API. Turn this off once SMTP is configured.',
