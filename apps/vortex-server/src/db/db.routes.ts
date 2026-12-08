@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { RbacService } from './rbac.js';
 import { QueryService } from './query.service.js';
@@ -122,7 +122,7 @@ const createTableSchema = z.object({
 
 export function createDbRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
 
   // v0.7: queries run through compiled row policies and, when a cost ceiling
   // is configured, are EXPLAINed before they're allowed to execute.

@@ -10,6 +10,7 @@ import { PlatformPanel, type PanelConfig } from './platform/PlatformPanel.js';
 import { CachePanel } from './platform/CachePanel.js';
 import { PhonePanel } from './platform/PhonePanel.js';
 import { TypingPanel } from './platform/TypingPanel.js';
+import { SeamsPage } from './platform/SeamsPage.js';
 
 interface Capability {
   id: string;
@@ -347,7 +348,8 @@ function OverviewTab() {
 
 // ── Area tab configs ───────────────────────────────────────────────────
 
-const TABS: Array<{ key: string; label: string; config?: PanelConfig; custom?: 'cache' | 'phone' | 'typing' }> = [
+const TABS: Array<{ key: string; label: string; config?: PanelConfig; custom?: 'cache' | 'phone' | 'typing' | 'seams' }> = [
+  { key: 'seams', label: 'Seams', custom: 'seams' },
   { key: 'overview', label: 'Overview' },
   {
     key: 'orgs', label: 'Orgs',
@@ -678,6 +680,7 @@ export function PlatformPage() {
       {active.custom === 'cache' && <CachePanel />}
       {active.custom === 'phone' && <PhonePanel />}
       {active.custom === 'typing' && <TypingPanel />}
+      {active.custom === 'seams' && <SeamsPage />}
       {active.config && <PlatformPanel config={active.config} />}
     </div>
   );

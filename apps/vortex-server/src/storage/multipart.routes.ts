@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { ApiError } from '../errors.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { validateKey } from './storage-guard.js';
 import { createStorageDriver } from './storage.factory.js';
@@ -51,7 +51,7 @@ const abortSchema = z.object({
  */
 export function createMultipartRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const driver = createStorageDriver({
     type: (ctx.env.storage.driver === 's3' ? 'aws_s3' : 'local_disk') as any,
     bucket: ctx.env.storage.s3.bucket,

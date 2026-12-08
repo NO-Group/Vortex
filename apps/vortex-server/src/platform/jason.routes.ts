@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
 
@@ -11,7 +11,7 @@ import type { TokenConfig } from '../auth/tokens.js';
  */
 export function createJasonRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
 
   // POST /v1/jason/seal — convert JSON to .jason (password mode, client can also do locally)
   router.post('/seal', auth, validateBody(z.object({

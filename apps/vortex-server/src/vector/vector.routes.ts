@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { ApiError } from '../errors.js';
 import { createVectorService } from './vector.service.js';
@@ -28,7 +28,7 @@ const searchSchema = z.object({
 /** `/v1/vector` — vector search for AI applications. */
 export function createVectorRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const service = createVectorService(ctx.db);
 
   // ── Collections ──────────────────────────────────────────────────────

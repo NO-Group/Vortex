@@ -3,7 +3,7 @@ import { raw } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { ApiError } from '../errors.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { verifyToken, type TokenConfig } from '../auth/tokens.js';
 import { QueryService } from '../db/query.service.js';
@@ -68,7 +68,7 @@ async function persistMetric(db: any, name: string, durationMs: number, coldStar
 /** Management API — `/v1/functions`. */
 export function createFunctionsRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   const service = new FunctionsService(ctx.db);
 
   /** POST /v1/functions — deploy a function. */

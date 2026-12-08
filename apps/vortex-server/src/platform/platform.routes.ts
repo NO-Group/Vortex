@@ -1,17 +1,26 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
 
 const requireAdmin = (role: string, email: string): boolean =>
   role === 'admin' || email === process.env.VORTEX_SUPER_ADMIN;
 
+// Tight seam — every state-changing platform route fans out to audit + webhooks + realtime + analytics.
+// Import is lazy to avoid cycle (events.ts imports nothing from routes).
+function seam(ctx: any, req: any, action: string, resource: string, resourceId?: string | null, meta?: Record<string, unknown>) {
+  import('./events.js').then(m => m.emitPlatform({
+    ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: req.tenant?.id ?? null,
+    action: action as any, resource, resourceId: resourceId ?? null, metadata: meta,
+  })).catch(() => {});
+}
+
 /** Mount all platform capability routes. */
 export function createPlatformRoutes(ctx: AppContext): Router {
   const router = Router();
-  const auth = requireAuth(ctx.env.jwt as TokenConfig);
+  const auth = requireAuthWithApiKeys(ctx.db, ctx.env.jwt as TokenConfig);
   // All platform routes require a valid token — except phone OTP
   // request/verify, which are part of the signup/login flow and must
   // work for unauthenticated users (they verify possession of the
@@ -52,8 +61,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      const result = await platformRegistry.upsert(req.body);
-      res.status(201).json(result);
+      await platformRegistry.upsert(req.body);
+      seam(ctx, req, 'create', 'capabilities', req.body.id, req.body as any);
+      res.status(201).json({ ok: true, id: req.body.id });
     } catch (err) { next(err); }
   });
 
@@ -154,7 +164,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     try {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
-      res.json(await orgs.create(req.body.name, userId, req.body.slug));
+      const _org = await orgs.create(req.body.name, userId, req.body.slug);
+      seam(ctx, req, 'create', 'orgs', (_org as any)?.id ?? null, { name: req.body.name });
+      res.json(_org);
     } catch (err) { next(err); }
   });
 
@@ -186,6 +198,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   })), async (req, res, next) => {
     try {
       await orgs.addMember(req.params.id!, req.body.userId, req.body.role!);
+      seam(ctx, req, 'create', 'orgs', req.params.id!, { member: req.body.userId, role: req.body.role });
       res.status(201).json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -194,13 +207,17 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     role: z.string(),
   })), async (req, res, next) => {
     try {
-      res.json({ updated: await orgs.updateMemberRole(req.params.id!, req.params.userId!, req.body.role!) });
+      const _orgUpd = await orgs.updateMemberRole(req.params.id!, req.params.userId!, req.body.role!);
+      seam(ctx, req, 'update', 'orgs', req.params.id!, { member: req.params.userId!, role: req.body.role! });
+      res.json({ updated: _orgUpd });
     } catch (err) { next(err); }
   });
 
   router.delete('/orgs/:id/members/:userId', async (req, res, next) => {
     try {
-      res.json({ removed: await orgs.removeMember(req.params.id, req.params.userId!) });
+      const _orgRm = await orgs.removeMember(req.params.id, req.params.userId!);
+      seam(ctx, req, 'delete', 'orgs', req.params.id!, { member: req.params.userId! });
+      res.json({ removed: _orgRm });
     } catch (err) { next(err); }
   });
 
@@ -219,7 +236,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      res.status(201).json(await abac.create(req.body));
+      const _abac = await abac.create(req.body);
+      seam(ctx, req, 'create', 'abac', (_abac as any)?.id ?? null, { name: req.body.name });
+      res.status(201).json(_abac);
     } catch (err) { next(err); }
   });
 
@@ -231,13 +250,17 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.patch('/abac/policies/:id', validateBody(z.record(z.unknown())), async (req, res, next) => {
     try {
-      res.json({ updated: await abac.update(req.params.id!, req.body) });
+      const _abUpd = await abac.update(req.params.id!, req.body);
+      seam(ctx, req, 'update', 'abac', req.params.id!, req.body as any);
+      res.json({ updated: _abUpd });
     } catch (err) { next(err); }
   });
 
   router.delete('/abac/policies/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await abac.delete(req.params.id!) });
+      const _abDel = await abac.delete(req.params.id!);
+      seam(ctx, req, 'delete', 'abac', req.params.id!, {});
+      res.json({ deleted: _abDel });
     } catch (err) { next(err); }
   });
 
@@ -261,7 +284,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     indexed: z.boolean().optional(),
   })), async (req, res, next) => {
     try {
-      res.status(201).json(await docdb.createCollection(req.body.name, req.auth?.sub, req.body.schema, req.body.indexed ?? false));
+      const _coll = await docdb.createCollection(req.body.name, req.auth?.sub, req.body.schema, req.body.indexed ?? false);
+      seam(ctx, req, 'create', 'docdb', (_coll as any)?.id ?? req.body.name, { name: req.body.name });
+      res.status(201).json(_coll);
     } catch (err) { next(err); }
   });
 
@@ -273,7 +298,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.delete('/docdb/collections/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await docdb.deleteCollection(req.params.id!) });
+      const _collDel = await docdb.deleteCollection(req.params.id!);
+      seam(ctx, req, 'delete', 'docdb', req.params.id!, {});
+      res.json({ deleted: _collDel });
     } catch (err) { next(err); }
   });
 
@@ -281,7 +308,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     data: z.record(z.unknown()),
   })), async (req, res, next) => {
     try {
-      res.status(201).json(await docdb.insert(req.params.id!, req.body.data, req.auth?.sub));
+      const _doc = await docdb.insert(req.params.id!, req.body.data, req.auth?.sub);
+      seam(ctx, req, 'create', 'docdb', req.params.id!, { collection: req.params.id! });
+      res.status(201).json(_doc);
     } catch (err) { next(err); }
   });
 
@@ -303,7 +332,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.patch('/docdb/collections/:id/documents/:docId', validateBody(z.record(z.unknown())), async (req, res, next) => {
     try {
-      res.json({ updated: await docdb.update(req.params.id!, req.params.docId!, req.body) });
+      const _docUpd = await docdb.update(req.params.id!, req.params.docId!, req.body);
+      seam(ctx, req, 'update', 'docdb', req.params.docId!, req.body as any);
+      res.json({ updated: _docUpd });
     } catch (err) { next(err); }
   });
 
@@ -329,7 +360,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      res.status(201).json(await procedures.create(req.body.name, req.body.body, req.body.parameters, req.body.language));
+      const _proc = await procedures.create(req.body.name, req.body.body, req.body.parameters, req.body.language);
+      seam(ctx, req, 'create', 'procedures', req.body.name, { language: req.body.language });
+      res.status(201).json(_proc);
     } catch (err) { next(err); }
   });
 
@@ -350,7 +383,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.delete('/procedures/:name', async (req, res, next) => {
     try {
-      res.json({ deleted: await procedures.delete(req.params.name!) });
+      const _procDel = await procedures.delete(req.params.name!);
+      seam(ctx, req, 'delete', 'procedures', req.params.name!, {});
+      res.json({ deleted: _procDel });
     } catch (err) { next(err); }
   });
 
@@ -365,6 +400,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
         return res.status(403).json({ error: 'forbidden' });
       }
       const result = await backups.create(req.body.name, req.body.type, req.auth?.sub);
+      seam(ctx, req, 'create', 'backups', String((result as any).id ?? ''), { name: req.body.name, type: req.body.type });
       // Kick off backup in background
       void backups.runBackup(String(result.id!));
       res.status(201).json(result);
@@ -391,13 +427,16 @@ export function createPlatformRoutes(ctx: AppContext): Router {
         return res.status(403).json({ error: 'forbidden' });
       }
       await backups.restore(req.params.id!);
+      seam(ctx, req, 'restore', 'backups', req.params.id!, {});
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
 
   router.delete('/backups/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await backups.delete(req.params.id!) });
+      const _bkDel = await backups.delete(req.params.id!);
+      seam(ctx, req, 'delete', 'backups', req.params.id!, {});
+      res.json({ deleted: _bkDel });
     } catch (err) { next(err); }
   });
 
@@ -418,6 +457,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
         maxAttempts: req.body.maxAttempts,
         runAfter: req.body.runAfter ? new Date(req.body.runAfter) : undefined,
       });
+      seam(ctx, req, 'enqueue', 'queue', (result as any)?.id ?? req.body.type, { type: req.body.type, queue: req.body.queue });
       res.status(201).json(result);
     } catch (err) { next(err); }
   });
@@ -444,6 +484,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/queue/dlq/:id/requeue', async (req, res, next) => {
     try {
       await queue.requeueDLQ(req.params.id!);
+      seam(ctx, req, 'requeue', 'queue', req.params.id!, {});
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -470,6 +511,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
         return res.status(403).json({ error: 'forbidden' });
       }
       await searchRank.upsertRanking(req.body.index, req.body.field, req.body.weight, req.body.boost ?? 1);
+      seam(ctx, req, 'update', 'search_ranking', req.body.index, { field: req.body.field, weight: req.body.weight });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -497,6 +539,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
       await notificationsExt.setPreference(userId, req.body.channel, req.body.eventType, req.body.enabled);
+      seam(ctx, req, 'update', 'notifications', userId, { channel: req.body.channel, eventType: req.body.eventType, enabled: req.body.enabled });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -517,7 +560,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     try {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
-      res.status(201).json(await notificationsExt.enqueue(userId, req.body.eventType, req.body.payload, req.body.priority ?? 5));
+      const _nq = await notificationsExt.enqueue(userId, req.body.eventType, req.body.payload, req.body.priority ?? 5);
+      seam(ctx, req, 'enqueue', 'notifications', (_nq as any)?.id ?? userId, { eventType: req.body.eventType });
+      res.status(201).json(_nq);
     } catch (err) { next(err); }
   });
 
@@ -537,7 +582,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     content: z.string(),
   })), async (req, res, next) => {
     try {
-      res.status(201).json(await ai.submitModeration(req.body.contentType, req.body.contentId, req.body.content, req.auth?.sub));
+      const _mod = await ai.submitModeration(req.body.contentType, req.body.contentId, req.body.content, req.auth?.sub);
+      seam(ctx, req, 'submit', 'ai_moderation', (_mod as any)?.id ?? req.body.contentId, { contentType: req.body.contentType });
+      res.status(201).json(_mod);
     } catch (err) { next(err); }
   });
 
@@ -552,7 +599,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     reason: z.string().optional(),
   })), async (req, res, next) => {
     try {
-      res.json({ updated: await ai.reviewModeration(req.params.id!, req.body.verdict, req.body.reason!) });
+      const _modRev = await ai.reviewModeration(req.params.id!, req.body.verdict, req.body.reason!);
+      seam(ctx, req, 'review', 'ai_moderation', req.params.id!, { verdict: req.body.verdict });
+      res.json({ updated: _modRev });
     } catch (err) { next(err); }
   });
 
@@ -563,6 +612,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   })), async (req, res, next) => {
     try {
       await ai.tag(req.body.contentType, req.body.contentId, req.body.tags);
+      seam(ctx, req, 'update', 'ai_moderation', req.body.contentId, { tags: req.body.tags });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -582,6 +632,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
       await ai.recordInteraction(userId, req.body.contentType, req.body.contentId, req.body.interaction);
+      seam(ctx, req, "create", "analytics", req.body.contentId, { interaction: req.body.interaction });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -604,7 +655,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     try {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
-      res.status(201).json(await stream.createSession(req.body.type, req.body.room ?? null, userId, req.body.metadata ?? {}));
+      const _sess = await stream.createSession(req.body.type, req.body.room ?? null, userId, req.body.metadata ?? {});
+      seam(ctx, req, "create", "stream", (_sess as any)?.id ?? req.body.room ?? "stream", { type: req.body.type });
+      res.status(201).json(_sess);
     } catch (err) { next(err); }
   });
 
@@ -626,7 +679,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     try {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
-      res.json(await stream.addParticipant(req.params.id, userId));
+      const _part = await stream.addParticipant(req.params.id, userId);
+      seam(ctx, req, "join", "stream", req.params.id!, { userId });
+      res.json(_part);
     } catch (err) { next(err); }
   });
 
@@ -635,6 +690,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
       await stream.removeParticipant(req.params.id, userId);
+      seam(ctx, req, "leave", "stream", req.params.id!, { userId });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -644,6 +700,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   }).partial()), async (req, res, next) => {
     try {
       await stream.endSession(req.params.id!, req.body.reason!);
+      seam(ctx, req, "end", "stream", req.params.id!, { reason: req.body.reason });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -664,6 +721,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     try {
       const userId = req.auth?.sub ?? null;
       await analytics.track(req.body.eventType, req.body.eventName, userId, req.body.metadata ?? {});
+      seam(ctx, req, "create", "analytics", req.body.eventName, { eventType: req.body.eventType });
       res.status(201).json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -709,6 +767,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
         return res.status(403).json({ error: 'forbidden' });
       }
       await quotas.setQuota(req.body.projectId, req.body.resource, req.body.limit, req.body.period);
+      seam(ctx, req, 'update', 'quotas', req.body.projectId, { resource: req.body.resource, limit: req.body.limit });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -735,6 +794,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   })), async (req, res, next) => {
     try {
       await quotas.recordUsage(req.body.projectId, req.body.resource, req.body.amount);
+      seam(ctx, req, "update", "quotas", req.body.projectId, { resource: req.body.resource, amount: req.body.amount });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -749,6 +809,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   })), async (req, res, next) => {
     try {
       const result = await dataExport.create(req.body.name, req.body.format, req.body.tables, req.body.projectId);
+      seam(ctx, req, 'create', 'data_exports', String((result as any).id ?? ''), { name: req.body.name, format: req.body.format });
       void dataExport.run(String(result.id!));
       res.status(201).json(result);
     } catch (err) { next(err); }
@@ -770,7 +831,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.delete('/data-exports/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await dataExport.delete(req.params.id!) });
+      const _expDel = await dataExport.delete(req.params.id!);
+      seam(ctx, req, 'delete', 'data_exports', req.params.id!, {});
+      res.json({ deleted: _expDel });
     } catch (err) { next(err); }
   });
 
@@ -787,6 +850,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
         return res.status(403).json({ error: 'forbidden' });
       }
       await residency.setResidency(req.body.projectId, req.body.region, req.body.compliance, req.body.enforced);
+      seam(ctx, req, 'update', 'residency', req.body.projectId, { region: req.body.region });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -821,7 +885,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      res.status(201).json(await lifecycle.create(req.body));
+      const _lc = await lifecycle.create(req.body);
+      seam(ctx, req, 'create', 'lifecycle', (_lc as any)?.id ?? req.body.resource, req.body as any);
+      res.status(201).json(_lc);
     } catch (err) { next(err); }
   });
 
@@ -833,13 +899,17 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.patch('/lifecycle/policies/:id', validateBody(z.record(z.unknown())), async (req, res, next) => {
     try {
-      res.json({ updated: await lifecycle.update(req.params.id!, req.body) });
+      const _lcUpd = await lifecycle.update(req.params.id!, req.body);
+      seam(ctx, req, 'update', 'lifecycle', req.params.id!, req.body as any);
+      res.json({ updated: _lcUpd });
     } catch (err) { next(err); }
   });
 
   router.delete('/lifecycle/policies/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await lifecycle.delete(req.params.id!) });
+      const _lcDel = await lifecycle.delete(req.params.id!);
+      seam(ctx, req, 'delete', 'lifecycle', req.params.id!, {});
+      res.json({ deleted: _lcDel });
     } catch (err) { next(err); }
   });
 
@@ -852,7 +922,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     options: z.record(z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
-      res.status(201).json(await media.createJob(req.body.type, req.body.operation, req.body.sourceUrl, req.body.options ?? {}, req.auth?.sub));
+      const _mj = await media.createJob(req.body.type, req.body.operation, req.body.sourceUrl, req.body.options ?? {}, req.auth?.sub);
+      seam(ctx, req, 'create', 'media', (_mj as any)?.id ?? '', { type: req.body.type, operation: req.body.operation });
+      res.status(201).json(_mj);
     } catch (err) { next(err); }
   });
 
@@ -878,7 +950,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.delete('/media/jobs/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await media.delete(req.params.id!) });
+      const _mjDel = await media.delete(req.params.id!);
+      seam(ctx, req, 'delete', 'media', req.params.id!, {});
+      res.json({ deleted: _mjDel });
     } catch (err) { next(err); }
   });
 
@@ -908,13 +982,16 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   })), async (req, res, next) => {
     try {
       await distCache.set(req.body.key, req.body.value, req.body.ttl, req.body.namespace);
+      seam(ctx, req, 'update', 'dist_cache', req.body.key, { namespace: req.body.namespace });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
 
   router.delete('/cache/:key', async (req, res, next) => {
     try {
-      res.json({ deleted: await distCache.delete(req.params.key) });
+      const _dcDel = await distCache.delete(req.params.key);
+      seam(ctx, req, 'delete', 'dist_cache', req.params.key!, {});
+      res.json({ deleted: _dcDel });
     } catch (err) { next(err); }
   });
 
@@ -932,7 +1009,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      res.status(201).json(await cdn.create(req.body));
+      const _cdn = await cdn.create(req.body);
+      seam(ctx, req, 'create', 'cdn', (_cdn as any)?.id ?? req.body.name, { provider: req.body.provider });
+      res.status(201).json(_cdn);
     } catch (err) { next(err); }
   });
 
@@ -950,7 +1029,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.delete('/cdn/configs/:id', async (req, res, next) => {
     try {
-      res.json({ deleted: await cdn.delete(req.params.id!) });
+      const _cdnDel = await cdn.delete(req.params.id!);
+      seam(ctx, req, 'delete', 'cdn', req.params.id!, {});
+      res.json({ deleted: _cdnDel });
     } catch (err) { next(err); }
   });
 
@@ -964,6 +1045,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
       const userId = req.auth?.sub;
       if (!userId) return res.status(401).json({ error: 'unauthorized' });
       await typing.setTyping(userId, req.body.room, req.body.isTyping);
+      seam(ctx, req, req.body.isTyping ? "create" : "delete", "typing", req.body.room, { isTyping: req.body.isTyping });
       res.json({ ok: true });
     } catch (err) { next(err); }
   });
@@ -982,7 +1064,9 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     attributes: z.record(z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
-      res.status(201).json(await tracing.startTrace(req.body.service, req.body.operation, req.body.attributes ?? {}));
+      const _tr = await tracing.startTrace(req.body.service, req.body.operation, req.body.attributes ?? {});
+      seam(ctx, req, "create", "tracing", (_tr as any)?.traceId ?? _tr.trace_id ?? req.body.operation, { service: req.body.service });
+      res.status(201).json(_tr);
     } catch (err) { next(err); }
   });
 
