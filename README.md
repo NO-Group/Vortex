@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  An <b>N.O Group</b> project · MIT Licensed · v1.0.0 "Launch"
+  An <b>N.O Group</b> project · Proprietary · Closed Source · © N.O Group · v1.0.0 "Launch"
 </p>
 <p align="center">
   🚀 <b>Launch ready</b> — deployment suite, monitoring, backups, and launch checklist included
@@ -18,7 +18,7 @@
 
 ---
 
-Vortex is an open-source BaaS in the spirit of Supabase, engineered around a
+Vortex is a proprietary (closed-source) BaaS in the spirit of Supabase, engineered around a
 real-time sync core. Point it at PostgreSQL and you get instant REST/CRUD with
 row-level security, live table-change streams over WebSockets, and a storage
 gateway with presigned URLs — all behind one JWT.
@@ -618,6 +618,6 @@ Without `REDIS_URL`, fan-out is purely in-process — zero extra infrastructure.
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Proprietary — © N.O Group — All rights reserved. Closed source. No public license. See [docs/DEPLOY.md](docs/DEPLOY.md) for deployment under commercial license.
 
 Founding design spec: [docs/blueprint.md](docs/blueprint.md).

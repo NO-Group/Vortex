@@ -839,7 +839,7 @@ await vortex.chat.ackMessage(messages[0].id) // DELETE /chat/messages/:id
 | Serialization | MessagePack (`@msgpack/msgpack`) | 30-50% smaller, types preserved |
 | Compression | Zstd (disabled default) | Before encryption, only for backups/storage_objects to avoid CRIME |
 | Encryption | XChaCha20-Poly1305 (24B nonce) | No nonce-reuse risk, constant-time |
-| KDF | Argon2id `OPSLIMIT_MODERATE`+`MEMLIMIT_MODERATE` | ~700ms, 128MB; raw 32B key skips KDF |
+| KDF | Argon2id `OPSLIProprietary_MODERATE`+`MEMLIProprietary_MODERATE` | ~700ms, 128MB; raw 32B key skips KDF |
 
 **Header:** `MAGIC JASON (5B)` + `VERSION 0x01` + `FLAGS (compressed|password|streaming)` + `KDF 0x00/0x01/0x02` + `SALT 16B` + `NONCE 24B` → CIPHERTEXT.
 
@@ -1831,7 +1831,7 @@ vortex billing plans
 vortex billing status
 
 # Admin
-vortex admin sql "SELECT * FROM users LIMIT 10"
+vortex admin sql "SELECT * FROM users LIProprietary 10"
 ```
 
 ### Query Builder Pattern (all SDKs)
@@ -2297,7 +2297,7 @@ WebSocket at `/v1/realtime?token=<jwt>`
 
 ## License
 
-Apache-2.0 — see [LICENSE](../LICENSE).
+Proprietary — © N.O Group — All rights reserved. Closed source. No public license.
 
 ---
 

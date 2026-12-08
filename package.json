@@ -2,8 +2,8 @@
   "name": "vortex",
   "version": "0.1.0",
   "private": true,
-  "description": "Vortex — high-performance Backend-as-a-Service and real-time infrastructure engine by N.O Group",
-  "license": "Apache-2.0",
+  "description": "Vortex \u2014 high-performance Backend-as-a-Service and real-time infrastructure engine by N.O Group",
+  "license": "UNLICENSED",
   "workspaces": [
     "apps/*",
     "packages/*"

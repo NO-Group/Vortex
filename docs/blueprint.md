@@ -1,5 +1,7 @@
 # Vortex — Original Design Blueprint
 
+> **Note 2026-11-28: Vortex is now CLOSED SOURCE (Proprietary © N.O Group) since commit ac62a58 (Delete LICENSE). The founding spec below is preserved for historical context but no longer describes current licensing.**
+
 > This file preserves the founding design specification for Vortex as
 > originally written: file-structure blueprint, tech-stack blueprint,
 > glassmorphic UI direction, N.O Group brand tokens (Dart reference),
@@ -157,7 +159,7 @@ REQUIREMENTS:
  
 ##Initial Prompt Blueprint for Arena
 Arena Prompt — Task 1: Building Vortex Core Engine v0.1
-​"We are building Vortex, an open-source, high-performance Backend-as-a-Service (BaaS) under N.O Group.
+​"We are building Vortex, a high-performance Backend-as-a-Service (BaaS) under N.O Group. (Original spec said open-source; now closed-source proprietary since 2026-12-08)"
 ​Please scaffold the vortex-server core engine in TypeScript with the following modules:
 ​Auth Engine: JWT token generation, bcrypt password hashing, and user registration/login endpoints (/v1/auth/signup, /v1/auth/login).
 ​Database Gateway: A dynamic CRUD handler over PostgreSQL that allows querying, inserting, and updating tables with role-based permission checks. 

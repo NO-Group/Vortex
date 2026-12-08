@@ -1,8 +1,8 @@
 {
   "name": "@vortex/client",
   "version": "0.1.0",
-  "description": "TypeScript/JavaScript SDK for Vortex BaaS — auth, database, realtime, storage, functions, apps, policies",
-  "license": "Apache-2.0",
+  "description": "TypeScript/JavaScript SDK for Vortex BaaS \u2014 auth, database, realtime, storage, functions, apps, policies",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

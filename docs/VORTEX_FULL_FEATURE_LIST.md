@@ -264,7 +264,7 @@
 
 | Feature | Details | Status |
 |---------|---------|--------|
-| **Format** | `.jason` = MessagePack → (opt. Zstd, disabled default to avoid CRIME) → XChaCha20-Poly1305 (24B nonce) → Argon2id (OPSLIMIT_MODERATE, MEMLIMIT_MODERATE) via `libsodium-wrappers-sumo` | ✅ v1 header 49B: MAGIC `JASON` + VERSION 0x01 + FLAGS + KDF + SALT 16B + NONCE 24B |
+| **Format** | `.jason` = MessagePack → (opt. Zstd, disabled default to avoid CRIME) → XChaCha20-Poly1305 (24B nonce) → Argon2id (OPSLIProprietary_MODERATE, MEMLIProprietary_MODERATE) via `libsodium-wrappers-sumo` | ✅ v1 header 49B: MAGIC `JASON` + VERSION 0x01 + FLAGS + KDF + SALT 16B + NONCE 24B |
 | **Seal / Open** | `Jason.seal(data, {key: Uint8Array(32)} | {password})` / `Jason.open(bytes, {key|password})` — server + client | ✅ no custom ciphers, only libsodium high-level APIs |
 | **CLI** | `npx @vortex/jason seal export.json --key-file /run/secrets/jason.key -o export.jason` / `open` | ✅ |
 | **Python** | `pip install vortex-jason` → `from vortex_jason import dump_jason, load_jason` | ✅ `packages/jason/python` |
