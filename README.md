@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  An <b>N.O Group</b> project — Designed & built solo by <b>Jason Nwezeh-Onuh Jeremiah (Jason N.O Jeremiah)</b>, Founder & CEO, N.O Group and all its subsidiaries · Proprietary · Closed Source · © N.O Group · v1.0.0 "Launch"
+  An <b>N.O Group</b> project · Proprietary · Closed Source · © N.O Group · v1.0.0 "Launch"
 </p>
 <p align="center">
   🚀 <b>Launch ready</b> — deployment suite, monitoring, backups, and launch checklist included
