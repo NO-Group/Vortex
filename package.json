@@ -9,7 +9,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "build": "npm run build -w @vortex/core && npm run build -w @vortex/jason && npm run build -w @vortex/server && npm run build -w @vortex/dashboard && npm run build -w @vortex/client",

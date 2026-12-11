@@ -264,7 +264,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the pieces fit togeth
 
 ## Tech stack
 
-- **Runtime** — Node.js 20+ / TypeScript (strict), ESM
+- **Runtime** — Node.js 22+ / TypeScript (strict), ESM — `isolated-vm@6.2` requires Node 22 (CI fixed from Node 20)
 - **HTTP** — Express 4 + helmet + CORS + zod validation
 - **Database** — PostgreSQL via Knex.js (migrations, JSONB, `RETURNING *`)
 - **Realtime** — `ws@8.23.1` WebSocket hub (GHSA-37g9 fixed) with channel pub/sub, durable replay (`seq`+`since`) + heartbeat sweep;
