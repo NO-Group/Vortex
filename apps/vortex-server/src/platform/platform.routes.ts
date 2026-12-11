@@ -394,22 +394,38 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/backups', validateBody(z.object({
     name: z.string().min(1),
     type: z.enum(['full', 'incremental', 'logical']).default('full'),
+    retentionDays: z.number().int().min(1).max(90).optional(),
+    schedule: z.string().optional(), // cron expression for recurring backups
   })), async (req, res, next) => {
     try {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      const result = await backups.create(req.body.name, req.body.type, req.auth?.sub);
+      const retentionDays = req.body.retentionDays ?? 7;
+      const result = await backups.create(req.body.name, req.body.type, req.auth?.sub, { retentionDays });
       seam(ctx, req, 'create', 'backups', String((result as any).id ?? ''), { name: req.body.name, type: req.body.type });
       // Kick off backup in background
-      void backups.runBackup(String(result.id!));
-      res.status(201).json(result);
+      void backups.runBackup(String((result as any).id!));
+      // If schedule provided, create a cron job for recurring backups (Supabase parity)
+      let scheduled: unknown = null;
+      if (req.body.schedule) {
+        try {
+          const cronName = `backup-${req.body.name.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
+          const cronService = new (await import('../cron/cron.service.js')).CronService(db);
+          scheduled = await cronService.create(req.auth!.sub, {
+            name: cronName,
+            cronExpression: req.body.schedule,
+            payload: { action: 'backup', name: req.body.name, retentionDays, type: req.body.type },
+          } as never).catch(() => null);
+        } catch {}
+      }
+      res.status(201).json({ ...result, scheduled });
     } catch (err) { next(err); }
   });
 
   router.get('/backups', async (req, res, next) => {
     try {
-      res.json({ backups: await backups.list() });
+      res.json({ backups: await backups.list(Number(req.query.limit as string | undefined) ?? 50) });
     } catch (err) { next(err); }
   });
 
@@ -421,14 +437,37 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     } catch (err) { next(err); }
   });
 
-  router.post('/backups/:id/restore', async (req, res, next) => {
+  router.post('/backups/:id/verify', async (req, res, next) => {
     try {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
         return res.status(403).json({ error: 'forbidden' });
       }
-      await backups.restore(req.params.id!);
-      seam(ctx, req, 'restore', 'backups', req.params.id!, {});
+      const result = await backups.verify(req.params.id!);
+      seam(ctx, req, 'verify', 'backups', req.params.id!, result as Record<string, unknown>);
+      res.json(result);
+    } catch (err) { next(err); }
+  });
+
+  router.post('/backups/:id/restore', validateBody(z.object({
+    force: z.boolean().optional(),
+  }).optional()), async (req, res, next) => {
+    try {
+      if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
+        return res.status(403).json({ error: 'forbidden' });
+      }
+      await backups.restore(req.params.id!, { force: req.body?.force ?? false });
+      seam(ctx, req, 'restore', 'backups', req.params.id!, { force: req.body?.force ?? false });
       res.json({ ok: true });
+    } catch (err) { next(err); }
+  });
+
+  router.post('/backups/prune', async (req, res, next) => {
+    try {
+      if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
+        return res.status(403).json({ error: 'forbidden' });
+      }
+      const pruned = await backups.pruneExpired();
+      res.json({ pruned });
     } catch (err) { next(err); }
   });
 
