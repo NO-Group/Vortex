@@ -143,6 +143,7 @@ export class PlatformCapabilityRegistry {
       { id: 'enterprise.quotas', category: 'enterprise', name: 'Resource Quotas', status: 'available' },
       { id: 'enterprise.export', category: 'enterprise', name: 'Data Export', status: 'available' },
       { id: 'enterprise.residency', category: 'enterprise', name: 'Data Residency', status: 'beta', metadata: { note: 'Logical region tag + compliance check — not physical sharding (single Postgres)' } },
+      { id: 'enterprise.branching', category: 'enterprise', name: 'Database Branching & PITR', status: 'available', metadata: { note: 'Schema-per-branch + PITR timeline — no superuser, Supabase parity (DB clone via schema)' } },
       { id: 'enterprise.billing', category: 'enterprise', name: 'Billing & Subscriptions', status: 'available' },
       { id: 'enterprise.custom_domains', category: 'enterprise', name: 'Custom Domains', status: 'available' },
 
