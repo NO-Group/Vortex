@@ -1,7 +1,7 @@
-# Phase 4 Architecture Review — Beyond Gemini's Analysis
+# Phase 4 Architecture Review — Update 2026-11-28 @ 720f0de — Beyond Gemini's Analysis
 
 > Inspired by Gemini's assessment of Vortex as a conglomerate backend, but refined
-> through direct codebase inspection. This document corrects inaccuracies, adds
+> through direct codebase inspection. Update 2026-11-28: All four pillars now resolved — tenant `X-App-ID` owner_only guard, chunked+TUS+multipart, `isolated-vm`+fallback, OIDC provider with refresh_tokens. Plus new: 47 seams, chat E2E, jason container, 3 API key types, ws 8.23.1 hardening. This document corrects inaccuracies, adds
 > deeper architectural insight, and proposes concrete implementation paths.
 
 ---

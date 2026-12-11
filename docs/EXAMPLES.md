@@ -3,6 +3,44 @@
 Build real apps on Vortex. Each example is a complete, working pattern you can
 adapt to your own use case.
 
+## 0. E2E Chat App (Signal-style relay)
+
+Zero-knowledge relay — server never sees plaintext. Client crypto via `libsodium`.
+
+```ts
+import { VortexClient } from '@vortex/client'
+import { CryptoBox } from 'your-libsodium-wrapper' // X25519+XChaCha20 client-only
+
+const vortex = new VortexClient({ url, token: jwt }) // or apiKey: 'vortex_pk_...'
+
+// Alice publishes
+await vortex.chat.publishKeys({ identityKey: { publicKey: alicePub, fingerprint }, prekeys: batch })
+// Bob sends
+const bundle = await vortex.chat.getPrekeyBundle(aliceId) // one prekey marked used atomically
+const { ciphertext, nonce, ephemeralPubkey } = await CryptoBox.encrypt('hello', bundle.identityKey.publicKey, bundle.prekey?.public_key)
+await vortex.chat.sendMessage({ recipientId: aliceId, ciphertext, nonce, ephemeralPubkey })
+// Alice receives
+const { messages } = await vortex.chat.listMessages()
+const plain = await CryptoBox.decrypt(messages[0].ciphertext, alicePriv)
+await vortex.chat.ackMessage(messages[0].id)
+```
+
+Rate: `chat:keys` 30/m, `chat:messages` 60/m. See `docs/API.md#chat` + `src/chat/chat.routes.ts`.
+
+## 0b. JASON Secure Container
+
+```ts
+import { Jason } from '@vortex/jason'
+const key = new Uint8Array(32) // or password
+const bytes = await Jason.seal({ notes: [...] }, { key }) // MessagePack→XChaCha20+Argon2id
+await vortex.storage.upload('backups', bytes, 'export.jason') // default transport
+const data = await Jason.open(bytes, { key })
+```
+
+Platform: `POST /platform/jason/seal|open` (10/m). Python: `from vortex_jason import dump_jason, load_jason`. Spec: `docs/JASON.md`.
+
+---
+
 ## 1. Note-Taking App (like Evernote)
 
 The simplest full-stack app: auth, database, realtime, storage.

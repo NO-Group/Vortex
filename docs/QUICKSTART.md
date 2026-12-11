@@ -26,6 +26,14 @@ const vortex = new VortexClient({
 
 ## 3. Authentication
 
+Vortex accepts 3 API key types alongside JWT: `vortex_pk_` (publishable/anon, public reads), `vortex_sk_` (secret/service, full), `vortex_live_` (legacy live). Use `Authorization: Bearer vortex_pk_...` on any data-plane route (db/functions/chat/vector/search/storage/platform/jason). Create via `POST /v1/api-keys` (`key_type`), rotate via `POST /v1/api-keys/:id/rotate`. Full key shown once.
+
+Also via JWT:
+
+ `Authorization: Bearer <JWT>` (from `signup`/`login`) **and** API keys (`vortex_pk_`, `vortex_sk_`, `vortex_live_` via `requireAuthWithApiKeys`) on 13 data-plane families. Use `vortex_pk_` in browsers (public reads), `vortex_sk_` server-side (full), `vortex_live_` legacy. Create via `POST /v1/api-keys` (`key_type` live|publishable|secret) — full key shown once, `rotate` at `POST /v1/api-keys/:id/rotate`.
+
+## 3. Authentication
+
 ```ts
 // Sign up a new user
 const session = await vortex.auth.signup({

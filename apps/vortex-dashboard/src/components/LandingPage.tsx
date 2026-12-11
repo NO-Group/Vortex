@@ -223,7 +223,7 @@ function Navbar({
         { id: 'usecases', label: 'Use Cases' },
         { id: 'casestudies', label: 'Case Studies' },
         { id: 'enterprise', label: 'Enterprise' },
-        { id: 'opensource', label: 'Open Source' },
+        { id: 'opensource', label: 'Licensing' },
         { id: 'deploy', label: 'Deploy' },
       ],
     },
@@ -404,9 +404,7 @@ function Hero({ onSignUp, onSignIn, onNavigate }: { onSignUp: () => void; onSign
       </h1>
 
       <p className="mx-auto mt-6 max-w-2xl text-lg text-white/40 animate-fade-in">
-        Vortex is the all-in-one BaaS platform that gives you authentication, databases,
-        object storage, and realtime sync — all in one glassmorphic console. Deploy in
-        minutes, scale to millions, and never worry about infrastructure again.
+        Vortex is the proprietary (closed source) BaaS by N.O Group — auth, databases, object storage, and realtime sync in one glassmorphic console. Deploy in minutes, scale to millions.
       </p>
 
       {/* CTA buttons */}
@@ -1542,7 +1540,7 @@ function Faq() {
     },
     {
       q: 'Can I self-host Vortex?',
-      a: 'Yes. Vortex is fully open source and containerized with Docker. You can deploy it on your own VPS, a private cloud, or any infrastructure you control. The included Docker Compose file and Caddy config make deployment straightforward.',
+      a: 'Vortex is proprietary (closed source) by N.O Group, containerized with Docker. Licensed deployments can run on your own VPS, private cloud, or any infrastructure you control via commercial/Enterprise license. The included Docker Compose file and Caddy config make deployment straightforward.',
     },
     {
       q: 'What database does Vortex use?',
@@ -1668,7 +1666,7 @@ function Changelog() {
       tag: 'Launch',
       changes: [
         '🎉 Official public launch of Vortex',
-        '24-page marketing site: Home, Features, Architecture, Pricing, How to Use, FAQ, Changelog, Integrations, Compare, Security, Roadmap, Use Cases, Status, Contact, Community, Glossary, Tutorials, Blog, Case Studies, Open Source, Enterprise, Docs, Legal, 404',
+        '24-page marketing site: Home, Features, Architecture, Pricing, How to Use, FAQ, Changelog, Integrations, Compare, Security, Roadmap, Use Cases, Status, Contact, Community, Glossary, Tutorials, Blog, Case Studies, Licensing, Enterprise, Docs, Legal, 404',
         'Professional navbar with grouped dropdowns and mobile hamburger menu',
         'Monthly/annual pricing toggle — annual = 12× monthly (same rate, one invoice) + zero-cost perks (no 17% margin giveaway)',
         'Pricing FAQ, scroll progress bar, back-to-top button, FAQ search filter',
@@ -1907,7 +1905,7 @@ function Compare() {
     { label: 'No egress fees (R2)', vortex: true, others: 'Varies', desc: 'Cloudflare R2 storage with zero egress' },
     { label: 'Unlimited projects on Scale', vortex: true, others: false, desc: 'No project limits on paid plans' },
     { label: 'Realtime WebSocket included', vortex: true, others: 'Paid add-on', desc: 'Sub-50ms pub/sub at no extra cost' },
-    { label: 'Open source', vortex: true, others: false, desc: 'Full source code, no vendor lock-in' },
+    { label: 'Proprietary license', vortex: true, others: false, desc: 'Closed source © N.O Group — licensed deploy, no third-party resale' },
     { label: 'Glassmorphic dashboard', vortex: true, others: false, desc: 'Beautiful admin console included' },
     { label: 'OAuth & OIDC support', vortex: true, others: true, desc: 'Third-party login providers' },
     { label: '2FA & biometric auth', vortex: true, others: 'Paid', desc: 'TOTP and WebAuthn built in' },
@@ -2662,7 +2660,7 @@ function Contact() {
 function Community() {
   const channels = [
     { name: 'Discord', desc: 'Join our real-time community. Ask questions, share projects, and get help from other developers and the team.', icon: IconConsole, color: 'text-spectrum-violet' },
-    { name: 'GitHub', desc: 'Star the repo, report issues, submit pull requests, or browse the source code. Open source and contribution-friendly.', icon: IconCode, color: 'text-white' },
+    { name: 'GitHub', desc: 'Private repository — licensed access only. Report issues via support; source available to licensed deployers.', icon: IconCode, color: 'text-white' },
     { name: 'X / Twitter', desc: 'Follow for the latest product updates, release announcements, and tips on building with Vortex.', icon: IconRealtime, color: 'text-spectrum-cyan' },
     { name: 'Community Forum', desc: 'Read long-form discussions, vote on feature requests, and connect with other Vortex users.', icon: IconDatabase, color: 'text-spectrum-blue' },
   ];
@@ -3202,29 +3200,30 @@ function CaseStudies() {
 /* ══════════════════════════════════════════════════════════════════════════════ */
 
 function OpenSource() {
+  // Now: Closed-source Licensing page (id kept as 'opensource' for hash compat)
   const principles = [
-    { title: 'Transparent Development', desc: "Every commit, every issue, and every design decision is public. We build in the open and welcome scrutiny.", icon: IconConsole },
-    { title: 'Community Driven', desc: "Feature priorities are shaped by real developer needs. Contributors can vote, submit, and shape the roadmap.", icon: IconCommunity },
-    { title: 'No Vendor Lock-in', desc: "Vortex is self-hostable. Your data, your infrastructure, your rules — always. You own everything you build.", icon: IconDeploy },
-    { title: 'MIT Licensed', desc: "Free to use, modify, and distribute. No strings attached, no hidden fees, no licensing hoops to jump through.", icon: IconShield },
+    { title: 'Proprietary by N.O Group', desc: "Closed source © N.O Group since 2026-12-08 (ac62a58). Licensed to approved deployers only.", icon: IconShield },
+    { title: 'Licensed Self-Host', desc: "Self-host on your own VPS, VPC, or private cloud under Enterprise license. Your data, your infrastructure, your rules — within licensed terms.", icon: IconDeploy },
+    { title: 'Solo-Built', desc: "Designed & built by Jason Nwezeh-Onuh Jeremiah (Jason N.O Jeremiah), Founder & CEO, N.O Group — NG.", icon: IconConsole },
+    { title: 'No Third-Party Resale', desc: "You may deploy and operate Vortex for your products; you may not resell, sublicense, or redistribute the engine itself.", icon: IconShield },
   ];
 
   return (
     <section id="opensource" className="relative z-10 py-32 px-6">
       <div className="mx-auto max-w-5xl">
         <SectionHeader
-          eyebrow="Open Source"
-          title="Built openly, available to everyone"
-          subtitle="Vortex is an open-source project. Read the code, contribute features, self-host for free, and trust that no one can lock you out of your own data."
+          eyebrow="Licensing"
+          title="Proprietary — built by N.O Group"
+          subtitle="Vortex is closed source since 2026-12-08 (LICENSE removed in ac62a58). Licensed via commercial/Enterprise terms."
         />
 
         {/* Repo stats */}
         <div className="glass mt-12 grid grid-cols-2 gap-6 p-8 sm:grid-cols-4">
           {[
-            { value: '34', label: 'Server route modules' },
-            { value: '31', label: 'Service modules' },
-            { value: '25', label: 'Dashboard pages' },
-            { value: 'MIT', label: 'License' },
+            { value: '36', label: 'Route families' },
+            { value: '29', label: 'Migrations' },
+            { value: '28', label: 'Dashboard pages' },
+            { value: 'Proprietary', label: 'License' },
           ].map((stat) => (
             <div key={stat.label} className="text-center">
               <div className="text-gradient text-2xl font-bold">{stat.value}</div>
@@ -3249,43 +3248,43 @@ function OpenSource() {
           })}
         </div>
 
-        {/* How to contribute */}
+        {/* How to get licensed */}
         <div className="glass mt-12 p-8">
-          <h3 className="mb-6 text-lg font-bold text-white">How to Contribute</h3>
+          <h3 className="mb-6 text-lg font-bold text-white">How to Get Licensed</h3>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             <div>
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-spectrum-blue/10 text-spectrum-blue">
                 <span className="text-sm font-bold">1</span>
               </div>
-              <h4 className="text-sm font-semibold text-white">Fork & Clone</h4>
-              <p className="mt-1 text-xs text-white/40">Fork the repository, clone it locally, and install dependencies with npm install.</p>
+              <h4 className="text-sm font-semibold text-white">Contact Sales</h4>
+              <p className="mt-1 text-xs text-white/40">Email enterprise@vortex.io with your use case, scale, and hosting preference (cloud or on-premise).</p>
             </div>
             <div>
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-spectrum-cyan/10 text-spectrum-cyan">
                 <span className="text-sm font-bold">2</span>
               </div>
-              <h4 className="text-sm font-semibold text-white">Build & Test</h4>
-              <p className="mt-1 text-xs text-white/40">Run the build and test suite to make sure everything works before you make changes.</p>
+              <h4 className="text-sm font-semibold text-white">Sign License</h4>
+              <p className="mt-1 text-xs text-white/40">Execute commercial terms. Receive licensed build + deployment keys.</p>
             </div>
             <div>
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-interactive-success/10 text-interactive-success">
                 <span className="text-sm font-bold">3</span>
               </div>
-              <h4 className="text-sm font-semibold text-white">PR & Review</h4>
-              <p className="mt-1 text-xs text-white/40">Open a pull request with a clear description. We review every PR and welcome all contributions.</p>
+              <h4 className="text-sm font-semibold text-white">Deploy</h4>
+              <p className="mt-1 text-xs text-white/40">Deploy via Docker + Caddy per docs/DEPLOY.md. Licensed support and updates included.</p>
             </div>
           </div>
         </div>
 
         {/* CTA */}
         <div className="glass mt-12 p-8 text-center">
-          <h3 className="text-lg font-semibold text-white">Start contributing</h3>
+          <h3 className="text-lg font-semibold text-white">Need a license?</h3>
           <p className="mx-auto mt-2 max-w-xl text-sm text-white/40">
-            Every contribution makes Vortex better. Star the repo, open an issue, or submit your first PR.
+            Vortex is now closed source. Contact us for licensing, self-host authorization, and Enterprise support.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
-            <a href="https://github.com/NO-Group/Vortex" className="btn-kinetic !py-2 !px-5 text-sm">View on GitHub</a>
-            <a href="#/community" className="btn-glass !py-2 !px-5 text-sm">Join Community</a>
+            <a href="#/contact" className="btn-kinetic !py-2 !px-5 text-sm">Contact Sales</a>
+            <a href="#/enterprise" className="btn-glass !py-2 !px-5 text-sm">Enterprise</a>
           </div>
         </div>
       </div>
@@ -3694,7 +3693,7 @@ function Footer({ onNavigate, onSignIn, onSignUp }: { onNavigate: (page: Page) =
             { label: 'Tutorials', action: () => onNavigate('tutorials') },
             { label: 'Blog', action: () => onNavigate('blog') },
             { label: 'Case Studies', action: () => onNavigate('casestudies') },
-            { label: 'Open Source', action: () => onNavigate('opensource') },
+            { label: 'Licensing', action: () => onNavigate('opensource') },
             { label: 'Enterprise', action: () => onNavigate('enterprise') },
             { label: 'Deploy', action: () => onNavigate('deploy') },
             { label: 'Documentation', action: () => onNavigate('docs') },
@@ -3725,7 +3724,7 @@ function Footer({ onNavigate, onSignIn, onSignUp }: { onNavigate: (page: Page) =
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/[0.04] pt-6 sm:flex-row">
           <p className="text-xs text-white/25">© 2026 Vortex by N.O Group. All rights reserved.</p>
-          <p className="text-xs text-white/20">Built with the N.O Group design system</p>
+          <p className="text-xs text-white/25">© 2026 Vortex by N.O Group — Proprietary · Closed Source — NG</p>
         </div>
       </div>
     </footer>

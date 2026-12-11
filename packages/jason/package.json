@@ -1,8 +1,8 @@
 {
   "name": "@vortex/jason",
   "version": "1.0.0",
-  "description": "Vortex secure container .jason — MessagePack + XChaCha20-Poly1305 + Argon2id via libsodium. No custom crypto.",
-  "license": "Apache-2.0",
+  "description": "Vortex secure container .jason \u2014 MessagePack + XChaCha20-Poly1305 + Argon2id via libsodium. No custom crypto.",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

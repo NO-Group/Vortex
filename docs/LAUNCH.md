@@ -255,4 +255,4 @@ This is extremely lean for a full BaaS platform — the user self-hosts everythi
 
 ---
 
-*Last updated: 2026-10-23*
+*Last updated: 2026-11-28 @ 720f0de — added hardening (ws 8.23.1, limiters, X-Request-Id), chat, jason, seams, 3 key types*

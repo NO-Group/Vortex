@@ -52,10 +52,18 @@ try {
       console.error(`usage: npm run admin -- ${command} you@example.com`);
       process.exit(1);
     }
+    // Security: promoting/demoting requires shell/DB access — anyone with DATABASE_URL
+    // is already a server owner. We explicitly protect the founder from accidental demote.
+    const target = email.trim().toLowerCase();
+    const founder = (process.env.FOUNDER_EMAIL ?? 'n.ogroup@yahoo.com').toLowerCase();
+    if (command === 'demote' && target === founder) {
+      console.error(`refusing to demote founder ${founder} — set FOUNDER_EMAIL to another value if you really need this`);
+      process.exit(1);
+    }
     const role = command === 'promote' ? 'admin' : 'user';
     const result = await db.query('UPDATE users SET role = $1 WHERE email = $2', [
       role,
-      email.trim().toLowerCase(),
+      target,
     ]);
     if (result.rowCount === 0) {
       console.error(`no account with email ${email} — sign up first`);
@@ -63,6 +71,9 @@ try {
     }
     console.log(`${email} → ${role}`);
     console.log('note: existing sessions keep their old role claim until they sign in again');
+    if (target === founder && role === 'admin') {
+      console.log(`founder ${founder} is now admin — signup auto-promotes this email going forward, no CLI needed`);
+    }
   } else if (command === 'create-user') {
     const [email, password, roleArg] = rest;
     if (!email || !password) {

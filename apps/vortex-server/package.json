@@ -2,7 +2,7 @@
   "name": "@vortex/server",
   "version": "0.1.0",
   "description": "Vortex core API gateway & real-time sync engine (auth, database, realtime, storage)",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {

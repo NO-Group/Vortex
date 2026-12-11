@@ -10,6 +10,10 @@
 </dependency>
 ```
 
+## Quick Start
+
+> API keys: `vortex_pk_` (publishable/anon) · `vortex_sk_` (secret/service) · `vortex_live_` (legacy) via `Authorization: Bearer <key>` on 13 data-plane families. Chat `/v1/chat` + JASON `packages/jason` also available via REST.
+
 ## Quick Start (Kotlin)
 
 ```kotlin

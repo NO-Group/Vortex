@@ -1,5 +1,9 @@
 # vortex-jason (Python)
 
+> Part of `packages/jason` — Vortex Secure Container v1 (MessagePack→Zstd→XChaCha20-Poly1305+Argon2id via libsodium). Engine `720f0de` — `@vortex/jason` built before server, `jasonLimiter` 10/m, `requireAuthWithApiKeys` gated.
+
+# vortex-jason (Python)
+
 ```bash
 pip install -e .
 pip install pysodium msgpack

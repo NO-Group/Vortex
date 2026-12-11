@@ -12,10 +12,11 @@ Vortex uses the same pattern with different names.
 
 ```diff
 - import { createClient } from '@supabase/supabase-js'
-- const supabase = createClient('https://xxx.supabase.co', 'anon-key')
+- const supabase = createClient('https://xxx.supabase.co', 'anon-key') // → Vortex: publishable key vortex_pk_... (anon role)
 - const { user } = await supabase.auth.signUp({ email, password })
 + import { VortexClient } from '@vortex/client'
-+ const vortex = new VortexClient({ url: 'https://vortex.example.com' })
++ const vortex = new VortexClient({ url: 'https://vortex.example.com', apiKey: 'vortex_pk_...' }) // publishable = anon equivalent
++ // or vortex_sk_ (secret/service) / vortex_live_ (legacy) — all via requireAuthWithApiKeys
 + const session = await vortex.auth.signup({ email, password })
 ```
 

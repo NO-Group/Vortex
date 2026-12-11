@@ -1,0 +1,78 @@
+# Render blueprint — one-click test deploy of Vortex (closed source, proprietary)
+# Docs: https://render.com/docs/blueprint-spec
+# Fork this repo, connect to Render, create blueprint from render.yaml
+services:
+  - type: web
+    name: vortex
+    runtime: node
+    plan: free # upgrade to starter ($7) for no sleep + more RAM when ready
+    region: frankfurt # closest to Jos/NG + EU data residency; change to oregon/singapore if needed
+    branch: arena/2d5bd5f9-vortex
+    buildCommand: npm ci && npm run build
+    startCommand: node apps/vortex-server/dist/index.js
+    healthCheckPath: /healthz
+    autoDeploy: false # keep manual deploys while testing
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000 # Render injects PORT=10000; Vortex host=0.0.0.0 auto
+      - key: HOST
+        value: 0.0.0.0
+      - key: AUTO_MIGRATE
+        value: true
+      - key: SERVE_CONSOLE
+        value: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vortex-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: vortex-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true # Render generates a long random secret; copy it after first boot if you move to VPS
+      - key: JWT_ISSUER
+        value: vortex
+      - key: PUBLIC_APP_URL
+        fromService:
+          type: web
+          name: vortex
+          property: host
+          # Render auto prefixes https:// — we fix in code to https://<host>
+      - key: CORS_ORIGINS
+        value: https://vortex.onrender.com # change to your Render URL after first deploy
+      - key: STORAGE_DRIVER
+        value: local_disk
+      - key: STORAGE_LOCAL_DIR
+        value: /opt/render/project/src/.vortex-data
+      - key: S3_BUCKET
+        value: vortex
+      - key: S3_REGION
+        value: auto
+      - key: S3_ACCESS_KEY_ID
+        value: vortex
+      - key: S3_SECRET_ACCESS_KEY
+        value: vortex-secret
+      - key: FOUNTAIN_OWNER_EMAIL
+        value: n.ogroup@yahoo.com
+      - key: FOUNDER_EMAIL
+        value: n.ogroup@yahoo.com
+      # Add when ready: SMTP_URL, PAYSTACK_SECRET_KEY etc.
+      # - key: SMTP_URL
+      #   sync: false
+
+  - type: redis
+    name: vortex-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru # matches docker-compose local setup
+    ipAllowList: [] # private only - web can reach via internal connectionString
+
+databases:
+  - name: vortex-db
+    plan: free # 1GB, 90-day expiry on free - upgrade to starter for prod
+    databaseName: vortex
+    user: vortex
+    ipAllowList: [] # private only
