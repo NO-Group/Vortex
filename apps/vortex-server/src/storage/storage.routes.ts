@@ -213,6 +213,7 @@ export function createStorageRoutes(ctx: AppContext): Router {
     try {
       const key = String(req.query.key ?? '');
       if (!key) throw ApiError.badRequest('Missing "key" query parameter');
+      await bucketService.assertKeyAllowed(key);
 
       const meta = await registry.find(key);
       if (meta && meta.ownerId && meta.ownerId !== req.auth!.sub && req.auth!.role !== 'admin') {
@@ -329,6 +330,7 @@ export function createStorageRoutes(ctx: AppContext): Router {
   router.delete('/object', auth, validateBody(deleteSchema), async (req, res, next) => {
     try {
       const key = req.body.key as string;
+      await bucketService.assertKeyAllowed(key);
       const meta = await registry.find(key);
       if (meta && meta.ownerId && meta.ownerId !== req.auth!.sub && req.auth!.role !== 'admin') {
         throw ApiError.forbidden('You do not own this object');
@@ -359,6 +361,7 @@ export function createStorageRoutes(ctx: AppContext): Router {
 
       for (const key of keys) {
         try {
+          await bucketService.assertKeyAllowed(key);
           const meta = await registry.find(key);
           if (!meta) {
             failed.push({ key, error: 'Object not found' });

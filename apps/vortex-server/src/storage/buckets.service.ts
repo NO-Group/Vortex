@@ -72,8 +72,20 @@ export class BucketService {
     return row ? toBucket(row) : null;
   }
 
-  /** Assert the key's bucket exists (write paths only). */
+  /** Assert the key's bucket exists and key is free of traversal sequences. */
   async assertKeyAllowed(key: string): Promise<Bucket> {
+    if (!key || typeof key !== 'string') {
+      throw ApiError.badRequest('Object key must be a non-empty string');
+    }
+    if (key.includes('..') || key.includes('\0') || key.startsWith('/') || key.includes('\\')) {
+      throw ApiError.badRequest('Invalid storage key: must not contain "..", leading "/", or backslash');
+    }
+    try {
+      const { validateStorageKey } = await import('./driver.interface.js');
+      validateStorageKey(key);
+    } catch (e) {
+      throw e instanceof ApiError ? e : ApiError.badRequest((e as Error).message);
+    }
     const bucketName = bucketOfKey(key);
     if (!bucketName || bucketName.includes(' ') || bucketName === 'apps') {
       throw ApiError.badRequest(
