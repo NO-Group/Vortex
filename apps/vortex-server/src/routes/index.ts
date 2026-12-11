@@ -35,6 +35,7 @@ import { createVCaptchaRoutes } from '../vcaptcha/vcaptcha.routes.js';
 import { createPlatformRoutes } from '../platform/platform.routes.js';
 import { createChatRoutes } from '../chat/chat.routes.js';
 import { createJasonRoutes } from '../platform/jason.routes.js';
+import { createCdcRoutes } from '../realtime/cdc.routes.js';
 
 /** Mount every /v1 API family onto one router. */
 export function createApiRouter(ctx: AppContext): Router {
@@ -74,5 +75,6 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/platform', createPlatformRoutes(ctx));
   router.use('/chat', createChatRoutes(ctx));
   router.use('/jason', createJasonRoutes(ctx));
+  router.use('/realtime', createCdcRoutes(ctx));
   return router;
 }
