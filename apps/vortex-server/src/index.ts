@@ -41,6 +41,7 @@ import { DistCacheService } from './platform/distcache.service.js';
 import { CDNService } from './platform/cdn.service.js';
 import { TypingService } from './platform/typing.service.js';
 import { TracingService } from './platform/tracing.service.js';
+import { BranchingService } from './platform/branching.service.js';
 import type { AppContext } from './context.js';
 
 async function main(): Promise<void> {
@@ -94,6 +95,7 @@ async function main(): Promise<void> {
     cdn: new CDNService(db),
     typing: new TypingService(db),
     tracing: new TracingService(db),
+    branching: new BranchingService(db),
   };
 
   // Seed the platform capability registry (idempotent upserts).
