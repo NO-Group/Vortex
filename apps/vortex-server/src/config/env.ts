@@ -53,6 +53,8 @@ export interface ServerEnv {
     redisUrl: string | undefined;
     /** Per-channel event buffer depth for reconnect replay. */
     backlogSize: number;
+    /** Postgres CDC via pg_notify LISTEN — true parity with Supabase WAL. */
+    cdcEnabled: boolean;
   };
   /**
    * Cost ceiling for governed queries. When set, every /v1/db query is
@@ -200,6 +202,8 @@ export function loadEnv(): ServerEnv {
       redisUrl: process.env.REDIS_URL || undefined,
       /** Per-channel event buffer depth for reconnect replay. */
       backlogSize: int('REALTIME_BACKLOG', 500),
+      /** Postgres CDC: pg_notify → LISTEN — Supabase parity for direct DB writes. */
+      cdcEnabled: bool('CDC_ENABLED', false),
     },
     devLinks: bool('VORTEX_DEV_LINKS', process.env.NODE_ENV !== 'production'),
     publicAppUrl: required('PUBLIC_APP_URL', 'http://localhost:8080').replace(/\/+$/, ''),

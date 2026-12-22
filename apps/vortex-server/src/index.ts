@@ -8,6 +8,7 @@ import { runMigrations } from './db/migrate.js';
 import { VortexEventBus } from './realtime/bus.js';
 import { RealtimeHub } from './realtime/hub.js';
 import { attachRealtimeServer } from './realtime/ws.server.js';
+import { PgCdcService } from './realtime/cdc.js';
 import { RedisEventBridge, type RedisPubSubClient } from './realtime/redis-bridge.js';
 import { createStorageDriver } from './storage/storage.service.js';
 import { PolicyService } from './policies/policy.service.js';
@@ -40,6 +41,7 @@ import { DistCacheService } from './platform/distcache.service.js';
 import { CDNService } from './platform/cdn.service.js';
 import { TypingService } from './platform/typing.service.js';
 import { TracingService } from './platform/tracing.service.js';
+import { BranchingService } from './platform/branching.service.js';
 import type { AppContext } from './context.js';
 
 async function main(): Promise<void> {
@@ -93,6 +95,7 @@ async function main(): Promise<void> {
     cdn: new CDNService(db),
     typing: new TypingService(db),
     tracing: new TracingService(db),
+    branching: new BranchingService(db),
   };
 
   // Seed the platform capability registry (idempotent upserts).
@@ -113,6 +116,14 @@ async function main(): Promise<void> {
   const app = createApp(ctx);
   const server = http.createServer(app);
   attachRealtimeServer(server, ctx);
+
+  // CDC parity: Postgres trigger → LISTEN → bus → hub (Supabase-style)
+  let cdc: PgCdcService | null = null;
+  if (env.realtime.cdcEnabled) {
+    cdc = new PgCdcService(ctx.bus, { databaseUrl: env.databaseUrl });
+    cdc.start().catch((err) => console.warn('[cdc] start failed:', (err as Error).message));
+    console.log('[vortex] cdc enabled (LISTEN vortex_cdc)');
+  }
 
   // Optional multi-node fan-out: sharing one Redis makes a cluster of
   // engines behave as a single realtime fabric.
@@ -160,6 +171,7 @@ async function main(): Promise<void> {
     console.log(`[vortex] ${signal} received, shutting down...`);
     cronScheduler.stop();
     server.close();
+    await cdc?.stop();
     await bridge?.stop();
     await db.destroy();
     process.exit(0);

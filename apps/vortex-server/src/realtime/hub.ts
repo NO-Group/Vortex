@@ -58,9 +58,32 @@ export class RealtimeHub {
   private readonly presence = new Map<string, Map<string, PresencePeer>>();
   /** Durable event buffer for reconnect catch-up. */
   private readonly backlog: EventBacklog;
+  /** Dedup window for dual-path emits (app emit + CDC notify for same row). */
+  private readonly recent = new Map<string, number>();
+  private readonly dedupeMs = 2000;
 
   constructor(backlogSize = 500) {
     this.backlog = new EventBacklog(backlogSize);
+  }
+
+  private fingerprint(change: TableChange): string {
+    const ids = change.rows
+      .map((r) => (r as { id?: unknown }).id ?? JSON.stringify(r).slice(0, 200))
+      .join(',');
+    return `${change.table}:${change.action}:${ids}`;
+  }
+
+  private isDuplicate(change: TableChange): boolean {
+    const now = Date.now();
+    // sweep expired every 50 calls
+    if (this.recent.size > 100 && Math.random() < 0.05) {
+      for (const [k, exp] of this.recent) if (exp <= now) this.recent.delete(k);
+    }
+    const fp = this.fingerprint(change);
+    const exp = this.recent.get(fp);
+    if (exp !== undefined && exp > now) return true;
+    this.recent.set(fp, now + this.dedupeMs);
+    return false;
   }
 
   /** Register a socket (optionally authenticated). */
@@ -169,6 +192,7 @@ export class RealtimeHub {
    * transport-only for performance; ws.server holds the authz context.
    */
   publishTableChange(change: TableChange): number {
+    if (this.isDuplicate(change)) return 0;
     const base: Omit<TableChangeMessage, 'seq'> = {
       type: 'vortex:event',
       id: change.id,

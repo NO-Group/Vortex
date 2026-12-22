@@ -119,10 +119,12 @@ function applyAppScope(query: AnyQuery, actor: MutationActor, table: string): An
   return query;
 }
 
-/** Optional v0.7 collaborators (policies + cost governance). */
+/** Optional v0.7 collaborators (policies + cost governance + CDC). */
 export interface QueryServiceExtras {
   policies?: PolicyService;
   governor?: QueryGovernor;
+  /** When true, actor is propagated via SET LOCAL vortex.actor_id + emit is left to CDC LISTEN. */
+  cdcEnabled?: boolean;
 }
 
 function identityOf(actor: MutationActor): PolicyIdentity {
@@ -155,6 +157,19 @@ export class QueryService {
     private readonly bus: VortexEventBus,
     private readonly extras: QueryServiceExtras = {},
   ) {}
+
+  private get cdcEnabled(): boolean {
+    return this.extras.cdcEnabled === true;
+  }
+
+  private async withActor<T>(actorId: string, fn: (db: Knex | Knex.Transaction) => Promise<T>): Promise<T> {
+    if (!this.cdcEnabled) return fn(this.db);
+    // Same connection for set_config + DML so trigger sees the actor
+    return this.db.transaction(async (trx) => {
+      await trx.raw(`SELECT set_config('vortex.actor_id', ?, true)`, [actorId]);
+      return fn(trx);
+    });
+  }
 
   /** Ask the planner what a query will cost (used for EXPLAIN + ceilings). */
   private async measure(sql: string, bindings: unknown[]): Promise<QueryExplain['plan'] | null> {
@@ -373,7 +388,9 @@ export class QueryService {
       }
     }
 
-    const inserted = (await this.db(table).insert(prepared).returning('*')) as Record<string, unknown>[];
+    const inserted = (await this.withActor(actor.userId, (conn) =>
+      (conn as Knex)(table).insert(prepared).returning('*') as Promise<Record<string, unknown>[]>,
+    )) as Record<string, unknown>[];
     this.bus.emitTableChange({ table, action: 'INSERT', rows: inserted, actorId: actor.userId });
     return { rows: inserted, count: inserted.length };
   }
@@ -464,11 +481,13 @@ export class QueryService {
     // ON CONFLICT DO UPDATE SET — merge the patch into the existing row.
     // If no patch is provided, use the row itself (all columns update).
     const updateSet = patch ?? {};
-    const upserted = (await this.db(table)
-      .insert(prepared)
-      .onConflict(conflictKeys)
-      .merge(updateSet)
-      .returning('*')) as Record<string, unknown>[];
+    const upserted = (await this.withActor(actor.userId, (conn) =>
+      (conn as Knex)(table)
+        .insert(prepared)
+        .onConflict(conflictKeys)
+        .merge(updateSet)
+        .returning('*') as Promise<Record<string, unknown>[]>,
+    )) as Record<string, unknown>[];
 
     this.bus.emitTableChange({ table, action: 'INSERT', rows: upserted, actorId: actor.userId });
     return { rows: upserted, count: upserted.length };
@@ -516,13 +535,14 @@ export class QueryService {
       }
     }
 
-    const query = this.db(table);
-    applyFilters(query, filters);
-    if (ownerColumn) query.where(ownerColumn, actor.userId);
-    applyAppScope(query, actor, table);
-    if (policies?.using) query.whereRaw(policies.using.sql, policies.using.bindings as never[]);
-
-    const updated = (await query.update(patch).returning('*')) as Record<string, unknown>[];
+    const updated = await this.withActor(actor.userId, async (conn) => {
+      const query = (conn as Knex)(table);
+      applyFilters(query, filters);
+      if (ownerColumn) query.where(ownerColumn, actor.userId);
+      applyAppScope(query, actor, table as string);
+      if (policies?.using) query.whereRaw(policies.using.sql, policies.using.bindings as never[]);
+      return (await query.update(patch).returning('*')) as Record<string, unknown>[];
+    });
     if (updated.length) {
       this.bus.emitTableChange({ table, action: 'UPDATE', rows: updated, actorId: actor.userId });
     }
@@ -552,13 +572,14 @@ export class QueryService {
       ? await this.extras.policies.compile({ table, action: 'delete', identity })
       : null;
 
-    const query = this.db(table);
-    applyFilters(query, filters);
-    if (ownerColumn) query.where(ownerColumn, actor.userId);
-    applyAppScope(query, actor, table);
-    if (policies?.using) query.whereRaw(policies.using.sql, policies.using.bindings as never[]);
-
-    const deleted = (await query.delete().returning('*')) as Record<string, unknown>[];
+    const deleted = await this.withActor(actor.userId, async (conn) => {
+      const query = (conn as Knex)(table);
+      applyFilters(query, filters);
+      if (ownerColumn) query.where(ownerColumn, actor.userId);
+      applyAppScope(query, actor, table as string);
+      if (policies?.using) query.whereRaw(policies.using.sql, policies.using.bindings as never[]);
+      return (await query.delete().returning('*')) as Record<string, unknown>[];
+    });
     if (deleted.length) {
       this.bus.emitTableChange({ table, action: 'DELETE', rows: deleted, actorId: actor.userId });
     }

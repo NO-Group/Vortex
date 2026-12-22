@@ -79,6 +79,14 @@ export class CronScheduler {
     const now = new Date();
     const cron = new CronService(this.ctx.db);
 
+    // Daily housekeeping: prune expired backups every ~1440 ticks (24h at 1m interval)
+    if (this._tickCount % 1440 === 0) {
+      try {
+        const pruned = await this.ctx.backups.pruneExpired();
+        if (pruned) console.log(`[vortex] pruned ${pruned} expired backups`);
+      } catch {}
+    }
+
     let dueJobs: CronJobRow[];
     try {
       dueJobs = await cron.claimDueJobs(now);
@@ -155,6 +163,25 @@ export class CronScheduler {
   }> {
     const startedAt = Date.now();
     const cron = new CronService(this.ctx.db);
+
+    // Built-in job types (Supabase parity: scheduled backups without a Vortex Function)
+    const payload = (payloadOverride ?? job.payload ?? {}) as Record<string, unknown>;
+    if (!job.function_name && payload.action === 'backup') {
+      try {
+        const name = (payload.name as string) ?? `scheduled-${job.name}`;
+        const retentionDays = typeof payload.retentionDays === 'number' ? payload.retentionDays : 7;
+        const created = await this.ctx.backups.create(name, 'full', 'system', { retentionDays, triggerType: 'scheduled' });
+        await this.ctx.backups.runBackup(created.id);
+        const bk = await this.ctx.backups.get(created.id);
+        const ok = bk?.status === 'completed';
+        await cron.markRun(job, ok ? 'success' : 'error', ok ? { backupId: created.id } : null, ok ? null : bk?.error ?? 'backup failed', Date.now() - startedAt);
+        return { status: ok ? 'success' : 'error', result: ok ? { backupId: created.id } : null, errorMessage: ok ? null : bk?.error ?? 'backup failed', durationMs: Date.now() - startedAt };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await cron.markRun(job, 'error', null, msg, Date.now() - startedAt);
+        return { status: 'error', result: null, errorMessage: msg, durationMs: Date.now() - startedAt };
+      }
+    }
 
     if (!job.function_name) {
       await cron.markRun(job, 'error', null, 'No function linked to this cron job', 0);
