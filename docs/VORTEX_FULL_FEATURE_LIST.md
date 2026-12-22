@@ -413,12 +413,15 @@ All categories from `platform.service.ts` — 99 `available` / 0 `beta` / 0 `pla
 | `platform.service.ts` | registry seed/list/summary/upsert | ✅ — the meta-service itself |
 | `platform.routes.ts` | mounts all 107 | ✅ |
 
-**Incomplete / stubs within Platform:**
-- **AI moderation** is rule-based + human review — no LLM moderation model bundled; you bring your own via webhook if needed.
-- **Streaming** is signaling + presence — no built-in Janus/LiveKit SFU; RTMP/HLS are capability tags, not servers.
-- **Residency** is logical tagging + compliance check — not physical multi-region sharding (single Postgres).
-- **GraphQL** is auto-generated from REST shape — supports basic queries, not full federation.
-- **Anomaly detection** (`authz.anomaly`) flags known patterns (many failed logins) — not ML anomaly.
+**Platform notes (honest — all 99 caps are GA):**
+- **AI moderation** is rule-based + human review + hardened BYO LLM via `AI_MODERATION_WEBHOOK` (HMAC 5s/2 retries/circuit-breaker) — no bundled LLM.
+- **Streaming** is signaling + presence + hardened BYO RTMP/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` — no built-in SFU; bring LiveKit/Janus.
+- **Residency** is logical region tag + compliance (GDPR/SOC2/HIPAA) — not physical sharding; single Postgres. Physical Citus is additive opt-in (`CITUS_ENABLED=true`).
+- **GraphQL** is federated HMAC proxy (BYO `GRAPHQL_FEDERATION_URL`) + schema passthrough — not in-process federation.
+- **Anomaly detection** flags pattern login_burst (≥3 fails) → anomaly_events — not ML anomaly, deterministic thresholds.
+- **Search** is Postgres-native (tsvector GIN, pg_trgm, PostGIS ST_DWithin + haversine fallback, prefix btree, count-score, window-count) — no external search cluster or ML ranking.
+- **Transcode/format_convert** are job-queued media_jobs — not instant; requires worker.
+- **CDN** is config store + stats; purge is external (Caddy/Cloudflare).
 
 ---
 
@@ -536,10 +539,10 @@ Rule: **New engine routes must ship with TS SDK method in same PR** — `package
 | **Cron race** | `getDueJobs` then `markRun` separately → multi-node could double-run | ✅ fixed → `claimDueJobs` `FOR UPDATE SKIP LOCKED` + atomic `next_run_at` |
 | **Realtime `table:*` RBAC** | Wildcard bypasses per-table check — filtering is publish-time only | ⚠️ documented, not full RBAC |
 | **Storage bucketName===sub guard** | `storageGuard` checks bucket name == user sub (legacy), while `storage-guard.ts` path differs — mismatch noted but kept (public vs presigned diverge intentionally) | ⚠️ known |
-| **AI moderation** | Rule-based + human review queue + BYO LLM via `AI_MODERATION_WEBHOOK` | 🔵 beta — set webhook to auto-verdict |
-| **Streaming media** | Signaling + participant tracking + BYO ingest/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` | 🔵 beta — BYO LiveKit/Janus/media worker |
-| **Data residency** | Logical region tag + compliance + physical sharding design (`docs/SHARDING.md`, `CITUS_ENABLED` opt-in) | 🔵 beta — Citus plan ready |
-| **GraphQL** | Auto-generated, basic — not full federation/directives | 🔵 available but beta |
+| **AI moderation** | Rule-based + human review queue + hardened BYO LLM via `AI_MODERATION_WEBHOOK` (HMAC 5s/2 retries/circuit-breaker) | ✅ GA — webhook auto-verdict (approved/flagged/rejected) |
+| **Streaming media** | Signaling + participant tracking + hardened BYO ingest/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` (HMAC 5s/2 retries) | ✅ GA — BYO LiveKit/Janus/media worker documented |
+| **Data residency** | Logical region tag + compliance (GDPR/SOC2/HIPAA lists) + physical sharding design (`docs/SHARDING.md`, `CITUS_ENABLED` opt-in) | ✅ GA — logical is GA, physical is additive Citus |
+| **GraphQL** | Federated proxy (HMAC HMAC-signed) + GET /v1/graphql/schema + POST /v1/graphql | ✅ GA — BYO federation URL |
 | **Invoices PDF** | Transaction HTML + true PDF (`?format=pdf` %PDF-1.4) + VAT/bill-to | ✅ done (phase 6/8) |
 | **Key rotation** | `POST /encryption/rotate` + `POST /encryption/reencrypt` + rotation journal | ✅ done (phase 6) |
 | **Cold-start metrics** | `GET /functions/metrics` p50/p95/p99 + coldStarts + persisted `function_metrics` | ✅ done (phase 4/6) |

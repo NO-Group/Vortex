@@ -1,12 +1,12 @@
 # Vortex Physical Sharding — Design & Migration Sketch
 
-> Status: `beta` via logical region tags today (2026-11-28 @ `720f0de`); physical sharding remains a pluggable Citus extension (`CITUS_ENABLED=true` opt-in). This doc is the execution plan. No change from prior — enterprise residency is still logical-region+compliance, not physical shards.
+> Status: `available` as logical region tags + compliance (99/0 caps GA @ `2e1a6d3`); physical sharding remains a pluggable Citus extension (`CITUS_ENABLED=true` opt-in). This doc is the execution plan. `enterprise.residency` is now GA as logical-region+compliance (single Postgres) — physical placement is additive Citus, not a gate.
 
 ## 1. Current state (single Postgres)
 
 - All tables in `public` schema, single `DATABASE_URL`.
 - `enterprise.residency` enforces **logical** region tags (`data_residency.region`) + compliance checks (`ResidencyService`), but not physical placement.
-- `platform.service.ts` reports `beta` with note: “Logical region tag + compliance check — not physical sharding (single Postgres)”.
+- `platform.service.ts` reports `available` with note: “Logical region tag + compliance check (GDPR/SOC2/HIPAA lists) — not physical sharding (single Postgres) — POST /v1/platform/data-residency”.
 
 ## 2. Target: Citus distributed tables
 
@@ -71,7 +71,7 @@ Until then, logical enforcement still blocks `POST /v1/db/:table/query` if `x-re
 
 ## 6. Rollout
 
-- Phase A (beta): Logical tags + compliance API (done).
+- Phase A (done GA): Logical tags + compliance API (done @ `2e1a6d3` — 99/0 caps).
 - Phase B (planned): Citus image + opt-in `CITUS_ENABLED`.
 - Phase C: Region-aware placement + shard mover UI in console.
 
