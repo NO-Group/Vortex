@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
 import { StatusDot } from './Glass.js';
 
-// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 restored hardened 2026-12-23 per owner.
-// Removed: apps, oauth, flags, vector, cron, shield, media, billing (8 remaining)
+// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 restored hardened 2026-12-23 per owner.
+// Removed: apps, oauth, flags, cron, shield, media, billing (7 remaining)
 export type PageKey =
   | 'overview'
   | 'database'
@@ -15,6 +15,7 @@ export type PageKey =
   | 'webhooks'
   | 'notifications'
   | 'audit'
+  | 'vector'
   | 'api-keys'
   | 'platform';
 
@@ -104,6 +105,13 @@ const icons: Record<PageKey, ReactElement> = {
       <line x1="16" y1="17" x2="8" y2="17" />
     </svg>
   ),
+  vector: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="11" cy="11" r="6" />
+      <path d="M15.5 15.5L21 21" />
+      <circle cx="11" cy="11" r="2" />
+    </svg>
+  ),
   platform: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <circle cx="12" cy="12" r="3" />
@@ -125,6 +133,7 @@ const items: Array<{ key: PageKey; label: string; hint: string }> = [
   { key: 'webhooks', label: 'Webhooks', hint: '/v1/webhooks SSRF+' },
   { key: 'notifications', label: 'Notifications', hint: '/v1/notifications AES' },
   { key: 'audit', label: 'Audit Trail', hint: '/v1/audit hash+90d' },
+  { key: 'vector', label: 'Vector Search', hint: '/v1/vector 5k cap' },
   { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
   { key: 'platform', label: 'Platform', hint: '/v1/platform' },
 ];

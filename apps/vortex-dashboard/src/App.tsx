@@ -31,9 +31,10 @@ import { FunctionsPage } from './pages/FunctionsPage.js';
 import { WebhookPage } from './pages/WebhookPage.js';
 import { NotificationPage } from './pages/NotificationPage.js';
 import AuditPage from './pages/AuditPage.js';
+import VectorPage from './pages/VectorPage.js';
 
-// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 restored hardened 2026-12-23 per owner
-// Removed: apps, oauth, flags, vector, cron, shield, media, billing (8 remaining)
+// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 restored hardened 2026-12-23 per owner
+// Removed: apps, oauth, flags, cron, shield, media, billing (7 remaining)
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -46,6 +47,7 @@ const PAGES: PageKey[] = [
   'webhooks',
   'notifications',
   'audit',
+  'vector',
   'api-keys',
   'platform',
 ];
@@ -201,6 +203,8 @@ export default function App() {
         return <NotificationPage />;
       case 'audit':
         return <AuditPage />;
+      case 'vector':
+        return <VectorPage />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':
