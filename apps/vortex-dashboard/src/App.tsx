@@ -34,9 +34,10 @@ import AuditPage from './pages/AuditPage.js';
 import VectorPage from './pages/VectorPage.js';
 import { MediaPage } from './pages/MediaPage.js';
 import CronPage from './pages/CronPage.js';
+import { BillingPage } from './pages/BillingPage.js';
 
-// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 restored hardened 2026-12-23 per owner
-// Removed: apps, oauth, flags, shield, billing (5 remaining)
+// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 restored hardened 2026-12-23 per owner
+// Removed: apps, oauth, flags, shield (4 remaining)
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -52,6 +53,7 @@ const PAGES: PageKey[] = [
   'vector',
   'media',
   'cron',
+  'billing',
   'api-keys',
   'platform',
 ];
@@ -213,6 +215,8 @@ export default function App() {
         return <MediaPage />;
       case 'cron':
         return <CronPage />;
+      case 'billing':
+        return <BillingPage isAdmin={session?.user.role === 'admin'} />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':
