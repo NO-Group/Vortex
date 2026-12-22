@@ -21,6 +21,7 @@ import { createVectorRoutes } from '../vector/vector.routes.js';
 import { createCronRoutes } from '../cron/cron.routes.js';
 import { createFulltextRoutes } from '../search/fulltext.routes.js';
 import { createFuzzyRoutes } from '../search/fuzzy.routes.js';
+import { createGeoRoutes } from '../search/geo.routes.js';
 import { createQrCodeRoutes } from '../auth/qrcode.routes.js';
 import { createBiometricRoutes } from '../auth/biometric.routes.js';
 import { createTusRoutes } from '../storage/tus.routes.js';
@@ -64,6 +65,7 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/cron', createCronRoutes(ctx));
   router.use('/search/fulltext', createFulltextRoutes(ctx));
   router.use('/search/fuzzy', createFuzzyRoutes(ctx));
+  router.use('/search/geo', createGeoRoutes(ctx));
   router.use('/auth/qr-code', createQrCodeRoutes(ctx));
   router.use('/auth/biometric', createBiometricRoutes(ctx));
   router.use('/storage/tus', createTusRoutes(ctx));

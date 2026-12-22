@@ -109,4 +109,21 @@ export class Search {
   async createFuzzyIndex(input: { table: string; column: string }): Promise<{ indexName: string }> {
     return this.http.request('/v1/search/fuzzy/index', { method: 'POST', body: input });
   }
+
+  /** Geo radius search — PostGIS ST_DWithin + haversine fallback. */
+  async geo(input: {
+    table: string;
+    latCol: string;
+    lngCol: string;
+    lat: number;
+    lng: number;
+    radiusMeters?: number;
+    limit?: number;
+  }): Promise<{ results: Array<{ id: string; distanceMeters: number; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request('/v1/search/geo', { method: 'POST', body: input });
+  }
+
+  async createGeoIndex(input: { table: string; latCol: string; lngCol: string }): Promise<{ indexName: string; type: string }> {
+    return this.http.request('/v1/search/geo/index', { method: 'POST', body: input });
+  }
 }

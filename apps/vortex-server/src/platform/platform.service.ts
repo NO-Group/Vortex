@@ -95,7 +95,7 @@ export class PlatformCapabilityRegistry {
       { id: 'search.fulltext', category: 'search', name: 'Full-text Search', status: 'available' },
       { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'available', metadata: { note: 'pg_trgm similarity >0.3 + GIN trigram index — POST /v1/search/fuzzy {table,column,query}' } },
       { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'beta', metadata: { note: 'Postgres vector extension — BYO embeddings, no hosted model' } },
-      { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'beta', metadata: { note: 'PostGIS point/radius — no polygon indexing yet' } },
+      { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'available', metadata: { note: 'PostGIS ST_DWithin (GIST geography) + haversine fallback — POST /v1/search/geo {table,latCol,lngCol,lat,lng,radiusMeters}' } },
       { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'beta', metadata: { note: 'Prefix search — no ML ranking' } },
       { id: 'search.ranking', category: 'search', name: 'Search Ranking', status: 'beta', metadata: { note: 'Count-based score — not ML ranking' } },
       { id: 'search.trending', category: 'search', name: 'Trending Content', status: 'beta', metadata: { note: 'Simple window count — not viral ML' } },
