@@ -321,7 +321,7 @@ function IconCheck({ className = '' }: { className?: string }) { return <svg cla
 
 function Features() {
   const features = [
-    { icon: IconAuth, title: 'Authentication', description: 'Complete auth with JWT, bcrypt, RBAC, magic links, OAuth 6 providers, 2FA, and passkeys.', points: ['JWT + refresh tokens', 'RBAC 3 roles', '6 OAuth providers', '2FA & WebAuthn'] },
+    { icon: IconAuth, title: 'Authentication', description: 'Complete auth with JWT, bcrypt, RBAC, magic links, 2FA, and passkeys.', points: ['JWT + refresh tokens', 'RBAC 3 roles', '2FA & WebAuthn'] },
     { icon: IconDatabase, title: 'Database', description: 'Dynamic CRUD over PostgreSQL with 8 operators, RLS policies, and realtime triggers.', points: ['8 filter operators', 'Row-level security', 'RBAC + tenancy', 'SQL console + EXPLAIN'] },
     { icon: IconRealtime, title: 'Realtime', description: 'WebSocket hub with durable replay, presence, typing, and multi-node Redis fan-out.', points: ['<50ms fan-out', 'Durable replay', 'Presence + typing', 'Redis bridge'] },
     { icon: IconStorage, title: 'Storage', description: 'R2/S3/local drivers with presigned URLs, TUS resumable, and image transforms.', points: ['6 providers', 'Presigned + TUS', 'Image optimization', 'Edge cache + ETag'] },

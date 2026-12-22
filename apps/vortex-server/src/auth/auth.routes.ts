@@ -7,7 +7,6 @@ import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { createMailer } from '../mailer/mailer.js';
 import { OneTimeTokens } from './one-time-tokens.js';
-import { createOAuthRoutes } from './oauth.routes.js';
 import { createTwoFactorRoutes } from './twofactor.routes.js';
 import { WebhookService } from '../webhooks/webhook.service.js';
 import { createAuditService } from '../audit/audit.service.js';
@@ -270,9 +269,6 @@ export function createAuthRoutes(ctx: AppContext): Router {
       next(err);
     }
   });
-
-  // ── OAuth routes ───────────────────────────────────────────────────────
-  router.use('/oauth', createOAuthRoutes(ctx));
 
   // ── 2FA routes ────────────────────────────────────────────────────────
   router.use('/2fa', createTwoFactorRoutes(ctx));

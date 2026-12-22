@@ -34,7 +34,7 @@ export class PlatformCapabilityRegistry {
       // 2. Auth
       { id: 'auth.email', category: 'auth', name: 'Email/Password Auth', status: 'available' },
       { id: 'auth.phone_otp', category: 'auth', name: 'Phone/OTP Auth', status: 'available' },
-      { id: 'auth.oauth', category: 'auth', name: 'Social Login', status: 'available' },
+      // auth.oauth removed 2026-12-23 (2/13) — social login deleted per owner
       { id: 'auth.mfa', category: 'auth', name: 'Multi-factor Auth', status: 'available' },
       { id: 'auth.passkeys', category: 'auth', name: 'Passkeys (WebAuthn)', status: 'available' },
       { id: 'auth.sessions', category: 'auth', name: 'Session Management', status: 'available' },

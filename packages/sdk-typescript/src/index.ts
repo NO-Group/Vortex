@@ -51,7 +51,6 @@ export type {
   SqlResult, QueryLogEntry, InsightsOverview,
   TableEvent, PresencePeer, TableChangeHandler, PresenceHandler,
   BroadcastHandler, ReplayHandler, StatusHandler,
-  OAuthProvider, OAuthAccount, OAuthLoginResult,
   NotificationDevice, Notification,
   Webhook, WebhookLogEntry,
   AuditEntry, AuditStats,
