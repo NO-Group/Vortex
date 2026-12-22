@@ -35,6 +35,7 @@ import { createSessionRoutes } from '../auth/session.routes.js';
 import { createOidcRoutes } from '../auth/oidc.routes.js';
 import { createPasswordSecurityRoutes } from '../auth/password-security.routes.js';
 import { createSecurityRoutes } from '../security/security-score.routes.js';
+import { createAnomalyRoutes } from '../security/anomaly.routes.js';
 import { createBillingRoutes } from '../billing/billing.routes.js';
 import { createVCaptchaRoutes } from '../vcaptcha/vcaptcha.routes.js';
 import { createPlatformRoutes } from '../platform/platform.routes.js';
@@ -82,6 +83,7 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/auth/sessions', createSessionRoutes(ctx));
   router.use('/auth/password-security', createPasswordSecurityRoutes(ctx));
   router.use('/security', createSecurityRoutes(ctx));
+  router.use('/security/anomaly', createAnomalyRoutes(ctx));
   router.use('/billing', createBillingRoutes(ctx));
   router.use('/vcaptcha', createVCaptchaRoutes(ctx));
   router.use('/platform', createBranchingRoutes(ctx));

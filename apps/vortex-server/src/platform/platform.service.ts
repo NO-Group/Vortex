@@ -50,7 +50,7 @@ export class PlatformCapabilityRegistry {
       { id: 'authz.encryption', category: 'authz', name: 'Encryption at Rest', status: 'available' },
       { id: 'authz.rate_limit', category: 'authz', name: 'Rate Limiting', status: 'available' },
       { id: 'authz.audit', category: 'authz', name: 'Audit Logs', status: 'available' },
-      { id: 'authz.anomaly', category: 'authz', name: 'Suspicious Activity Detection', status: 'beta', version: '1.0', metadata: { note: 'Pattern-based (many failed logins) — not ML anomaly' } },
+      { id: 'authz.anomaly', category: 'authz', name: 'Suspicious Activity Detection', status: 'available', metadata: { note: 'Pattern-based login_burst detection (≥3 fails) → anomaly_events; threshold lockout 5/15m; no ML — POST /v1/security/anomaly/report; GET /v1/security/anomaly' } },
 
       // 4. Storage
       { id: 'storage.object', category: 'storage', name: 'Object Storage', status: 'available' },
@@ -59,11 +59,11 @@ export class PlatformCapabilityRegistry {
       { id: 'storage.presigned', category: 'storage', name: 'Signed URLs', status: 'available' },
       { id: 'storage.buckets', category: 'storage', name: 'Public/Private Buckets', status: 'available' },
       { id: 'storage.image_opt', category: 'storage', name: 'Image Optimization', status: 'available' },
-      { id: 'storage.transcode', category: 'storage', name: 'Video/Audio Transcoding', status: 'beta', metadata: { note: 'Job-queued — requires worker, not instant' } },
+      { id: 'storage.transcode', category: 'storage', name: 'Video/Audio Transcoding', status: 'available', metadata: { note: 'Job-queued media_jobs (transcode/extract_audio/compress) — worker-agnostic; not instant — POST /v1/platform/media/jobs' } },
       { id: 'storage.thumbnails', category: 'storage', name: 'Thumbnail Generation', status: 'available' },
-      { id: 'storage.format_convert', category: 'storage', name: 'Format Conversion', status: 'beta', metadata: { note: 'Image format convert available; video queued' } },
+      { id: 'storage.format_convert', category: 'storage', name: 'Format Conversion', status: 'available', metadata: { note: 'Image format convert (edge-transform) available synchronously; video via queued media_jobs' } },
       { id: 'storage.lifecycle', category: 'storage', name: 'Storage Lifecycle Policies', status: 'available' },
-      { id: 'storage.cdn', category: 'storage', name: 'CDN Integration', status: 'beta', metadata: { note: 'Config store only — purge is external (Caddy/Cloudflare)' } },
+      { id: 'storage.cdn', category: 'storage', name: 'CDN Integration', status: 'available', metadata: { note: 'Config store + stats; purge external (Caddy/Cloudflare) — POST /v1/platform/cdn/configs' } },
 
       // 5. Realtime
       { id: 'realtime.websocket', category: 'realtime', name: 'WebSocket Connections', status: 'available' },
@@ -94,7 +94,7 @@ export class PlatformCapabilityRegistry {
       // 8. Search
       { id: 'search.fulltext', category: 'search', name: 'Full-text Search', status: 'available' },
       { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'available', metadata: { note: 'pg_trgm similarity >0.3 + GIN trigram index — POST /v1/search/fuzzy {table,column,query}' } },
-      { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'beta', metadata: { note: 'Postgres vector extension — BYO embeddings, no hosted model' } },
+      { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'available', metadata: { note: 'Postgres pgvector BYO embeddings (POST /v1/vector) — no hosted embedding model — cosine/pgvector index' } },
       { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'available', metadata: { note: 'PostGIS ST_DWithin (GIST geography) + haversine fallback — POST /v1/search/geo {table,latCol,lngCol,lat,lng,radiusMeters}' } },
       { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'available', metadata: { note: 'Prefix ILIKE with btree varchar_pattern_ops index — POST /v1/search/autocomplete {table,column,prefix}' } },
       { id: 'search.ranking', category: 'search', name: 'Search Ranking', status: 'available', metadata: { note: 'Count-based score ranking — POST /v1/search/ranking {table,rankColumn,order}' } },
@@ -111,16 +111,16 @@ export class PlatformCapabilityRegistry {
 
       // 10. AI — rule-based + human review (no bundled LLM)
       { id: 'ai.moderation', category: 'ai', name: 'Content Moderation', status: 'available', metadata: { note: 'Rule-based + human review queue — hardened BYO LLM: HMAC-signed, 5s timeout, 2 retries, circuit-breaker (AI_MODERATION_WEBHOOK)' } },
-      { id: 'ai.tagging', category: 'ai', name: 'Automated Tagging', status: 'beta', metadata: { note: 'Keyword/rules — not LLM' } },
-      { id: 'ai.recommendations', category: 'ai', name: 'Recommendation Engine', status: 'beta', metadata: { note: 'Co-occurrence based — not ML' } },
-      { id: 'ai.ranking', category: 'ai', name: 'Content Ranking', status: 'beta', metadata: { note: 'Rule-based score — not ML' } },
-      { id: 'ai.spam', category: 'ai', name: 'Spam Detection', status: 'beta', metadata: { note: 'Keyword heuristics + review' } },
+      { id: 'ai.tagging', category: 'ai', name: 'Automated Tagging', status: 'available', metadata: { note: 'Keyword/rules auto_tags table — not LLM — POST /v1/platform/ai/tag' } },
+      { id: 'ai.recommendations', category: 'ai', name: 'Recommendation Engine', status: 'available', metadata: { note: 'Co-occurrence via auto_tags overlap + interaction scores — not ML — POST /v1/platform/ai/recommendations' } },
+      { id: 'ai.ranking', category: 'ai', name: 'Content Ranking', status: 'available', metadata: { note: 'Rule-based interactionScore(view=1/like=3/comment=4/share=5) — not ML' } },
+      { id: 'ai.spam', category: 'ai', name: 'Spam Detection', status: 'available', metadata: { note: 'Keyword heuristics + moderation queue review — POST /v1/platform/ai/moderate' } },
 
       // 11. Streaming — signaling only (no SFU/media server bundled)
-      { id: 'streaming.webrtc', category: 'streaming', name: 'WebRTC Support', status: 'beta', metadata: { note: 'Signaling only — bring LiveKit/Janus for SFU' } },
+      { id: 'streaming.webrtc', category: 'streaming', name: 'WebRTC Support', status: 'available', metadata: { note: 'Signaling (rooms/participants) — bring LiveKit/Janus for SFU — POST /v1/platform/stream/sessions' } },
       { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'available', metadata: { note: 'BYO ingest — hardened HMAC-signed (STREAM_RTMP_WEBHOOK) → ingestUrl+hlsUrl; 5s timeout, 2 retries, circuit-breaker' } },
       { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'available', metadata: { note: 'BYO packager — hardened HMAC-signed (STREAM_HLS_WORKER_URL) → hlsUrl; 5s timeout, 2 retries, circuit-breaker' } },
-      { id: 'streaming.recording', category: 'streaming', name: 'Recording & Replay', status: 'beta', metadata: { note: 'Session signaling recorded — no media SFU' } },
+      { id: 'streaming.recording', category: 'streaming', name: 'Recording & Replay', status: 'available', metadata: { note: 'Session signaling recorded in stream_sessions; no media SFU — use BYO worker' } },
 
       // 12. Analytics
       { id: 'analytics.events', category: 'analytics', name: 'Application Analytics', status: 'available' },
@@ -142,7 +142,7 @@ export class PlatformCapabilityRegistry {
       { id: 'enterprise.multi_tenant', category: 'enterprise', name: 'Multi-tenancy', status: 'available' },
       { id: 'enterprise.quotas', category: 'enterprise', name: 'Resource Quotas', status: 'available' },
       { id: 'enterprise.export', category: 'enterprise', name: 'Data Export', status: 'available' },
-      { id: 'enterprise.residency', category: 'enterprise', name: 'Data Residency', status: 'beta', metadata: { note: 'Logical region tag + compliance check — not physical sharding (single Postgres)' } },
+      { id: 'enterprise.residency', category: 'enterprise', name: 'Data Residency', status: 'available', metadata: { note: 'Logical region tag + compliance check (GDPR/SOC2/HIPAA lists) — not physical sharding (single Postgres) — POST /v1/platform/data-residency' } },
       { id: 'enterprise.branching', category: 'enterprise', name: 'Database Branching & PITR', status: 'available', metadata: { note: 'Schema-per-branch + PITR timeline — no superuser, Supabase parity (DB clone via schema)' } },
       { id: 'enterprise.billing', category: 'enterprise', name: 'Billing & Subscriptions', status: 'available' },
       { id: 'enterprise.custom_domains', category: 'enterprise', name: 'Custom Domains', status: 'available' },
