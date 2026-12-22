@@ -84,7 +84,7 @@ export class PlatformCapabilityRegistry {
 
       // 7. API
       { id: 'api.rest', category: 'api', name: 'REST API', status: 'available' },
-      { id: 'api.graphql', category: 'api', name: 'GraphQL', status: 'beta', metadata: { note: 'Auto-generated from REST + BYO federation — set GRAPHQL_FEDERATION_URL to compose' } },
+      { id: 'api.graphql', category: 'api', name: 'GraphQL', status: 'available', metadata: { note: 'POST /v1/graphql (federated) + GET /v1/graphql/schema — set GRAPHQL_FEDERATION_URL + GRAPHQL_FEDERATION_TIMEOUT_MS; HMAC-signed proxy; local fallback when unset' } },
       { id: 'api.rpc', category: 'api', name: 'RPC Endpoints', status: 'available' },
       { id: 'api.versioning', category: 'api', name: 'API Versioning', status: 'available' },
       { id: 'api.idempotency', category: 'api', name: 'Idempotency', status: 'available' },
@@ -110,7 +110,7 @@ export class PlatformCapabilityRegistry {
       { id: 'notif.scheduled', category: 'notifications', name: 'Scheduled Notifications', status: 'available' },
 
       // 10. AI — rule-based + human review (no bundled LLM)
-      { id: 'ai.moderation', category: 'ai', name: 'Content Moderation', status: 'beta', metadata: { note: 'Rule-based + human review queue — BYO LLM via webhook' } },
+      { id: 'ai.moderation', category: 'ai', name: 'Content Moderation', status: 'available', metadata: { note: 'Rule-based + human review queue — hardened BYO LLM: HMAC-signed, 5s timeout, 2 retries, circuit-breaker (AI_MODERATION_WEBHOOK)' } },
       { id: 'ai.tagging', category: 'ai', name: 'Automated Tagging', status: 'beta', metadata: { note: 'Keyword/rules — not LLM' } },
       { id: 'ai.recommendations', category: 'ai', name: 'Recommendation Engine', status: 'beta', metadata: { note: 'Co-occurrence based — not ML' } },
       { id: 'ai.ranking', category: 'ai', name: 'Content Ranking', status: 'beta', metadata: { note: 'Rule-based score — not ML' } },
@@ -118,8 +118,8 @@ export class PlatformCapabilityRegistry {
 
       // 11. Streaming — signaling only (no SFU/media server bundled)
       { id: 'streaming.webrtc', category: 'streaming', name: 'WebRTC Support', status: 'beta', metadata: { note: 'Signaling only — bring LiveKit/Janus for SFU' } },
-      { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'beta', metadata: { note: 'BYO ingest — set STREAM_RTMP_WEBHOOK to provision ingestUrl on create' } },
-      { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'beta', metadata: { note: 'BYO packager — set STREAM_HLS_WORKER_URL to provision hlsUrl on create' } },
+      { id: 'streaming.rtmp', category: 'streaming', name: 'RTMP Ingestion', status: 'available', metadata: { note: 'BYO ingest — hardened HMAC-signed (STREAM_RTMP_WEBHOOK) → ingestUrl+hlsUrl; 5s timeout, 2 retries, circuit-breaker' } },
+      { id: 'streaming.hls', category: 'streaming', name: 'HLS Delivery', status: 'available', metadata: { note: 'BYO packager — hardened HMAC-signed (STREAM_HLS_WORKER_URL) → hlsUrl; 5s timeout, 2 retries, circuit-breaker' } },
       { id: 'streaming.recording', category: 'streaming', name: 'Recording & Replay', status: 'beta', metadata: { note: 'Session signaling recorded — no media SFU' } },
 
       // 12. Analytics

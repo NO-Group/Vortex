@@ -1,10 +1,12 @@
 import type { Knex } from 'knex';
+import { dispatchByoWebhook } from './byo-webhook.service.js';
 
 /**
  * AIService — AI capabilities: moderation, spam detection, auto-tagging,
  * recommendations, and personalized search ranking.
  * The AI processing is done via pluggable hooks — the platform provides
  * the data flow and persistence, and models can be plugged in.
+ * BYO webhook is hardened: HMAC-signed, 5s timeout, 2 retries, circuit-breaker.
  */
 export class AIService {
   constructor(private readonly db: Knex) {}
@@ -19,15 +21,20 @@ export class AIService {
       submitted_by: submittedBy ?? null,
       status: 'pending',
     });
-    // BYO LLM hook — if AI_MODERATION_WEBHOOK is set, forward for external verdict (fire-and-forget)
+    // BYO LLM hook — hardened: HMAC-signed, timeout 5s, 2 retries, circuit-breaker
     const hook = process.env.AI_MODERATION_WEBHOOK;
     if (hook) {
-      void fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contentType, contentId, content, queueId: id }) }).then(async (r) => {
-        try {
-          const j: any = await r.json();
-          if (j.verdict) await this.db('moderation_queue').where({ id }).update({ status: j.verdict, verdict: j.verdict, review_reason: j.reason ?? 'byo-webhook', reviewed_at: this.db.fn.now() });
-        } catch {}
-      }).catch(()=>{});
+      void dispatchByoWebhook<{ verdict?: string; reason?: string }>(hook, { contentType, contentId, content, queueId: id }).then(async (res) => {
+        if (!res?.ok || !res.data?.verdict) return;
+        const verdict = String(res.data.verdict).toLowerCase();
+        if (!['approved', 'flagged', 'rejected'].includes(verdict)) return;
+        await this.db('moderation_queue').where({ id }).update({
+          status: verdict,
+          verdict,
+          review_reason: res.data.reason ?? `byo-webhook:${res.latencyMs}ms`,
+          reviewed_at: this.db.fn.now(),
+        }).catch(() => {});
+      }).catch(() => {});
     }
     return { id };
   }

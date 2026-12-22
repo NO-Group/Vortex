@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
 import { randomUUID } from 'node:crypto';
+import { dispatchByoWebhook } from './byo-webhook.service.js';
 
 export interface StreamSession {
   id: string;
@@ -24,20 +25,22 @@ export class StreamService {
     metadata: Record<string, unknown> = {},
   ): Promise<{ id: string; ingestUrl?: string; hlsUrl?: string }> {
     const id = randomUUID();
-    // BYO media worker hooks — if configured, provision ingest/HLS URLs
+    // BYO media worker hooks — hardened: HMAC-signed, 5s timeout, 2 retries
     let ingestUrl: string | undefined;
     let hlsUrl: string | undefined;
     if (type === 'rtmp' && process.env.STREAM_RTMP_WEBHOOK) {
-      try {
-        const r = await fetch(process.env.STREAM_RTMP_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessionId: id, room, ownerId, metadata }) });
-        const j: any = await r.json().catch(()=>({})); ingestUrl = j.ingestUrl; hlsUrl = j.hlsUrl;
-      } catch {}
+      const res = await dispatchByoWebhook<{ ingestUrl?: string; hlsUrl?: string }>(
+        process.env.STREAM_RTMP_WEBHOOK,
+        { sessionId: id, room, ownerId, metadata },
+      );
+      if (res?.ok) { ingestUrl = res.data?.ingestUrl; hlsUrl = res.data?.hlsUrl; }
     }
     if (type === 'hls' && process.env.STREAM_HLS_WORKER_URL) {
-      try {
-        const r = await fetch(`${process.env.STREAM_HLS_WORKER_URL}/provision`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sessionId: id, room, ownerId }) });
-        const j: any = await r.json().catch(()=>({})); hlsUrl = j.hlsUrl;
-      } catch {}
+      const res = await dispatchByoWebhook<{ hlsUrl?: string }>(
+        `${process.env.STREAM_HLS_WORKER_URL.replace(/\/+$/, '')}/provision`,
+        { sessionId: id, room, ownerId },
+      );
+      if (res?.ok) hlsUrl = res.data?.hlsUrl;
     }
     await this.db('stream_sessions').insert({
       id,
