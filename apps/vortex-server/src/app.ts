@@ -15,6 +15,7 @@ import { createPublicFunctionRoutes } from './functions/functions.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { createAppResolverMiddleware, createTenantOwnershipGuard } from './tenant/app-resolver.middleware.js';
+import { createMetricsRoutes } from './observability/metrics.routes.js';
 
 /** Build the express application (factored out for testability). */
 export function createApp(ctx: AppContext): Express {
@@ -159,6 +160,9 @@ export function createApp(ctx: AppContext): Express {
   // Enforce owner-only X-App-ID after auth is available (req.auth populated by downstream requireAuth)
   // This runs as middleware inside the /v1 router after authentication - we also add guard here for pre-auth downgrade
   app.use(createTenantOwnershipGuard());
+  // Prometheus metrics — unauthenticated for scrapers (as Supabase exposes)
+  app.use('/v1', createMetricsRoutes());
+
   // Rate-limited API surface
   app.use('/v1', apiLimiter, createApiRouter(ctx));
 

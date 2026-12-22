@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { metrics } from '../observability/metrics.service.js';
 
 /**
  * BYO Webhook dispatcher — hardened external hook caller.
@@ -97,6 +98,7 @@ export async function dispatchByoWebhook<T = unknown>(
   if (!url) return null;
   if (isCircuitOpen(url)) {
     console.warn(`[byo-webhook] circuit open, skipping ${getBreakerKey(url)}`);
+    metrics.byoCircuitOpen.set(1, { host: getBreakerKey(url) });
     return { ok: false, latencyMs: 0, attempts: 0, error: 'circuit-open' };
   }
 
@@ -130,6 +132,8 @@ export async function dispatchByoWebhook<T = unknown>(
           try { data = JSON.parse(text) as T; } catch { data = text as unknown as T; }
         }
         recordSuccess(url);
+        metrics.byoRequests.inc({ host: getBreakerKey(url), status: String(res.status) });
+        metrics.byoCircuitOpen.set(0, { host: getBreakerKey(url) });
         return { ok: true, status: res.status, data, latencyMs, attempts: attempt + 1 };
       }
       // 4xx: do not retry
@@ -155,6 +159,8 @@ export async function dispatchByoWebhook<T = unknown>(
   }
 
   recordFailure(url);
+  metrics.byoRequests.inc({ host: getBreakerKey(url), status: lastStatus ? String(lastStatus) : 'error' });
+  metrics.byoCircuitOpen.set(1, { host: getBreakerKey(url) });
   return {
     ok: false,
     status: lastStatus,

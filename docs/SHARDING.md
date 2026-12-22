@@ -65,8 +65,9 @@ Until then, logical enforcement still blocks `POST /v1/db/:table/query` if `x-re
 
 ## 5. Observability
 
+- `GET /v1/metrics` — Prometheus exposition (new, Sprint 5): `vortex_build_info`, `vortex_byo_webhook_requests_total{host,status}`, `vortex_byo_circuit_open{host}`, `vortex_cdc_events_total{table,action}`, `vortex_graphql_requests_total{federated}`, `vortex_realtime_connections`, `vortex_shard_size_bytes` (when Citus on), `vortex_cross_region_reads_total`.
 - `GET /v1/platform/residency/shards` — shard → region → worker map (new endpoint, planned).
-- Prometheus: `vortex_shard_size_bytes`, `vortex_cross_region_reads_total`.
+- Prometheus: `vortex_shard_size_bytes`, `vortex_cross_region_reads_total` plus BYO/CDC/GraphQL above. Dashboard `Platform → BYO` shows capability status; `Platform → GraphQL` shows federation URL + schema.
 
 ## 6. Rollout
 

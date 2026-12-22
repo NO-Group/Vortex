@@ -56,6 +56,8 @@ export class GraphQLService {
   async getSchema(tables: string[] = []): Promise<{ sdl: string; federated: boolean; federationUrl?: string }> {
     const cfg = getFederationConfig();
     const sdl = buildLocalSchemaSDL(tables);
+    const { metrics } = await import('../observability/metrics.service.js');
+    metrics.graphqlRequests.inc({ federated: String(Boolean(cfg.url)), op: 'schema' });
     return { sdl, federated: Boolean(cfg.url), federationUrl: cfg.url ? cfg.url.replace(/\/+$/, '') : undefined };
   }
 
@@ -69,6 +71,10 @@ export class GraphQLService {
     context: { auth?: { sub: string; role: string }; requestId?: string },
   ): Promise<{ data?: unknown; errors?: Array<{ message: string }> }> {
     const cfg = getFederationConfig();
+
+    // Metrics — track all GraphQL attempts
+    const { metrics } = await import('../observability/metrics.service.js');
+    metrics.graphqlRequests.inc({ federated: String(Boolean(cfg.url)), op: 'query' });
 
     // Federated path — proxy verbatim, forward auth
     if (cfg.url) {
