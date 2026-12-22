@@ -35,6 +35,8 @@ export const metrics = {
   cdcEvents: new Counter(),
   graphqlRequests: new Counter(),
   realtimeConnections: new Gauge(),
+  anomalyEvents: new Counter(),
+  searchRequests: new Counter(),
 };
 
 // Seed build info once
@@ -76,6 +78,16 @@ export function renderPrometheus(): string {
   lines.push('# TYPE vortex_realtime_connections gauge');
   for (const { labels, value } of metrics.realtimeConnections.entries()) {
     lines.push(`vortex_realtime_connections${formatLabels(labels)} ${value}`);
+  }
+  lines.push('# HELP vortex_anomaly_events_total Anomaly events reported');
+  lines.push('# TYPE vortex_anomaly_events_total counter');
+  for (const { labels, value } of metrics.anomalyEvents.entries()) {
+    lines.push(`vortex_anomaly_events_total${formatLabels(labels)} ${value}`);
+  }
+  lines.push('# HELP vortex_search_requests_total Search requests');
+  lines.push('# TYPE vortex_search_requests_total counter');
+  for (const { labels, value } of metrics.searchRequests.entries()) {
+    lines.push(`vortex_search_requests_total${formatLabels(labels)} ${value}`);
   }
   return lines.join('\n') + '\n';
 }

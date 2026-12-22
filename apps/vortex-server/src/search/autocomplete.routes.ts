@@ -4,6 +4,7 @@ import type { AppContext } from '../context.js';
 import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
+import { metrics } from '../observability/metrics.service.js';
 import { AutocompleteService } from './autocomplete.service.js';
 
 const acSchema = z.object({
@@ -23,6 +24,7 @@ export function createAutocompleteRoutes(ctx: AppContext): Router {
   const svc = new AutocompleteService(ctx.db);
   router.post('/', auth, validateBody(acSchema), async (req, res, next) => {
     try {
+      metrics.searchRequests.inc({ type: 'autocomplete' });
       const results = await svc.search(req.body);
       res.json({ results, count: results.length });
     } catch (e) { next(e); }

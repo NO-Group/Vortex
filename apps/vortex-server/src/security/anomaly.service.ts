@@ -29,6 +29,8 @@ export class AnomalyService {
     severity?: number;
     metadata?: Record<string, unknown>;
   }): Promise<AnomalyEvent> {
+    const { metrics } = await import('../observability/metrics.service.js');
+    metrics.anomalyEvents.inc({ type: input.type });
     const severity = Math.min(Math.max(input.severity ?? 2, 1), 5);
     const [row] = await this.db('anomaly_events')
       .insert({

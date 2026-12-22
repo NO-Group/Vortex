@@ -4,6 +4,7 @@ import type { AppContext } from '../context.js';
 import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
+import { metrics } from '../observability/metrics.service.js';
 import { RankingService } from './ranking.service.js';
 
 const rankingSchema = z.object({
@@ -20,6 +21,7 @@ export function createRankingRoutes(ctx: AppContext): Router {
   const svc = new RankingService(ctx.db);
   router.post('/', auth, validateBody(rankingSchema), async (req, res, next) => {
     try {
+      metrics.searchRequests.inc({ type: 'ranking' });
       const results = await svc.search(req.body);
       res.json({ results, count: results.length });
     } catch (e) { next(e); }

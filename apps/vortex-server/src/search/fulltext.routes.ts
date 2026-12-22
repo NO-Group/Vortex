@@ -4,6 +4,7 @@ import type { AppContext } from '../context.js';
 import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
+import { metrics } from '../observability/metrics.service.js';
 import { FulltextService } from './fulltext.service.js';
 
 const createIndexSchema = z.object({
@@ -61,6 +62,7 @@ export function createFulltextRoutes(ctx: AppContext): Router {
   /** POST /v1/search/fulltext — search a table using full-text query. */
   router.post('/', auth, validateBody(searchSchema), async (req, res, next) => {
     try {
+      metrics.searchRequests.inc({ type: 'fulltext' });
       const results = await service.search(req.auth!.sub, req.body);
       res.json({ results, count: results.length });
     } catch (err) {

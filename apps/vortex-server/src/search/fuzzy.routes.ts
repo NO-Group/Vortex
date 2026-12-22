@@ -4,6 +4,7 @@ import type { AppContext } from '../context.js';
 import { requireAuthWithApiKeys } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
+import { metrics } from '../observability/metrics.service.js';
 import { FuzzyService } from './fuzzy.service.js';
 
 const fuzzySearchSchema = z.object({
@@ -26,6 +27,7 @@ export function createFuzzyRoutes(ctx: AppContext): Router {
 
   router.post('/', auth, validateBody(fuzzySearchSchema), async (req, res, next) => {
     try {
+      metrics.searchRequests.inc({ type: 'fuzzy' });
       const results = await svc.search(req.body);
       res.json({ results, count: results.length });
     } catch (err) { next(err); }
