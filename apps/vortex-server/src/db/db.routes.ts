@@ -129,6 +129,7 @@ export function createDbRoutes(ctx: AppContext): Router {
   const service = new QueryService(ctx.db, new RbacService(ctx.db), ctx.bus, {
     policies: ctx.policies,
     governor: ctx.governor,
+    cdcEnabled: ctx.env.realtime.cdcEnabled,
   });
 
   const actorOf = (req: {

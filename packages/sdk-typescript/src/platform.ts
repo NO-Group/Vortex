@@ -367,16 +367,16 @@ class Procedures {
 class Backups {
   constructor(private readonly http: HttpClient) {}
 
-  async create(input: { name: string; type?: 'full' | 'incremental' | 'logical' }): Promise<PlatformRecord> {
+  async create(input: { name: string; type?: 'full' | 'incremental' | 'logical'; retentionDays?: number; schedule?: string }): Promise<PlatformRecord> {
     return this.http.request<PlatformRecord>('/v1/platform/backups', {
       method: 'POST',
       body: input,
     });
   }
 
-  async list(): Promise<PlatformRecord[]> {
+  async list(limit?: number): Promise<PlatformRecord[]> {
     const { backups } = await this.http.request<{ backups: PlatformRecord[] }>(
-      '/v1/platform/backups',
+      `/v1/platform/backups${qs({ limit: limit ? String(limit) : undefined })}`,
     );
     return backups;
   }
@@ -385,8 +385,12 @@ class Backups {
     return this.http.request<PlatformRecord>(`/v1/platform/backups/${id}`);
   }
 
-  async restore(id: string): Promise<void> {
-    await this.http.request(`/v1/platform/backups/${id}/restore`, { method: 'POST' });
+  async verify(id: string): Promise<{ ok: boolean; reason?: string; checksum?: string; size?: number }> {
+    return this.http.request(`/v1/platform/backups/${id}/verify`, { method: 'POST' });
+  }
+
+  async restore(id: string, opts?: { force?: boolean }): Promise<void> {
+    await this.http.request(`/v1/platform/backups/${id}/restore${qs({ force: opts?.force ? 'true' : undefined })}`, { method: 'POST' });
   }
 
   async delete(id: string): Promise<PlatformRecord> {
@@ -395,6 +399,36 @@ class Backups {
       { method: 'DELETE' },
     );
     return deleted;
+  }
+
+  async prune(): Promise<{ pruned: number }> {
+    return this.http.request('/v1/platform/backups/prune', { method: 'POST' });
+  }
+}
+
+class Branching {
+  constructor(private readonly http: HttpClient) {}
+
+  async create(input: { name: string; sourceBranch?: string; sourceBackupId?: string; expiresInDays?: number }): Promise<PlatformRecord> {
+    return this.http.request<PlatformRecord>('/v1/platform/branches', { method: 'POST', body: input });
+  }
+
+  async list(): Promise<PlatformRecord[]> {
+    const { branches } = await this.http.request<{ branches: PlatformRecord[] }>('/v1/platform/branches');
+    return branches;
+  }
+
+  async get(name: string): Promise<PlatformRecord> {
+    return this.http.request<PlatformRecord>(`/v1/platform/branches/${name}`);
+  }
+
+  async remove(name: string): Promise<void> {
+    await this.http.request(`/v1/platform/branches/${name}`, { method: 'DELETE' });
+  }
+
+  async timeline(limit?: number): Promise<PlatformRecord[]> {
+    const { timeline } = await this.http.request<{ timeline: PlatformRecord[] }>(`/v1/platform/pitr/timeline${qs({ limit: limit ? String(limit) : undefined })}`);
+    return timeline;
   }
 }
 
@@ -1026,6 +1060,7 @@ export class Platform {
   readonly cdn: Cdn;
   readonly typing: Typing;
   readonly tracing: Tracing;
+  readonly branching: Branching;
 
   constructor(http: HttpClient) {
     this.capabilities = new Capabilities(http);
@@ -1052,5 +1087,6 @@ export class Platform {
     this.cdn = new Cdn(http);
     this.typing = new Typing(http);
     this.tracing = new Tracing(http);
+    this.branching = new Branching(http);
   }
 }

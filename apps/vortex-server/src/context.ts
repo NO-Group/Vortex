@@ -32,6 +32,7 @@ import type { MediaService } from './platform/media.service.js';
 import type { DistCacheService } from './platform/distcache.service.js';
 import type { CDNService } from './platform/cdn.service.js';
 import type { TypingService } from './platform/typing.service.js';
+import type { BranchingService } from './platform/branching.service.js';
 import type { TracingService } from './platform/tracing.service.js';
 
 /**
@@ -105,4 +106,6 @@ export interface AppContext {
   typing: TypingService;
   /** Distributed tracing. */
   tracing: TracingService;
+  /** Branching & PITR — Supabase parity for previews. */
+  branching: BranchingService;
 }
