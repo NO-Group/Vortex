@@ -45,7 +45,7 @@ const previewSchema = z.object({
   action: z.enum(['select', 'insert', 'update', 'delete']),
   role: z.string().min(1).default('user'),
   userId: z.string().min(1).optional(),
-  meta: z.record(z.unknown()).optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
 });
 
 const OPS_SQL: Record<string, string> = {

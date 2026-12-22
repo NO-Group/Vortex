@@ -16,13 +16,13 @@ const collectionSchema = z.object({
 const itemSchema = z.object({
   itemId: z.string().min(1).max(200),
   vector: z.array(z.number()).min(1),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 const searchSchema = z.object({
   vector: z.array(z.number()).min(1),
   limit: z.number().int().min(1).max(100).optional(),
-  filter: z.record(z.unknown()).optional(),
+  filter: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** `/v1/vector` — vector search for AI applications. */

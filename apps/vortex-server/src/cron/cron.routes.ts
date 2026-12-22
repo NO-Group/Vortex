@@ -10,18 +10,18 @@ const createSchema = z.object({
   name: z.string().min(2).max(40),
   functionName: z.string().min(1).max(40).nullable().optional(),
   cronExpression: z.string().min(1).max(100),
-  payload: z.record(z.unknown()).nullable().optional(),
+  payload: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 const patchSchema = z.object({
   functionName: z.string().min(1).max(40).nullable().optional(),
   cronExpression: z.string().min(1).max(100).optional(),
-  payload: z.record(z.unknown()).nullable().optional(),
+  payload: z.record(z.string(), z.unknown()).nullable().optional(),
   status: z.enum(['enabled', 'disabled']).optional(),
 });
 
 const triggerSchema = z.object({
-  payload: z.record(z.unknown()).nullable().optional(),
+  payload: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 /** Management API — `/v1/cron/jobs`. */

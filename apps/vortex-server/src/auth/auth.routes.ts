@@ -64,7 +64,7 @@ async function deliverWebhook(
 const signupSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const loginSchema = z.object({
@@ -80,11 +80,11 @@ const resetConfirmSchema = z.object({
 });
 const adminPatchSchema = z.object({
   role: z.string().min(1).max(32).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const profilePatchSchema = z.object({
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const passwordChangeSchema = z.object({

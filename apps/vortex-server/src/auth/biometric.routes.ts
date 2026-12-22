@@ -14,7 +14,7 @@ const challengeSchema = z.object({
 const verifySchema = z.object({
   challengeId: z.string().min(1).max(128),
   kind: z.enum(['facial_liveness', 'fingerprint']),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
 });
 
 /**

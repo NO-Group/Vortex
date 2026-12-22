@@ -16,7 +16,7 @@ const providerUpsertSchema = z.object({
   clientId: z.string().min(1),
   clientSecret: z.string().min(1),
   scopes: z.string().optional(),
-  extra: z.record(z.unknown()).optional(),
+  extra: z.record(z.string(), z.unknown()).optional(),
   enabled: z.boolean().optional(),
   displayName: z.string().min(1).max(64).optional(),
   discoveryUrl: z.string().url().optional(),

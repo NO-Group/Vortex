@@ -25,7 +25,7 @@ const createPlanSchema = z.object({
   currency: z.string().min(3).max(3).default('ngn'),
   interval: z.enum(['month', 'year', 'one_time']).default('month'),
   intervalCount: z.number().int().min(1).max(12).default(1),
-  features: z.record(z.unknown()).optional(),
+  features: z.record(z.string(), z.unknown()).optional(),
 });
 
 const updatePlanSchema = z.object({
@@ -35,7 +35,7 @@ const updatePlanSchema = z.object({
   currency: z.string().min(3).max(3).optional(),
   interval: z.enum(['month', 'year', 'one_time']).optional(),
   intervalCount: z.number().int().min(1).max(12).optional(),
-  features: z.record(z.unknown()).optional(),
+  features: z.record(z.string(), z.unknown()).optional(),
   isActive: z.boolean().optional(),
   isPublic: z.boolean().optional(),
 });

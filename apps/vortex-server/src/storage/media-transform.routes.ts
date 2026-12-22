@@ -23,7 +23,7 @@ function getWebhookService(ctx: AppContext): WebhookService {
 const transformSchema = z.object({
   key: z.string().min(1).max(1024),
   operation: z.enum(['resize', 'crop', 'format', 'quality', 'rotate']),
-  params: z.record(z.unknown()),
+  params: z.record(z.string(), z.unknown()),
 });
 
 /**

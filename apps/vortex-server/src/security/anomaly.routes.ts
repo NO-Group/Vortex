@@ -16,7 +16,7 @@ export function createAnomalyRoutes(ctx: AppContext): Router {
     userId: z.string().optional(),
     ipAddress: z.string().optional(),
     severity: z.number().int().min(1).max(5).optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       const ev = await svc.report({

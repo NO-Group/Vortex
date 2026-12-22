@@ -12,16 +12,16 @@ const createSchema = z.object({
   description: z.string().max(500).optional(),
   status: z.enum(['off', 'on', 'gradual']).optional(),
   rolloutPercentage: z.number().min(0).max(100).optional(),
-  targeting: z.record(z.unknown()).optional(),
-  variants: z.array(z.record(z.unknown())).optional(),
+  targeting: z.record(z.string(), z.unknown()).optional(),
+  variants: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 const updateSchema = z.object({
   description: z.string().max(500).optional(),
   status: z.enum(['off', 'on', 'gradual']).optional(),
   rolloutPercentage: z.number().min(0).max(100).optional(),
-  targeting: z.record(z.unknown()).optional(),
-  variants: z.array(z.record(z.unknown())).optional(),
+  targeting: z.record(z.string(), z.unknown()).optional(),
+  variants: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 const evaluateSchema = z.object({

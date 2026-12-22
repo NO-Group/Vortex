@@ -11,13 +11,13 @@ const deviceSchema = z.object({
   token: z.string().min(10),
   platform: z.enum(['web', 'ios', 'android']).optional(),
   pushService: z.enum(['fcm', 'apns', 'web_push']).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const notificationSchema = z.object({
   title: z.string().min(1).max(256),
   body: z.string().min(1),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   target: z.enum(['all', 'web', 'ios', 'android']).optional(),
 });
 

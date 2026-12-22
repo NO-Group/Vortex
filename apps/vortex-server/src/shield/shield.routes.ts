@@ -8,7 +8,7 @@ import type { TokenConfig } from '../auth/tokens.js';
 
 const attestSchema = z.object({
   attestationType: z.enum(['app_check', 'play_integrity', 'safety_net']),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
 });
 
 const signatureSchema = z.object({
