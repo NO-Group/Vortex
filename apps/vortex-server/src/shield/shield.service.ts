@@ -102,12 +102,23 @@ export class ShieldService {
       throw ApiError.unauthorized('Attestation signature verification failed');
     }
 
-    // Check timestamp is within the validity window
+    // Check timestamp is within the validity window (5min TTL hardening 11/13)
     const ts = typeof timestamp === 'number' ? timestamp : null;
     if (ts !== null) {
       if (Math.abs(Date.now() - ts) > this.signatureTtlMs) {
-        throw ApiError.badRequest('Attestation timestamp is outside the validity window');
+        throw ApiError.badRequest('Attestation timestamp is outside the validity window (5min TTL)');
       }
+    }
+
+    // Replay nonce guard 11/13: if payload contains nonce, reject reuse within TTL
+    const nonce = (payload as Record<string, unknown>).nonce;
+    if (typeof nonce === 'string' && nonce.length > 0) {
+      const existing = await this.db<ShieldAttestationRow>('shield_attestations')
+        .whereRaw(`payload->>'nonce' = ?`, [nonce])
+        .where('user_id', userId ?? '')
+        .where('created_at', '>', new Date(Date.now() - this.signatureTtlMs))
+        .first();
+      if (existing) throw ApiError.badRequest('Replay detected: nonce already used');
     }
 
     // Store the attestation
