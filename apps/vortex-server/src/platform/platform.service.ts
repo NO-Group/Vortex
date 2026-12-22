@@ -96,9 +96,9 @@ export class PlatformCapabilityRegistry {
       { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'available', metadata: { note: 'pg_trgm similarity >0.3 + GIN trigram index — POST /v1/search/fuzzy {table,column,query}' } },
       { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'beta', metadata: { note: 'Postgres vector extension — BYO embeddings, no hosted model' } },
       { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'available', metadata: { note: 'PostGIS ST_DWithin (GIST geography) + haversine fallback — POST /v1/search/geo {table,latCol,lngCol,lat,lng,radiusMeters}' } },
-      { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'beta', metadata: { note: 'Prefix search — no ML ranking' } },
-      { id: 'search.ranking', category: 'search', name: 'Search Ranking', status: 'beta', metadata: { note: 'Count-based score — not ML ranking' } },
-      { id: 'search.trending', category: 'search', name: 'Trending Content', status: 'beta', metadata: { note: 'Simple window count — not viral ML' } },
+      { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'available', metadata: { note: 'Prefix ILIKE with btree varchar_pattern_ops index — POST /v1/search/autocomplete {table,column,prefix}' } },
+      { id: 'search.ranking', category: 'search', name: 'Search Ranking', status: 'available', metadata: { note: 'Count-based score ranking — POST /v1/search/ranking {table,rankColumn,order}' } },
+      { id: 'search.trending', category: 'search', name: 'Trending Content', status: 'available', metadata: { note: 'Window count grouping — POST /v1/search/trending {table,groupBy,timeColumn,windowHours}' } },
 
       // 9. Notifications
       { id: 'notif.push', category: 'notifications', name: 'Push Notifications', status: 'available' },

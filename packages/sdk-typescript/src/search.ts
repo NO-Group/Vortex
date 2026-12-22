@@ -126,4 +126,19 @@ export class Search {
   async createGeoIndex(input: { table: string; latCol: string; lngCol: string }): Promise<{ indexName: string; type: string }> {
     return this.http.request('/v1/search/geo/index', { method: 'POST', body: input });
   }
+
+  async autocomplete(input: { table: string; column: string; prefix: string; limit?: number }): Promise<{ results: Array<{ id: string; value: string; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request('/v1/search/autocomplete', { method: 'POST', body: input });
+  }
+  async createAutocompleteIndex(input: { table: string; column: string }): Promise<{ indexName: string }> {
+    return this.http.request('/v1/search/autocomplete/index', { method: 'POST', body: input });
+  }
+
+  async ranking(input: { table: string; rankColumn: string; filter?: { column: string; value: string }; limit?: number; order?: 'asc' | 'desc' }): Promise<{ results: Array<{ id: string; score: number; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request('/v1/search/ranking', { method: 'POST', body: input });
+  }
+
+  async trending(input: { table: string; groupBy: string; timeColumn?: string; windowHours?: number; limit?: number }): Promise<{ results: Array<{ group: string; count: number }>; count: number }> {
+    return this.http.request('/v1/search/trending', { method: 'POST', body: input });
+  }
 }
