@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
 import { StatusDot } from './Glass.js';
 
-// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 restored hardened 2026-12-23 per owner.
-// Removed: apps, oauth, flags, cron, shield, billing (6 remaining)
+// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 restored hardened 2026-12-23 per owner.
+// Removed: apps, oauth, flags, shield, billing (5 remaining)
 export type PageKey =
   | 'overview'
   | 'database'
@@ -17,6 +17,7 @@ export type PageKey =
   | 'audit'
   | 'vector'
   | 'media'
+  | 'cron'
   | 'api-keys'
   | 'platform';
 
@@ -120,6 +121,12 @@ const icons: Record<PageKey, ReactElement> = {
       <path d="M3 14l5-5 4 4 3-3 6 6" />
     </svg>
   ),
+  cron: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l4 2" />
+    </svg>
+  ),
   platform: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <circle cx="12" cy="12" r="3" />
@@ -143,6 +150,7 @@ const items: Array<{ key: PageKey; label: string; hint: string }> = [
   { key: 'audit', label: 'Audit Trail', hint: '/v1/audit hash+90d' },
   { key: 'vector', label: 'Vector Search', hint: '/v1/vector 5k cap' },
   { key: 'media', label: 'Media', hint: '/v1/storage/transform' },
+  { key: 'cron', label: 'Cron Jobs', hint: '/v1/cron 10 cap' },
   { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
   { key: 'platform', label: 'Platform', hint: '/v1/platform' },
 ];

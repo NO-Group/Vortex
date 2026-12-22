@@ -71,12 +71,22 @@ function toRun(row: CronRunRow): CronRun {
 
 const CRON_NAME = /^[a-z0-9][a-z0-9-]{1,38}$/;
 
-/** Validate a cron expression and return the next run time after `from`. */
+const SHELL_CHARS = /[;|&`$(){}<>!\\]/;
+const SAFE_FN = /^[a-zA-Z0-9_-]{1,40}$/;
+
+/** Validate a cron expression and return the next run time after `from`. 9/13 hardening: enforce 1-min minimum interval. */
 export function validateCronExpression(expr: string, from: Date = new Date()): Date {
+  if (SHELL_CHARS.test(expr) || expr.includes('\n') || expr.includes('\0')) throw ApiError.badRequest('Invalid cron expression: shell characters not allowed');
+  const fields = expr.trim().split(/\\s+/);
+  if (fields.length !== 5) throw ApiError.badRequest('Cron must be 5-field: "min hour day month weekday" (min interval 1m)');
   try {
     const interval = parseExpression(expr);
-    return interval.next().toDate();
-  } catch {
+    const nxt = interval.next().toDate();
+    const second = interval.next().toDate();
+    if (second.getTime() - nxt.getTime() < 50_000) throw ApiError.badRequest('Cron interval must be >= 1 minute');
+    return nxt;
+  } catch (e) {
+    if ((e as Error).message?.includes('interval must be')) throw e;
     throw ApiError.badRequest(
       `Invalid cron expression: "${expr}". Use standard 5-field format: "min hour day month weekday"`,
     );
@@ -93,12 +103,31 @@ function validateJobName(name: string): string {
   return trimmed;
 }
 
+function validateFunctionName(fn: string): void {
+  if (!SAFE_FN.test(fn)) throw ApiError.badRequest('Function name must be 1-40 chars alphanumeric/_/-');
+  if (SHELL_CHARS.test(fn)) throw ApiError.badRequest('Function name contains invalid characters');
+}
+
+function validatePayload(payload: Record<string, unknown> | null): void {
+  if (!payload) return;
+  if (JSON.stringify(payload).length > 4096) throw ApiError.badRequest('Payload too large (max 4k)');
+  for (const [k, v] of Object.entries(payload)) {
+    if (SHELL_CHARS.test(k)) throw ApiError.badRequest(`Payload key "${k}" contains invalid characters`);
+    if (typeof v === 'string' && /[;|&`$]/.test(v)) throw ApiError.badRequest(`Payload value for "${k}" contains shell characters`);
+  }
+}
+
 /** Cron job registry — CRUD + execution history. */
 export class CronService {
   constructor(private readonly db: Knex) {}
 
   async create(userId: string, input: CronJobCreate): Promise<CronJob> {
     const name = validateJobName(input.name);
+    if (input.functionName) validateFunctionName(input.functionName);
+    validatePayload(input.payload ?? null);
+    // 9/13: 10 jobs/user cap
+    const countRow = await this.db<CronJobRow>('vortex_cron_jobs').where({ user_id: userId }).count({ c: '*' }).first() as unknown as { c: string };
+    if (Number(countRow?.c ?? 0) >= 10) throw ApiError.badRequest('Job limit reached (10 per user)');
 
     // Validate cron expression early.
     const nextRun = validateCronExpression(input.cronExpression);
@@ -154,6 +183,7 @@ export class CronService {
     const updates: Record<string, unknown> = { updated_at: new Date() };
 
     if (patch.functionName !== undefined) {
+      if (patch.functionName) validateFunctionName(patch.functionName);
       updates.function_name = patch.functionName;
     }
     if (patch.cronExpression !== undefined) {
@@ -161,6 +191,7 @@ export class CronService {
       updates.next_run_at = validateCronExpression(patch.cronExpression);
     }
     if (patch.payload !== undefined) {
+      validatePayload(patch.payload as Record<string, unknown> | null);
       updates.payload = patch.payload;
     }
     if (patch.status !== undefined) {
