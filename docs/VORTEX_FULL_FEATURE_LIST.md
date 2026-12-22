@@ -1,6 +1,6 @@
 # Vortex — Complete Feature Inventory (v1.0.0 Launch + Bullseye)
 
-> Generated 2026-11-28 from `platform.service.ts` (98 capabilities: 77 available / 21 beta / 0 planned), `routes/index.ts` (36 route families, ~364 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), dashboard 28 pages + 5 platform panels (Cache/Phone/Platform/Seams/Typing) + 24 marketing routes, 16 SDKs. Source branch `arena/2d5bd5f9-vortex` @ `720f0de`.
+> Generated 2026-12-22 from `platform.service.ts` (101 capabilities: 82 available / 17 beta / 0 planned), `routes/index.ts` (37 route families, ~372 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), `src/graphql` (federated), `src/observability` (Prometheus `/v1/metrics`), `src/realtime/cdc` (LISTEN/NOTIFY), `src/platform/branching` (PITR), dashboard 30 pages + 7 platform panels (Cache/Phone/Platform/Seams/Typing/GraphQL/BYO) + 24 marketing routes, 16 SDKs + k6 load suite (3 scripts). Source branch `arena/d54fc7f7-vortex` @ `1a0ff01` → `452a920`.
 
 **Pricing (Bullseye):** `Free $0 | Starter $9 ($108/yr) | Pro $29 ($348/yr) | Business $79 ($948/yr) | Enterprise $199 ($2,388/yr)` — Annual = 12× monthly, 0% discount, billed as one invoice + zero-cost perks (infra runs every month).
 
@@ -562,5 +562,5 @@ Annual = 12× monthly, **0% discount**:
 
 ---
 
-**Total surface:** 36 route families, ~364 `router.*` handlers, 107 platform routes (+ chat 5, jason 3), 28 dashboard pages + 5 platform panels incl. **Seams**, 24 marketing routes, 16 SDKs, 29 migrations (→ `20261203_publishable_keys`), 15 platform categories (98 capabilities: 77 avail/21 beta), 9 billing records, 1 engine image — branch `arena/2d5bd5f9-vortex` @ `720f0de` (pushed 2026-11-28).
+**Total surface:** 37 route families, ~372 `router.*` handlers, 110 platform routes (+ chat 5, jason 3, graphql 2), 30 dashboard pages + 7 platform panels incl. **Seams/GraphQL/BYO**, 24 marketing routes, 16 SDKs + k6 load (3 scripts), 32 migrations (→ `20261210000003_branching`), 15 platform categories (101 capabilities: 82 avail/17 beta), 9 billing records, Prometheus `/v1/metrics`, CDC (LISTEN vortex_cdc), PitR branching, 1 engine image — branch `arena/d54fc7f7-vortex` @ `452a920` (pushed 2026-12-22).
 

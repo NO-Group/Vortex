@@ -67,8 +67,8 @@ packages/jason/     Secure Container — MessagePack+Zstd+XChaCha20+Argon2id (li
 
 ### Platform layer (`/v1/platform`)
 
-25 services, 107 routes, all seeded into `platform_capabilities` on boot
-(`PlatformCapabilityRegistry.seed()`, idempotent):
+28 services (25 + branching + graphql + BYO-webhook), 110 routes, all seeded into `platform_capabilities` on boot
+(`PlatformCapabilityRegistry.seed()`, idempotent) — 101 caps: 82 avail / 17 beta:
 
 | Area | Routes |
 |---|---|
@@ -96,6 +96,10 @@ packages/jason/     Secure Container — MessagePack+Zstd+XChaCha20+Argon2id (li
 | CDN | configs CRUD + stats |
 | Typing | set / get room |
 | Tracing | start / list / get / stats |
+| Branching/PITR | branches create/list/get/delete + timeline |
+| GraphQL | POST /v1/graphql (federated HMAC) + GET /v1/graphql/schema |
+| BYO Webhook | hardened dispatch (HMAC, 5s, 2 retries, circuit-breaker) for AI + streaming |
+| Metrics | GET /v1/metrics (Prometheus) + CDC/graphQL/realtime counters |
 
 ### Platform seams (47)
 
