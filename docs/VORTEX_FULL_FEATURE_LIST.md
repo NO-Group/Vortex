@@ -1,6 +1,6 @@
 # Vortex — Complete Feature Inventory (v1.0.0 Launch + Bullseye)
 
-> Generated 2026-12-22 from `platform.service.ts` (101 capabilities: 82 available / 17 beta / 0 planned), `routes/index.ts` (37 route families, ~372 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), `src/graphql` (federated), `src/observability` (Prometheus `/v1/metrics`), `src/realtime/cdc` (LISTEN/NOTIFY), `src/platform/branching` (PITR), dashboard 30 pages + 7 platform panels (Cache/Phone/Platform/Seams/Typing/GraphQL/BYO) + 24 marketing routes, 16 SDKs + k6 load suite (3 scripts). Source branch `arena/d54fc7f7-vortex` @ `1a0ff01` → `452a920`.
+> Generated 2026-12-22 from `platform.service.ts` (99 capabilities: 99 available / 0 beta / 0 planned), `routes/index.ts` (43 route families, ~380 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), `src/graphql` (federated), `src/observability` (Prometheus `/v1/metrics` + `/v1/security/anomaly`), `src/realtime/cdc` (LISTEN/NOTIFY), `src/platform/branching` (PITR), `src/search` (7 search APIs incl. geo pg_trgm/PostGIS), dashboard 30 pages + 7 platform panels (Cache/Phone/Platform/Seams/Typing/GraphQL/BYO) + 24 marketing routes, 16 SDKs + k6 load suite (3 scripts). Source branch `arena/d54fc7f7-vortex` @ `2e1a6d3`.
 
 **Pricing (Bullseye):** `Free $0 | Starter $9 ($108/yr) | Pro $29 ($348/yr) | Business $79 ($948/yr) | Enterprise $199 ($2,388/yr)` — Annual = 12× monthly, 0% discount, billed as one invoice + zero-cost perks (infra runs every month).
 
@@ -336,6 +336,7 @@ Dashboard: **Platform → Seams** (`apps/vortex-dashboard/src/pages/platform/Sea
 | **Shield** — WAF-style rules (rate + IP block) | ✅ `shield.service.ts`, dashboard ShieldPage |
 | **Security Score** | `GET /security/score` — aggregated posture | ✅ |
 | **Password Security** | breach check, history, lockout, validate, clear | ✅ |
+| **Anomaly Detection** | `POST /security/anomaly/report`, `GET /security/anomaly`, `GET /security/anomaly/stats`, `PATCH /security/anomaly/:id` | ✅ `anomaly.service.ts` — pattern login_burst≥3/severity4 on lockout → anomaly_events; types login_burst/api_abuse/query_anomaly/storage_abuse |
 | **Encryption at Rest** | `encryption.service.ts` (AES-GCM, key from env) | ✅ — used for sensitive columns |
 | **Rate limiters** | `authLimiter` 100/15m, `apiLimiter` 300/m, `trust proxy 2` (Cloudflare→Caddy→Engine) | ✅ |
 | **CORS fail-closed** | `corsOrigins === '*'` or unset → deny cross-origin | ✅ |
@@ -349,17 +350,19 @@ Dashboard: **Platform → Seams** (`apps/vortex-dashboard/src/pages/platform/Sea
 
 | Sub-feature | Route group | Status |
 |-------------|-------------|--------|
-| Fulltext | `/search/fulltext` | ✅ |
-| Semantic search | `search.semantic` capability | ✅ (vector + tsvector) |
-| Fuzzy, geo, autocomplete, ranking, trending | `search.*` capabilities | ✅ seed = available (ranking/trending are simple count-based, not ML) |
-
-**Note:** Semantic search is Postgres `vector` extension, not external embeddings API — BYO embeddings.
+| Fulltext | `POST /v1/search/fulltext` (+ GIN index) | ✅ |
+| Semantic search | `search.semantic` + `POST /v1/vector` pgvector BYO embeddings | ✅ pgvector, no hosted model |
+| Fuzzy | `POST /v1/search/fuzzy` + `POST /v1/search/fuzzy/index` pg_trgm `gin_trgm_ops` similarity>0.3 | ✅ |
+| Geospatial | `POST /v1/search/geo` + `POST /v1/search/geo/index` PostGIS ST_DWithin + haversine fallback | ✅ |
+| Autocomplete | `POST /v1/search/autocomplete` + `/index` prefix btree varchar_pattern_ops | ✅ |
+| Ranking | `POST /v1/search/ranking` count-based score | ✅ |
+| Trending | `POST /v1/search/trending` window-count grouping | ✅ | `vector` extension — BYO embeddings via `POST /v1/vector`; no hosted model.
 
 ---
 
-## 23. Platform Layer (`/v1/platform` — **107 routes, 25 services** — the "Supabase killer" breadth)
+## 23. Platform Layer (`/v1/platform` — **115 routes, 27 services** — the "Supabase killer" breadth)
 
-All categories from `platform.service.ts` — 77 `available` / 21 `beta` (BYO external) / 0 `planned` — single-source truth; `docs/SHARDING.md` covers physical sharding.
+All categories from `platform.service.ts` — 99 `available` / 0 `beta` / 0 `planned` — single-source truth; `docs/SHARDING.md` covers physical sharding.
 
 | Category | Capability IDs | Routes |
 |----------|---------------|--------|
@@ -562,5 +565,5 @@ Annual = 12× monthly, **0% discount**:
 
 ---
 
-**Total surface:** 37 route families, ~372 `router.*` handlers, 110 platform routes (+ chat 5, jason 3, graphql 2), 30 dashboard pages + 7 platform panels incl. **Seams/GraphQL/BYO**, 24 marketing routes, 16 SDKs + k6 load (3 scripts), 32 migrations (→ `20261210000003_branching`), 15 platform categories (101 capabilities: 82 avail/17 beta), 9 billing records, Prometheus `/v1/metrics`, CDC (LISTEN vortex_cdc), PitR branching, 1 engine image — branch `arena/d54fc7f7-vortex` @ `452a920` (pushed 2026-12-22).
+**Total surface:** 43 route families, ~380 `router.*` handlers, 122 platform routes (+ chat 5, jason 3, graphql 2, search 8, anomaly 4), 30 dashboard pages + 7 platform panels incl. **Seams/GraphQL/BYO**, 24 marketing routes, 16 SDKs + k6 load (3 scripts), 32 migrations (→ `20261210000003_branching`), 15 platform categories (99 capabilities: 99 avail/0 beta), 9 billing records, Prometheus `/v1/metrics` + `/v1/security/anomaly`, CDC (LISTEN vortex_cdc), PitR branching, 1 engine image — branch `arena/d54fc7f7-vortex` @ `2e1a6d3` (pushed 2026-12-22).
 
