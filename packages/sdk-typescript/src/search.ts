@@ -87,4 +87,26 @@ export class Search {
       { method: 'POST', body: input },
     );
   }
+
+  /**
+   * Fuzzy search via pg_trgm similarity — typo-tolerant, ranked.
+   * POST /v1/search/fuzzy { table, column, query, threshold?, limit? }
+   * Creates GIN trigram index via POST /v1/search/fuzzy/index
+   */
+  async fuzzy(input: {
+    table: string;
+    column: string;
+    query: string;
+    threshold?: number;
+    limit?: number;
+  }): Promise<{ results: Array<{ id: string; similarity: number; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request(
+      '/v1/search/fuzzy',
+      { method: 'POST', body: input },
+    );
+  }
+
+  async createFuzzyIndex(input: { table: string; column: string }): Promise<{ indexName: string }> {
+    return this.http.request('/v1/search/fuzzy/index', { method: 'POST', body: input });
+  }
 }

@@ -93,7 +93,7 @@ export class PlatformCapabilityRegistry {
 
       // 8. Search
       { id: 'search.fulltext', category: 'search', name: 'Full-text Search', status: 'available' },
-      { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'beta', metadata: { note: 'pg_trgm based — no typo-tolerant ranking yet' } },
+      { id: 'search.fuzzy', category: 'search', name: 'Fuzzy Search', status: 'available', metadata: { note: 'pg_trgm similarity >0.3 + GIN trigram index — POST /v1/search/fuzzy {table,column,query}' } },
       { id: 'search.semantic', category: 'search', name: 'Semantic Search', status: 'beta', metadata: { note: 'Postgres vector extension — BYO embeddings, no hosted model' } },
       { id: 'search.geo', category: 'search', name: 'Geospatial Search', status: 'beta', metadata: { note: 'PostGIS point/radius — no polygon indexing yet' } },
       { id: 'search.autocomplete', category: 'search', name: 'Autocomplete', status: 'beta', metadata: { note: 'Prefix search — no ML ranking' } },
