@@ -10,6 +10,18 @@ export type MediaOperation = 'thumbnail' | 'transcode' | 'extract_audio' | 'comp
 export class MediaService {
   constructor(private readonly db: Knex) {}
 
+  // SSRF guard: block private/loopback/metadata URLs for 8/13
+  private isBlockedUrl(u: string): boolean {
+    try {
+      const url = new URL(u);
+      const h = url.hostname.toLowerCase();
+      if (['localhost', '127.0.0.1', '::1', '0.0.0.0'].includes(h)) return true;
+      if (h.endsWith('.internal') || h === '169.254.169.254' || h.startsWith('10.') || h.startsWith('192.168.') || h.startsWith('172.')) return true;
+      if (!['http:', 'https:'].includes(url.protocol)) return true;
+      return false;
+    } catch { return true; }
+  }
+
   async createJob(
     type: 'image' | 'video' | 'audio',
     operation: MediaOperation,
@@ -17,6 +29,8 @@ export class MediaService {
     options: Record<string, unknown> = {},
     ownerId?: string,
   ) {
+    if (this.isBlockedUrl(sourceUrl)) throw new Error('Blocked sourceUrl (SSRF guard)');
+    if (JSON.stringify(options).length > 8192) throw new Error('Options too large');
     const [id] = await this.db('media_jobs').insert({
       media_type: type,
       operation,

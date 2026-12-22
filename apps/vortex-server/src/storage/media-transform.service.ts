@@ -148,6 +148,9 @@ export class MediaTransformService {
 
   // ── Helpers ────────────────────────────────────────────────────────────
 
+  // Hardened 8/13: whitelist formats + 10k cap + no path traversal
+  private static ALLOWED_FORMATS = new Set(['webp', 'jpeg', 'jpg', 'png', 'avif', 'gif']);
+
   private validateParams(op: TransformOperation, params: Record<string, unknown>): void {
     switch (op) {
       case 'resize':
@@ -168,6 +171,11 @@ export class MediaTransformService {
         if (typeof params.width !== 'number' || typeof params.height !== 'number') {
           throw ApiError.badRequest('width and height must be numbers');
         }
+        if (params.width < 1 || params.height < 1 || params.width > 10000 || params.height > 10000) {
+          throw ApiError.badRequest('width/height must be 1-10000');
+        }
+        if (params.x !== undefined && typeof params.x !== 'number') throw ApiError.badRequest('x must be number');
+        if (params.y !== undefined && typeof params.y !== 'number') throw ApiError.badRequest('y must be number');
         break;
       case 'quality':
         if (!params.quality) {
@@ -192,9 +200,16 @@ export class MediaTransformService {
         if (typeof params.format !== 'string') {
           throw ApiError.badRequest('format must be a string');
         }
+        if (!MediaTransformService.ALLOWED_FORMATS.has(params.format.toLowerCase())) {
+          throw ApiError.badRequest(`format must be one of ${[...MediaTransformService.ALLOWED_FORMATS].join(',')}`);
+        }
         break;
       default:
         throw ApiError.badRequest(`Unknown operation: ${op}`);
+    }
+    // Block path traversal in params
+    for (const v of Object.values(params)) {
+      if (typeof v === 'string' && (v.includes('..') || v.includes('\0'))) throw ApiError.badRequest('Invalid param value');
     }
   }
 

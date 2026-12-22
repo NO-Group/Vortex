@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { requireAuthWithApiKeys } from '../middleware/auth.js';
@@ -8,6 +9,11 @@ import { MediaTransformService } from './media-transform.service.js';
 import { StorageRegistry } from './storage.service.js';
 import { WebhookService } from '../webhooks/webhook.service.js';
 import type { TokenConfig } from '../auth/tokens.js';
+
+const mediaLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many transforms (30/15m)' } });
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'media', resourceId: id, metadata: meta })).catch(() => {});
+}
 
 let webhookService: WebhookService | null = null;
 
@@ -40,15 +46,18 @@ export function createTransformRoutes(ctx: AppContext): Router {
   const service = new MediaTransformService(ctx.db, getWebhookService(ctx));
   const registry = new StorageRegistry(ctx.db);
 
-  /** POST /v1/storage/transformations — request a media transformation. */
-  router.post('/', auth, validateBody(transformSchema), async (req, res, next) => {
+  /** POST /v1/storage/transformations — request a media transformation (30/15m). */
+  router.post('/', auth, mediaLimiter, validateBody(transformSchema), async (req, res, next) => {
     try {
+      // Hardened 8/13: block traversal keys
+      if (req.body.key.includes('..') || req.body.key.includes('\0')) throw ApiError.badRequest('Invalid key');
       // Verify the user owns the source object before requesting a transform.
       const meta = await registry.find(req.body.key);
       if (meta && meta.ownerId && meta.ownerId !== req.auth!.sub && req.auth!.role !== 'admin') {
         throw ApiError.forbidden('You do not own this object');
       }
       const row = await service.request(req.auth!.sub, req.body);
+      seam(ctx, req, 'transform', row.id, { op: req.body.operation, key: req.body.key });
       res.status(202).json({
         id: row.id,
         key: row.key,
