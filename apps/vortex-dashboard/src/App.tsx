@@ -24,12 +24,12 @@ import { SqlPage } from './pages/SqlPage.js';
 import { RealtimePage } from './pages/RealtimePage.js';
 import { StoragePage } from './pages/StoragePage.js';
 import { AuthPage } from './pages/AuthPage.js';
+import { PolicyPage } from './pages/PolicyPage.js';
 import ApiKeysPage from './pages/ApiKeysPage.js';
 import { PlatformPage } from './pages/PlatformPage.js';
 
-// Refactored 2026-12-22: forbidden console pages removed per owner request.
-// Kept: core engine (DB/Auth/Storage/Realtime) + overview/sql/api-keys/platform.
-// Removed: apps, functions, policies, oauth, notifications, webhooks, audit, flags, vector, cron, shield, media, billing
+// Policies restored hardened 2026-12-23 per owner (1/13) — rate limit + depth cap + audit
+// Removed: apps, functions, oauth, notifications, webhooks, audit, flags, vector, cron, shield, media, billing (12 remaining)
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -37,6 +37,7 @@ const PAGES: PageKey[] = [
   'realtime',
   'storage',
   'auth',
+  'policies',
   'api-keys',
   'platform',
 ];
@@ -182,6 +183,8 @@ export default function App() {
         return <StoragePage />;
       case 'auth':
         return <AuthPage user={session?.user ?? null} onLogout={() => signOut()} />;
+      case 'policies':
+        return <PolicyPage isAdmin={session?.user.role === 'admin'} />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':

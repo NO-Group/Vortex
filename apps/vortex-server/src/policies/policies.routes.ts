@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { PolicyNode } from '@vortex/core';
 import type { AppContext } from '../context.js';
@@ -6,6 +7,36 @@ import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { ApiError } from '../errors.js';
 import type { TokenConfig } from '../auth/tokens.js';
+
+const policyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many policy changes, try again later' },
+});
+
+function policyDepth(node: PolicyNode, depth = 0): number {
+  if ('and' in node || 'or' in node || 'not' in node) {
+    const group = node as { and?: PolicyNode[]; or?: PolicyNode[]; not?: PolicyNode };
+    const children = [...(group.and ?? []), ...(group.or ?? []), ...(group.not ? [group.not] : [])];
+    if (depth > 10) throw new ApiError(400, 'bad_request', 'Policy nesting exceeds max depth 10');
+    if (children.length > 20) throw new ApiError(400, 'bad_request', 'Policy group exceeds max 20 children');
+    return 1 + Math.max(0, ...children.map((c) => policyDepth(c, depth + 1)));
+  }
+  return 1;
+}
+function countPolicyNodes(node: PolicyNode): number {
+  if ('and' in node || 'or' in node || 'not' in node) {
+    const group = node as { and?: PolicyNode[]; or?: PolicyNode[]; not?: PolicyNode };
+    const children = [...(group.and ?? []), ...(group.or ?? []), ...(group.not ? [group.not] : [])];
+    return 1 + children.reduce((sum, c) => sum + countPolicyNodes(c), 0);
+  }
+  return 1;
+}
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'policies', resourceId: id, metadata: meta })).catch(() => {});
+}
 
 const OPS = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'in', 'is', 'contains'] as const;
 
@@ -178,27 +209,37 @@ export function createPolicyRoutes(ctx: AppContext): Router {
   });
 
   /** POST /v1/policies — create a policy. */
-  router.post('/', auth, adminOnly, validateBody(createSchema), async (req, res, next) => {
+  router.post('/', auth, adminOnly, policyLimiter, validateBody(createSchema), async (req, res, next) => {
     try {
-      res.status(201).json({ policy: await ctx.policies.create(req.body) });
+      policyDepth(req.body.using);
+      if (countPolicyNodes(req.body.using) > 50) throw new ApiError(400, 'bad_request', 'Policy exceeds max 50 nodes');
+      if (req.body.withCheck) { policyDepth(req.body.withCheck); if (countPolicyNodes(req.body.withCheck) > 50) throw new ApiError(400, 'bad_request', 'Policy withCheck exceeds max 50 nodes'); }
+      const policy = await ctx.policies.create(req.body);
+      seam(ctx, req, 'create', (policy as { id: string }).id, { table: req.body.tableName, action: req.body.action });
+      res.status(201).json({ policy });
     } catch (err) {
       next(err);
     }
   });
 
   /** PATCH /v1/policies/:id — update a policy. */
-  router.patch('/:id', auth, adminOnly, validateBody(updateSchema), async (req, res, next) => {
+  router.patch('/:id', auth, adminOnly, policyLimiter, validateBody(updateSchema), async (req, res, next) => {
     try {
-      res.json({ policy: await ctx.policies.update(req.params.id!, req.body) });
+      if (req.body.using) { policyDepth(req.body.using); if (countPolicyNodes(req.body.using) > 50) throw new ApiError(400, 'bad_request', 'Policy exceeds max 50 nodes'); }
+      if (req.body.withCheck) { policyDepth(req.body.withCheck); if (countPolicyNodes(req.body.withCheck) > 50) throw new ApiError(400, 'bad_request', 'Policy withCheck exceeds max 50 nodes'); }
+      const policy = await ctx.policies.update(req.params.id!, req.body);
+      seam(ctx, req, 'update', req.params.id!, req.body);
+      res.json({ policy });
     } catch (err) {
       next(err);
     }
   });
 
   /** DELETE /v1/policies/:id — remove a policy. */
-  router.delete('/:id', auth, adminOnly, async (req, res, next) => {
+  router.delete('/:id', auth, adminOnly, policyLimiter, async (req, res, next) => {
     try {
       await ctx.policies.remove(req.params.id!);
+      seam(ctx, req, 'delete', req.params.id!, {});
       res.status(204).end();
     } catch (err) {
       next(err);

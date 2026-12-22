@@ -1,9 +1,8 @@
 import type { ReactElement } from 'react';
 import { StatusDot } from './Glass.js';
 
-// Refactored 2026-12-22: removed forbidden console pages per owner request.
-// Kept: core engine modules only (DB/Auth/Storage/Realtime + overview/sql/api-keys/platform).
-// Removed: apps, functions, policies, oauth, notifications, webhooks, audit, flags, vector, cron, shield, media, billing
+// Refactored 2026-12-22: minimal core. Policies restored hardened 2026-12-23 per owner (1/13).
+// Removed: apps, functions, oauth, notifications, webhooks, audit, flags, vector, cron, shield, media, billing (12 remaining)
 export type PageKey =
   | 'overview'
   | 'database'
@@ -11,6 +10,7 @@ export type PageKey =
   | 'realtime'
   | 'storage'
   | 'auth'
+  | 'policies'
   | 'api-keys'
   | 'platform';
 
@@ -66,6 +66,12 @@ const icons: Record<PageKey, ReactElement> = {
       <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3" />
     </svg>
   ),
+  policies: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M21 12c0 5-3.5 7.5-8.5 9C7.5 19.5 4 17 4 12V6l8.5-3L21 6v6z" strokeLinejoin="round" />
+    </svg>
+  ),
   platform: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <circle cx="12" cy="12" r="3" />
@@ -82,6 +88,7 @@ const items: Array<{ key: PageKey; label: string; hint: string }> = [
   { key: 'realtime', label: 'Live Stream', hint: '/v1/realtime' },
   { key: 'storage', label: 'Storage', hint: '/v1/storage' },
   { key: 'auth', label: 'Auth & Token', hint: '/v1/auth' },
+  { key: 'policies', label: 'Policies', hint: '/v1/policies' },
   { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
   { key: 'platform', label: 'Platform', hint: '/v1/platform' },
 ];
