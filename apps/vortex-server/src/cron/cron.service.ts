@@ -2,7 +2,15 @@ import type { Knex } from 'knex';
 import type { CronJob, CronJobCreate, CronJobUpdate, CronRun } from '@vortex/core';
 import { ApiError } from '../errors.js';
 import cronParser from 'cron-parser';
-const { parseExpression } = cronParser;
+
+// cron-parser v4 used `parseExpression`, v5 uses `CronExpressionParser.parse`.
+// Support both for smooth upgrade without breaking existing installs.
+const parseExpression: (expr: string, opts?: { currentDate?: Date }) => { next: () => { toDate: () => Date } } =
+  // @ts-ignore v5 compat
+  (cronParser as unknown as { parseExpression?: typeof cronParser.CronExpressionParser.parse }).parseExpression
+  ?? (cronParser as unknown as { CronExpressionParser?: { parse: unknown } }).CronExpressionParser?.parse as never
+  ?? (cronParser as unknown as { default?: { parse: unknown } }).default?.parse as never
+  ?? (() => { throw new Error('cron-parser: no parseExpression found'); }) as never;
 
 interface CronJobRow {
   id: string;
