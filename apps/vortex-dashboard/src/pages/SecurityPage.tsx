@@ -32,16 +32,22 @@ export function SecurityPage() {
   const [encryption, setEncryption] = useState<EncryptionInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [anomaly, setAnomaly] = useState<{ total: number; open: number; byType: Record<string, number> } | null>(null);
+  const [events, setEvents] = useState<Array<{ id: string; type: string; severity: number; status: string; created_at: string; ip_address?: string }>>([]);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('vortex_token');
-      const res = await fetch('/v1/security/score', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch('/v1/security/score', { headers });
       if (res.ok) setScore(await res.json());
       const enc = await fetch('/v1/security/encryption');
       if (enc.ok) setEncryption(await enc.json());
+      const aStats = await fetch('/v1/security/anomaly/stats', { headers });
+      if (aStats.ok) setAnomaly(await aStats.json());
+      const aList = await fetch('/v1/security/anomaly?limit=10', { headers });
+      if (aList.ok) { const j = await aList.json(); setEvents(j.events ?? j ?? []); }
     } finally {
       setLoading(false);
     }
@@ -116,6 +122,28 @@ export function SecurityPage() {
                   </li>
                 ))}
               </ul>
+            </GlassCard>
+          )}
+
+          {/* Anomaly Detection */}
+          {anomaly && (
+            <GlassCard>
+              <h3 className="text-lg font-semibold text-white mb-3">Suspicious Activity (Anomaly)</h3>
+              <div className="grid grid-cols-3 gap-4 mb-4">
+                <div><div className="text-xs text-gray-500">Total Events</div><div className="text-xl font-bold text-white">{anomaly.total}</div></div>
+                <div><div className="text-xs text-gray-500">Open</div><div className="text-xl font-bold text-amber-400">{anomaly.open}</div></div>
+                <div><div className="text-xs text-gray-500">By Type</div><div className="text-sm text-gray-300">{Object.entries(anomaly.byType).map(([k,v])=>`${k}:${v}`).join(' · ') || 'none'}</div></div>
+              </div>
+              {events.length > 0 && (
+                <div className="space-y-2">
+                  {events.slice(0,5).map((e) => (
+                    <div key={e.id} className="flex items-center justify-between text-sm bg-white/5 rounded-lg px-3 py-2">
+                      <span className="text-white font-mono">{e.type}</span>
+                      <span className="text-xs text-gray-400">sev {e.severity} · {e.status} · {new Date(e.created_at).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </GlassCard>
           )}
 
