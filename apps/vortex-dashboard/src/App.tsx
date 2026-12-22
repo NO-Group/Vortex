@@ -29,9 +29,10 @@ import ApiKeysPage from './pages/ApiKeysPage.js';
 import { PlatformPage } from './pages/PlatformPage.js';
 import { FunctionsPage } from './pages/FunctionsPage.js';
 import { WebhookPage } from './pages/WebhookPage.js';
+import { NotificationPage } from './pages/NotificationPage.js';
 
-// Policies 1/13 + Functions 3/13 + Webhooks 4/13 restored hardened 2026-12-23 per owner
-// Removed: apps, oauth, notifications, audit, flags, vector, cron, shield, media, billing (10 remaining)
+// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 restored hardened 2026-12-23 per owner
+// Removed: apps, oauth, audit, flags, vector, cron, shield, media, billing (9 remaining)
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -42,6 +43,7 @@ const PAGES: PageKey[] = [
   'policies',
   'functions',
   'webhooks',
+  'notifications',
   'api-keys',
   'platform',
 ];
@@ -193,6 +195,8 @@ export default function App() {
         return <FunctionsPage />;
       case 'webhooks':
         return <WebhookPage />;
+      case 'notifications':
+        return <NotificationPage />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':

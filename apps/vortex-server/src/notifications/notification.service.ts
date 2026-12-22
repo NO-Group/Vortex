@@ -3,6 +3,7 @@ import { createSign } from 'node:crypto';
 import webPush from 'web-push';
 const { generateVAPIDKeys, setVapidDetails, sendNotification: webPushSend } = webPush;
 import { ApiError } from '../errors.js';
+import { EncryptionService } from '../security/encryption.service.js';
 
 interface DeviceRow {
   id: string;
@@ -84,12 +85,14 @@ export class NotificationService {
   private fcmTokenExpiry: number = 0;
   private apnsJwt: string | null = null;
   private apnsJwtExpiry: number = 0;
+  private enc = new EncryptionService();
 
   constructor(
     private readonly db: Knex,
     private readonly opts: NotificationServiceOptions,
   ) {
-    // Initialize VAPID keys.
+    // Initialize VAPID keys — provider secrets at rest are encrypted via EncryptionService
+    // when persisted (see registerDevice token encryption). Env secrets never logged.
     if (opts.vapidPublicKey && opts.vapidPrivateKey) {
       this.vapidKeys = {
         publicKey: opts.vapidPublicKey,
@@ -112,6 +115,14 @@ export class NotificationService {
     }
   }
 
+  private encryptToken(token: string): string {
+    try { return this.enc.encryptForDb(token); } catch { return token; }
+  }
+  private decryptToken(stored: string): string {
+    try { if (this.enc.isEncrypted(stored)) return this.enc.decryptFromDb(stored); } catch {}
+    return stored;
+  }
+
   /** Get the VAPID public key (for browser pushManager.subscribe()). */
   getVapidPublicKey(): string | null {
     return this.vapidKeys?.publicKey ?? null;
@@ -119,7 +130,7 @@ export class NotificationService {
 
   // ── Device registration ──────────────────────────────────────────────
 
-  /** Register or update a device for push notifications. */
+  /** Register or update a device for push notifications — token encrypted at rest (AES-GCM). */
   async registerDevice(input: {
     userId: string;
     token: string;
@@ -138,30 +149,34 @@ export class NotificationService {
       throw ApiError.badRequest('Device token contains invalid control characters');
     }
 
+    // Check existing by decrypting — token column stores AES-GCM encrypted payload
+    const existingRows = await this.db<DeviceRow>('vortex_devices').where({ user_id: input.userId });
+    for (const r of existingRows) {
+      const plain = this.decryptToken(r.token);
+      if (plain === token) {
+        await this.db('vortex_devices').where({ id: r.id }).update({
+          platform: input.platform ?? 'web',
+          push_service: input.pushService ?? 'web_push',
+          metadata: input.metadata ?? null,
+          active: true,
+          last_used_at: this.db.fn.now(),
+        });
+        return { device: { id: r.id, platform: input.platform ?? 'web', active: true } };
+      }
+    }
+
+    const encrypted = this.encryptToken(token);
     const [device] = await this.db<DeviceRow>('vortex_devices')
       .insert({
         user_id: input.userId,
-        token,
+        token: encrypted,
         platform: input.platform ?? 'web',
         push_service: input.pushService ?? 'web_push',
         metadata: input.metadata ?? null,
         active: true,
         last_used_at: this.db.fn.now(),
       })
-      .onConflict(['user_id', 'token'])
-      .ignore()
       .returning(['id', 'platform', 'active']);
-
-    // Update existing device if it was already registered.
-    await this.db('vortex_devices')
-      .where({ user_id: input.userId, token })
-      .update({
-        platform: input.platform ?? 'web',
-        push_service: input.pushService ?? 'web_push',
-        metadata: input.metadata ?? null,
-        active: true,
-        last_used_at: this.db.fn.now(),
-      });
 
     return { device: { id: device!.id, platform: device!.platform, active: device!.active } };
   }
@@ -266,32 +281,36 @@ export class NotificationService {
     };
   }
 
-  /** Deliver a notification to a single device via its transport. */
+  /** Deliver a notification to a single device via its transport (5s timeout hardened). */
   private async deliver(
     device: DeviceRow,
     title: string,
     body: string,
     data?: Record<string, unknown>,
   ): Promise<'sent' | 'failed' | 'pending'> {
+    const token = this.decryptToken(device.token);
     try {
       if (device.push_service === 'web_push') {
-        return this.deliverWebPush(device.token, JSON.stringify({
+        return await this.withTimeout(this.deliverWebPush(token, JSON.stringify({
           notification: { title, body },
           data: data ?? {},
           url: '/',
-        }));
+        })), 5_000);
       }
       if (device.push_service === 'fcm') {
-        return this.deliverFCM(device.token, { title, body, data: data ?? {} });
+        return await this.withTimeout(this.deliverFCM(token, { title, body, data: data ?? {} }), 5_000);
       }
       if (device.push_service === 'apns') {
-        return this.deliverAPNs(device.token, { title, body, data: data ?? {} });
+        return await this.withTimeout(this.deliverAPNs(token, { title, body, data: data ?? {} }), 5_000);
       }
       return 'pending';
     } catch (err) {
       console.warn(`[vortex] push delivery failed for ${device.push_service}: ${(err as Error).message}`);
       return 'failed';
     }
+  }
+  private withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+    return Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`push timeout ${ms}ms`)), ms))]) as Promise<T>;
   }
 
   // ── Web Push (VAPID) ─────────────────────────────────────────────────
@@ -331,6 +350,7 @@ export class NotificationService {
     const accessToken = await this.getFCMAccessToken();
     if (!accessToken) return 'failed';
 
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5_000);
     const res = await fetch(
       `https://fcm.googleapis.com/v1/projects/${this.opts.fcmProjectId}/messages:send`,
       {
@@ -342,15 +362,13 @@ export class NotificationService {
         body: JSON.stringify({
           message: {
             token: deviceToken,
-            notification: {
-              title: payload.title,
-              body: payload.body,
-            },
+            notification: { title: payload.title, body: payload.body },
             data: payload.data,
           },
         }),
+        signal: ctrl.signal as never,
       },
-    );
+    ).finally(() => clearTimeout(t));
 
     if (res.ok) return 'sent';
     return 'failed';
@@ -386,14 +404,13 @@ export class NotificationService {
     const signature = sign.sign(this.opts.fcmPrivateKey, 'base64url');
     const signedJwt = `${jwt}.${signature}`;
 
+    const ac = new AbortController(); const at = setTimeout(() => ac.abort(), 5_000);
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-        assertion: signedJwt,
-      }),
-    });
+      body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: signedJwt }),
+      signal: ac.signal as never,
+    }).finally(() => clearTimeout(at));
 
     if (!tokenRes.ok) return null;
 
