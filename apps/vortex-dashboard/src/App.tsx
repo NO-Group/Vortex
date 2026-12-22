@@ -27,9 +27,10 @@ import { AuthPage } from './pages/AuthPage.js';
 import { PolicyPage } from './pages/PolicyPage.js';
 import ApiKeysPage from './pages/ApiKeysPage.js';
 import { PlatformPage } from './pages/PlatformPage.js';
+import { FunctionsPage } from './pages/FunctionsPage.js';
 
-// Policies restored hardened 2026-12-23 per owner (1/13) — rate limit + depth cap + audit
-// Removed: apps, functions, oauth, notifications, webhooks, audit, flags, vector, cron, shield, media, billing (12 remaining)
+// Policies 1/13 + Functions 3/13 restored hardened 2026-12-23 per owner — isolated-vm 3s/32MB + rate limit + audit
+// Removed: apps, oauth, notifications, webhooks, audit, flags, vector, cron, shield, media, billing (11 remaining)
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -38,6 +39,7 @@ const PAGES: PageKey[] = [
   'storage',
   'auth',
   'policies',
+  'functions',
   'api-keys',
   'platform',
 ];
@@ -185,6 +187,8 @@ export default function App() {
         return <AuthPage user={session?.user ?? null} onLogout={() => signOut()} />;
       case 'policies':
         return <PolicyPage isAdmin={session?.user.role === 'admin'} />;
+      case 'functions':
+        return <FunctionsPage />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':

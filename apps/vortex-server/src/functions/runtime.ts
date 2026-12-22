@@ -55,7 +55,7 @@ export async function executeFunction(
   source: string,
   req: FunctionRequest,
   ctx: FnSandboxGlobals,
-  timeoutMs: number = 5_000,
+  timeoutMs: number = 3_000,
 ): Promise<RunOutcome> {
   const sandbox = new IsolateSandbox({ timeoutMs });
 
