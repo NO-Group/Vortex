@@ -104,14 +104,34 @@ export function createApp(ctx: AppContext): Express {
   app.use(express.json({ limit: '10mb' }));
 
   // Liveness probe (unauthenticated, load-balancer friendly).
-  // Does NOT expose version — prevents version scanning by attackers.
-  app.get('/healthz', (_req, res) => {
-    res.json({
-      status: 'ok',
+  // Enhanced with DB ping + CDC + BYO + GraphQL status for Supabase parity.
+  // Returns 503 only if DB is unreachable — other subsystems are degraded, not fatal.
+  app.get('/healthz', async (_req, res) => {
+    let dbOk = true;
+    try { await ctx.db.raw('select 1 as ok'); } catch { dbOk = false; }
+    const byo = {
+      aiModeration: Boolean(process.env.AI_MODERATION_WEBHOOK),
+      rtmp: Boolean(process.env.STREAM_RTMP_WEBHOOK),
+      hls: Boolean(process.env.STREAM_HLS_WORKER_URL),
+      graphqlFederated: Boolean(process.env.GRAPHQL_FEDERATION_URL),
+    };
+    const cdc = {
+      enabled: ctx.env.realtime.cdcEnabled,
+      // PgCdcService exposes seenCount for diagnostics via metrics
+    };
+    res.status(dbOk ? 200 : 503).json({
+      status: dbOk ? 'ok' : 'degraded',
       engine: 'vortex',
+      version: '0.1.0',
+      checks: {
+        db: dbOk ? 'ok' : 'fail',
+        cdc: cdc.enabled ? 'enabled' : 'disabled',
+        byo,
+      },
       realtime: {
         connections: ctx.hub.connectionCount,
       },
+      timestamp: new Date().toISOString(),
     });
   });
 
