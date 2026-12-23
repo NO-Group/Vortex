@@ -69,12 +69,28 @@ function cosineSimilarity(a: number[], b: number[]): number {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-async function assertCollectionOwnership(db: Knex, userId: string, collectionId: string): Promise<void> {
+async function assertCollectionOwnership(db: Knex, userId: string, collectionId: string): Promise<{ dimensions: number }> {
   const col = await db('vortex_vector_collections').where({ id: collectionId }).first();
   if (!col) throw ApiError.notFound('Collection not found');
   if (col.user_id !== userId) {
     throw ApiError.forbidden('You do not own this collection');
   }
+  return col;
+}
+
+function validateVector(vector: number[], expectedDim: number): void {
+  if (vector.length !== expectedDim) throw ApiError.badRequest(`Vector dimension ${vector.length} != collection dimension ${expectedDim}`);
+  if (vector.length > 4096) throw ApiError.badRequest('Vector too large');
+  for (const v of vector) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw ApiError.badRequest('Vector must contain only finite numbers');
+  }
+}
+
+function sanitizePayload(payload?: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (!payload) return null;
+  const s = JSON.stringify(payload);
+  if (s.length > 8192) throw ApiError.badRequest('Payload too large (max 8k)');
+  return payload;
 }
 
 export function createVectorService(db: Knex): VectorService {
@@ -107,18 +123,22 @@ export function createVectorService(db: Knex): VectorService {
     },
 
     async insert(userId, collectionId, input) {
-      await assertCollectionOwnership(db, userId, collectionId);
+      const col = await assertCollectionOwnership(db, userId, collectionId);
+      validateVector(input.vector, col.dimensions);
+      const payload = sanitizePayload(input.payload ?? null);
       const [row] = await db('vortex_vector_items').insert({
         collection_id: collectionId,
         item_id: input.itemId,
         vector: input.vector,
-        payload: input.payload ?? null,
+        payload,
       }).returning('*');
       return row;
     },
 
     async upsert(userId, collectionId, input) {
-      await assertCollectionOwnership(db, userId, collectionId);
+      const col = await assertCollectionOwnership(db, userId, collectionId);
+      validateVector(input.vector, col.dimensions);
+      const payload = sanitizePayload(input.payload ?? null);
       await db('vortex_vector_items')
         .where({ collection_id: collectionId, item_id: input.itemId })
         .delete();
@@ -127,7 +147,7 @@ export function createVectorService(db: Knex): VectorService {
         collection_id: collectionId,
         item_id: input.itemId,
         vector: input.vector,
-        payload: input.payload ?? null,
+        payload,
       }).returning('*');
       return row;
     },
@@ -150,8 +170,17 @@ export function createVectorService(db: Knex): VectorService {
     },
 
     async search(userId, collectionId, queryVector, opts = {}) {
-      await assertCollectionOwnership(db, userId, collectionId);
-      const limit = opts.limit ?? 10;
+      const col = await assertCollectionOwnership(db, userId, collectionId);
+      validateVector(queryVector, col.dimensions);
+      const limit = Math.min(opts.limit ?? 10, 100);
+      // filter injection guard: only flat primitive equality
+      if (opts.filter) {
+        const f = opts.filter as Record<string, unknown>;
+        for (const [k, v] of Object.entries(f)) {
+          if (k.length > 64) throw ApiError.badRequest('Filter key too long');
+          if (v !== null && typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') throw ApiError.badRequest('Filter values must be primitives');
+        }
+      }
       const items = await db('vortex_vector_items')
         .select('item_id', 'vector', 'payload')
         .where({ collection_id: collectionId })

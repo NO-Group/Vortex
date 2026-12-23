@@ -570,6 +570,17 @@ export class BillingService {
       return { processed: false, event: event.event };
     }
 
+    // 10/13 hardening: amount tamper check — gateway amount must match stored amount
+    if (event.amountCents !== null && event.amountCents !== txRow.amount_cents) {
+      await this.db('billing_transactions').where({ id: txRow.id }).update({ failure_reason: `amount_mismatch: expected ${txRow.amount_cents} got ${event.amountCents}` });
+      throw ApiError.badRequest(`Amount mismatch: expected ${txRow.amount_cents} got ${event.amountCents} — possible tamper`);
+    }
+
+    // Idempotency: already success — don't double-credit
+    if (txRow.status === 'success') {
+      return { processed: true, event: event.event };
+    }
+
     const isSuccess = event.status === 'success' || event.status === 'completed';
     const isFailure = event.status === 'failed' || event.status === 'cancelled' || event.status === 'expired';
 

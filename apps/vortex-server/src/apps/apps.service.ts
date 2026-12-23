@@ -47,6 +47,11 @@ function toFileMeta(row: AppFileRow): AppFileMeta {
   };
 }
 
+export const MAX_APPS_PER_USER = 10;
+export const MAX_FILES_PER_APP = 500;
+export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+export const MAX_PATH_LENGTH = 256;
+
 const storageKey = (appName: string, path: string) => `apps/${appName}/${path}`;
 
 /** App registry + file persistence for Vortex Apps. */
@@ -67,6 +72,12 @@ export class AppsService {
 
     const existing = await this.db<AppRow>('apps').where({ name }).first();
     if (existing) throw ApiError.conflict(`App "${name}" already exists`);
+
+    // 13/13 hardening: cap apps per user
+    const owned = await this.db<AppRow>('apps').where({ owner_id: userId }).count('* as c').first() as unknown as { c: string | number } | undefined;
+    if (owned && Number(owned.c) >= MAX_APPS_PER_USER) throw ApiError.badRequest(`App limit reached (${MAX_APPS_PER_USER} per user)`);
+
+    if (title && title.length > 120) throw ApiError.badRequest('Title too long (120)');
 
     const [row] = await this.db<AppRow>('apps')
       .insert({
@@ -130,6 +141,13 @@ export class AppsService {
       throw ApiError.badRequest((err as Error).message);
     }
 
+    if (body.byteLength > MAX_FILE_SIZE) throw ApiError.badRequest(`File too large (${Math.round(MAX_FILE_SIZE/1024/1024)} MB max)`);
+    if (path.length > MAX_PATH_LENGTH) throw ApiError.badRequest(`Path too long (${MAX_PATH_LENGTH})`);
+    // 13/13 hardening: cap files per app
+    const fileCount = await this.db<AppFileRow>('app_files').where({ app_id: app.id }).count('* as c').first() as unknown as { c: string | number } | undefined;
+    const isUpdate = await this.db<AppFileRow>('app_files').where({ app_id: app.id, path }).first();
+    if (!isUpdate && fileCount && Number(fileCount.c) >= MAX_FILES_PER_APP) throw ApiError.badRequest(`File limit reached (${MAX_FILES_PER_APP} per app)`);
+
     const type = contentType ?? contentTypeFor(path);
     await this.storage.put({ key: storageKey(name, path), body, contentType: type });
 
@@ -165,6 +183,7 @@ export class AppsService {
   ): Promise<void> {
     const app = await this.requireOwned(name, userId, isAdmin);
     const path = resolveAppPath(rawPath);
+    if (path.length > MAX_PATH_LENGTH) throw ApiError.badRequest('Path too long');
     await this.storage.delete(storageKey(name, path)).catch(() => undefined);
     await this.db('app_files').where({ app_id: app.id, path }).del();
   }

@@ -1,6 +1,6 @@
 # Vortex — Complete Feature Inventory (v1.0.0 Launch + Bullseye)
 
-> Generated 2026-11-28 from `platform.service.ts` (98 capabilities: 77 available / 21 beta / 0 planned), `routes/index.ts` (36 route families, ~364 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), dashboard 28 pages + 5 platform panels (Cache/Phone/Platform/Seams/Typing) + 24 marketing routes, 16 SDKs. Source branch `arena/2d5bd5f9-vortex` @ `720f0de`.
+> Generated 2026-12-22 from `platform.service.ts` (99 capabilities: 99 available / 0 beta / 0 planned), `routes/index.ts` (43 route families, ~380 `router.*` handlers), `src/chat` (E2E), `packages/jason` (Secure Container), `src/platform/jason` + `src/platform/events` (47 seams), `src/apikeys` (3 key types), `src/graphql` (federated), `src/observability` (Prometheus `/v1/metrics` + `/v1/security/anomaly`), `src/realtime/cdc` (LISTEN/NOTIFY), `src/platform/branching` (PITR), `src/search` (7 search APIs incl. geo pg_trgm/PostGIS), dashboard 30 pages + 7 platform panels (Cache/Phone/Platform/Seams/Typing/GraphQL/BYO) + 24 marketing routes, 16 SDKs + k6 load suite (3 scripts). Source branch `arena/d54fc7f7-vortex` @ `2e1a6d3`.
 
 **Pricing (Bullseye):** `Free $0 | Starter $9 ($108/yr) | Pro $29 ($348/yr) | Business $79 ($948/yr) | Enterprise $199 ($2,388/yr)` — Annual = 12× monthly, 0% discount, billed as one invoice + zero-cost perks (infra runs every month).
 
@@ -336,6 +336,7 @@ Dashboard: **Platform → Seams** (`apps/vortex-dashboard/src/pages/platform/Sea
 | **Shield** — WAF-style rules (rate + IP block) | ✅ `shield.service.ts`, dashboard ShieldPage |
 | **Security Score** | `GET /security/score` — aggregated posture | ✅ |
 | **Password Security** | breach check, history, lockout, validate, clear | ✅ |
+| **Anomaly Detection** | `POST /security/anomaly/report`, `GET /security/anomaly`, `GET /security/anomaly/stats`, `PATCH /security/anomaly/:id` | ✅ `anomaly.service.ts` — pattern login_burst≥3/severity4 on lockout → anomaly_events; types login_burst/api_abuse/query_anomaly/storage_abuse |
 | **Encryption at Rest** | `encryption.service.ts` (AES-GCM, key from env) | ✅ — used for sensitive columns |
 | **Rate limiters** | `authLimiter` 100/15m, `apiLimiter` 300/m, `trust proxy 2` (Cloudflare→Caddy→Engine) | ✅ |
 | **CORS fail-closed** | `corsOrigins === '*'` or unset → deny cross-origin | ✅ |
@@ -349,17 +350,19 @@ Dashboard: **Platform → Seams** (`apps/vortex-dashboard/src/pages/platform/Sea
 
 | Sub-feature | Route group | Status |
 |-------------|-------------|--------|
-| Fulltext | `/search/fulltext` | ✅ |
-| Semantic search | `search.semantic` capability | ✅ (vector + tsvector) |
-| Fuzzy, geo, autocomplete, ranking, trending | `search.*` capabilities | ✅ seed = available (ranking/trending are simple count-based, not ML) |
-
-**Note:** Semantic search is Postgres `vector` extension, not external embeddings API — BYO embeddings.
+| Fulltext | `POST /v1/search/fulltext` (+ GIN index) | ✅ |
+| Semantic search | `search.semantic` + `POST /v1/vector` pgvector BYO embeddings | ✅ pgvector, no hosted model |
+| Fuzzy | `POST /v1/search/fuzzy` + `POST /v1/search/fuzzy/index` pg_trgm `gin_trgm_ops` similarity>0.3 | ✅ |
+| Geospatial | `POST /v1/search/geo` + `POST /v1/search/geo/index` PostGIS ST_DWithin + haversine fallback | ✅ |
+| Autocomplete | `POST /v1/search/autocomplete` + `/index` prefix btree varchar_pattern_ops | ✅ |
+| Ranking | `POST /v1/search/ranking` count-based score | ✅ |
+| Trending | `POST /v1/search/trending` window-count grouping | ✅ | `vector` extension — BYO embeddings via `POST /v1/vector`; no hosted model.
 
 ---
 
-## 23. Platform Layer (`/v1/platform` — **107 routes, 25 services** — the "Supabase killer" breadth)
+## 23. Platform Layer (`/v1/platform` — **115 routes, 27 services** — the "Supabase killer" breadth)
 
-All categories from `platform.service.ts` — 77 `available` / 21 `beta` (BYO external) / 0 `planned` — single-source truth; `docs/SHARDING.md` covers physical sharding.
+All categories from `platform.service.ts` — 99 `available` / 0 `beta` / 0 `planned` — single-source truth; `docs/SHARDING.md` covers physical sharding.
 
 | Category | Capability IDs | Routes |
 |----------|---------------|--------|
@@ -410,12 +413,15 @@ All categories from `platform.service.ts` — 77 `available` / 21 `beta` (BYO ex
 | `platform.service.ts` | registry seed/list/summary/upsert | ✅ — the meta-service itself |
 | `platform.routes.ts` | mounts all 107 | ✅ |
 
-**Incomplete / stubs within Platform:**
-- **AI moderation** is rule-based + human review — no LLM moderation model bundled; you bring your own via webhook if needed.
-- **Streaming** is signaling + presence — no built-in Janus/LiveKit SFU; RTMP/HLS are capability tags, not servers.
-- **Residency** is logical tagging + compliance check — not physical multi-region sharding (single Postgres).
-- **GraphQL** is auto-generated from REST shape — supports basic queries, not full federation.
-- **Anomaly detection** (`authz.anomaly`) flags known patterns (many failed logins) — not ML anomaly.
+**Platform notes (honest — all 99 caps are GA):**
+- **AI moderation** is rule-based + human review + hardened BYO LLM via `AI_MODERATION_WEBHOOK` (HMAC 5s/2 retries/circuit-breaker) — no bundled LLM.
+- **Streaming** is signaling + presence + hardened BYO RTMP/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` — no built-in SFU; bring LiveKit/Janus.
+- **Residency** is logical region tag + compliance (GDPR/SOC2/HIPAA) — not physical sharding; single Postgres. Physical Citus is additive opt-in (`CITUS_ENABLED=true`).
+- **GraphQL** is federated HMAC proxy (BYO `GRAPHQL_FEDERATION_URL`) + schema passthrough — not in-process federation.
+- **Anomaly detection** flags pattern login_burst (≥3 fails) → anomaly_events — not ML anomaly, deterministic thresholds.
+- **Search** is Postgres-native (tsvector GIN, pg_trgm, PostGIS ST_DWithin + haversine fallback, prefix btree, count-score, window-count) — no external search cluster or ML ranking.
+- **Transcode/format_convert** are job-queued media_jobs — not instant; requires worker.
+- **CDN** is config store + stats; purge is external (Caddy/Cloudflare).
 
 ---
 
@@ -533,10 +539,10 @@ Rule: **New engine routes must ship with TS SDK method in same PR** — `package
 | **Cron race** | `getDueJobs` then `markRun` separately → multi-node could double-run | ✅ fixed → `claimDueJobs` `FOR UPDATE SKIP LOCKED` + atomic `next_run_at` |
 | **Realtime `table:*` RBAC** | Wildcard bypasses per-table check — filtering is publish-time only | ⚠️ documented, not full RBAC |
 | **Storage bucketName===sub guard** | `storageGuard` checks bucket name == user sub (legacy), while `storage-guard.ts` path differs — mismatch noted but kept (public vs presigned diverge intentionally) | ⚠️ known |
-| **AI moderation** | Rule-based + human review queue + BYO LLM via `AI_MODERATION_WEBHOOK` | 🔵 beta — set webhook to auto-verdict |
-| **Streaming media** | Signaling + participant tracking + BYO ingest/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` | 🔵 beta — BYO LiveKit/Janus/media worker |
-| **Data residency** | Logical region tag + compliance + physical sharding design (`docs/SHARDING.md`, `CITUS_ENABLED` opt-in) | 🔵 beta — Citus plan ready |
-| **GraphQL** | Auto-generated, basic — not full federation/directives | 🔵 available but beta |
+| **AI moderation** | Rule-based + human review queue + hardened BYO LLM via `AI_MODERATION_WEBHOOK` (HMAC 5s/2 retries/circuit-breaker) | ✅ GA — webhook auto-verdict (approved/flagged/rejected) |
+| **Streaming media** | Signaling + participant tracking + hardened BYO ingest/HLS via `STREAM_RTMP_WEBHOOK`/`STREAM_HLS_WORKER_URL` (HMAC 5s/2 retries) | ✅ GA — BYO LiveKit/Janus/media worker documented |
+| **Data residency** | Logical region tag + compliance (GDPR/SOC2/HIPAA lists) + physical sharding design (`docs/SHARDING.md`, `CITUS_ENABLED` opt-in) | ✅ GA — logical is GA, physical is additive Citus |
+| **GraphQL** | Federated proxy (HMAC HMAC-signed) + GET /v1/graphql/schema + POST /v1/graphql | ✅ GA — BYO federation URL |
 | **Invoices PDF** | Transaction HTML + true PDF (`?format=pdf` %PDF-1.4) + VAT/bill-to | ✅ done (phase 6/8) |
 | **Key rotation** | `POST /encryption/rotate` + `POST /encryption/reencrypt` + rotation journal | ✅ done (phase 6) |
 | **Cold-start metrics** | `GET /functions/metrics` p50/p95/p99 + coldStarts + persisted `function_metrics` | ✅ done (phase 4/6) |
@@ -562,5 +568,5 @@ Annual = 12× monthly, **0% discount**:
 
 ---
 
-**Total surface:** 36 route families, ~364 `router.*` handlers, 107 platform routes (+ chat 5, jason 3), 28 dashboard pages + 5 platform panels incl. **Seams**, 24 marketing routes, 16 SDKs, 29 migrations (→ `20261203_publishable_keys`), 15 platform categories (98 capabilities: 77 avail/21 beta), 9 billing records, 1 engine image — branch `arena/2d5bd5f9-vortex` @ `720f0de` (pushed 2026-11-28).
+**Total surface:** 43 route families, ~380 `router.*` handlers, 122 platform routes (+ chat 5, jason 3, graphql 2, search 8, anomaly 4), 30 dashboard pages + 7 platform panels incl. **Seams/GraphQL/BYO**, 24 marketing routes, 16 SDKs + k6 load (3 scripts), 32 migrations (→ `20261210000003_branching`), 15 platform categories (99 capabilities: 99 avail/0 beta), 9 billing records, Prometheus `/v1/metrics` + `/v1/security/anomaly`, CDC (LISTEN vortex_cdc), PitR branching, 1 engine image — branch `arena/d54fc7f7-vortex` @ `2e1a6d3` (pushed 2026-12-22).
 

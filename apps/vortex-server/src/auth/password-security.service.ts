@@ -148,6 +148,17 @@ export class PasswordSecurityService {
         });
 
       const locked = newCount >= this.lockoutThreshold;
+      // Anomaly signal: record login_burst when threshold hit
+      if (locked || newCount >= 3) {
+        void this.db('anomaly_events').insert({
+          user_id: userId,
+          ip_address: null,
+          type: 'login_burst',
+          severity: locked ? 4 : 2,
+          metadata: JSON.stringify({ email, failedCount: newCount, locked }),
+          status: 'open',
+        }).catch(() => {});
+      }
       return {
         success: false,
         locked,

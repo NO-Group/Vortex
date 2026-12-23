@@ -68,6 +68,7 @@ export function resolveAppPath(rawPath: string): string {
   ) {
     throw new Error(`Invalid app path: "${rawPath}"`);
   }
+  if (normalized.length > 256) throw new Error(`App path too long (256)`);
   return normalized === '' ? 'index.html' : normalized;
 }
 

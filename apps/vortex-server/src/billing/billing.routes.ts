@@ -1,4 +1,5 @@
 import { Router, raw } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { ApiError } from '../errors.js';
@@ -6,6 +7,12 @@ import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { BillingService, type BillingServiceOptions } from './billing.service.js';
 import type { TokenConfig } from '../auth/tokens.js';
+
+const billingLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many billing requests (30/15m)' } });
+const webhookLimiter = rateLimit({ windowMs: 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many webhook hits' } });
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'billing', resourceId: id, metadata: meta })).catch(() => {});
+}
 
 const checkoutSchema = z.object({
   planName: z.string().min(1).max(100),
@@ -25,7 +32,7 @@ const createPlanSchema = z.object({
   currency: z.string().min(3).max(3).default('ngn'),
   interval: z.enum(['month', 'year', 'one_time']).default('month'),
   intervalCount: z.number().int().min(1).max(12).default(1),
-  features: z.record(z.unknown()).optional(),
+  features: z.record(z.string(), z.unknown()).optional(),
 });
 
 const updatePlanSchema = z.object({
@@ -35,7 +42,7 @@ const updatePlanSchema = z.object({
   currency: z.string().min(3).max(3).optional(),
   interval: z.enum(['month', 'year', 'one_time']).optional(),
   intervalCount: z.number().int().min(1).max(12).optional(),
-  features: z.record(z.unknown()).optional(),
+  features: z.record(z.string(), z.unknown()).optional(),
   isActive: z.boolean().optional(),
   isPublic: z.boolean().optional(),
 });
@@ -97,10 +104,11 @@ export function createBillingRoutes(ctx: AppContext): Router {
   });
 
   /** POST /v1/billing/plans — create a plan (admin). */
-  router.post('/plans', auth, validateBody(createPlanSchema), async (req, res, next) => {
+  router.post('/plans', auth, billingLimiter, validateBody(createPlanSchema), async (req, res, next) => {
     try {
       requireAdmin(req.auth!.role, req.auth!.email);
       const plan = await service.createPlan(req.body);
+      seam(ctx, req, 'create_plan', plan.id, { name: plan.name, price: plan.price_cents });
       res.status(201).json({ plan });
     } catch (err) {
       next(err);
@@ -108,10 +116,11 @@ export function createBillingRoutes(ctx: AppContext): Router {
   });
 
   /** PATCH /v1/billing/plans/:name — update a plan (admin). */
-  router.patch('/plans/:name', auth, validateBody(updatePlanSchema), async (req, res, next) => {
+  router.patch('/plans/:name', auth, billingLimiter, validateBody(updatePlanSchema), async (req, res, next) => {
     try {
       requireAdmin(req.auth!.role, req.auth!.email);
       const plan = await service.updatePlan(req.params.name!, req.body);
+      seam(ctx, req, 'update_plan', plan.id, req.body);
       res.json({ plan });
     } catch (err) {
       next(err);
@@ -120,8 +129,8 @@ export function createBillingRoutes(ctx: AppContext): Router {
 
   // ── Checkout ─────────────────────────────────────────────────────────
 
-  /** POST /v1/billing/checkout — create a checkout for a plan. */
-  router.post('/checkout', auth, validateBody(checkoutSchema), async (req, res, next) => {
+  /** POST /v1/billing/checkout — create a checkout for a plan (30/15m, amount tamper guard). */
+  router.post('/checkout', auth, billingLimiter, validateBody(checkoutSchema), async (req, res, next) => {
     try {
       const user = await ctx.db('users').where({ id: req.auth!.sub }).first();
       if (!user) throw ApiError.notFound('User not found');
@@ -132,7 +141,7 @@ export function createBillingRoutes(ctx: AppContext): Router {
         successUrl: req.body.successUrl,
         cancelUrl: req.body.cancelUrl,
       });
-
+      seam(ctx, req, 'checkout', result.transactionId, { plan: req.body.planName, amount: result.amountCents });
       res.status(201).json(result);
     } catch (err) {
       next(err);
@@ -149,6 +158,7 @@ export function createBillingRoutes(ctx: AppContext): Router {
    */
   router.post(
     '/webhooks/:gateway',
+    webhookLimiter,
     raw({ type: () => true, limit: '2mb' }),
     async (req, res, next) => {
       try {

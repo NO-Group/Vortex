@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
 import crypto from 'node:crypto';
+import { ApiError } from '../errors.js';
 
 export interface FeatureFlag {
   id: string;
@@ -50,9 +51,14 @@ function hashBucket(userId: string, key: string): number {
   return parseInt(hash.slice(0, 8), 16) % 100;
 }
 
+const FLAG_KEY_RE = /^[a-z0-9._-]{1,100}$/;
+
 export function createFeatureFlagService(db: Knex): FeatureFlagService {
   return {
     async create(userId, input) {
+      if (!FLAG_KEY_RE.test(input.key)) throw ApiError.badRequest('Flag key must be 1-100 chars a-z0-9._-');
+      if (input.targeting && JSON.stringify(input.targeting).length > 2048) throw ApiError.badRequest('Targeting too large (2k)');
+      if (input.variants && input.variants.length > 10) throw ApiError.badRequest('Too many variants (max 10)');
       const [row] = await db('vortex_feature_flags').insert({
         user_id: userId,
         key: input.key,
@@ -73,6 +79,7 @@ export function createFeatureFlagService(db: Knex): FeatureFlagService {
     },
 
     async update(userId, flagId, input) {
+      if ((input as unknown as Record<string, unknown>).targeting && JSON.stringify((input as unknown as Record<string, unknown>).targeting).length > 2048) throw ApiError.badRequest('Targeting too large');
       const allowed = ['description', 'status', 'rollout_percentage', 'targeting', 'variants'];
       const update: Record<string, unknown> = {};
       for (const field of allowed) {
@@ -80,6 +87,7 @@ export function createFeatureFlagService(db: Knex): FeatureFlagService {
           update[field] = input[field as keyof FeatureFlag];
         }
       }
+      if (update.variants && Array.isArray(update.variants) && (update.variants as unknown[]).length > 10) throw ApiError.badRequest('Too many variants');
       update.updated_at = new Date();
 
       const result = await db('vortex_feature_flags')
@@ -97,6 +105,7 @@ export function createFeatureFlagService(db: Knex): FeatureFlagService {
     },
 
     async evaluate(key, userId, role = 'user') {
+      if (!FLAG_KEY_RE.test(key)) return { key, enabled: false, reason: 'not_found' };
       const flag = await db('vortex_feature_flags')
         .where('key', key)
         .first();
@@ -105,7 +114,7 @@ export function createFeatureFlagService(db: Knex): FeatureFlagService {
         return { key, enabled: false, reason: 'not_found' };
       }
 
-      // Check targeting rules
+      // 12/13 hardening: server-side only — never trust client override; targeting is stored server-side
       if (flag.targeting) {
         const allowedRoles = flag.targeting.roles as string[] | undefined;
         if (allowedRoles && !allowedRoles.includes(role)) {
@@ -117,7 +126,6 @@ export function createFeatureFlagService(db: Knex): FeatureFlagService {
         }
       }
 
-      // Evaluate status
       if (flag.status === 'off') {
         return { key, enabled: false, reason: 'off' };
       }
@@ -127,7 +135,6 @@ export function createFeatureFlagService(db: Knex): FeatureFlagService {
         return { key, enabled: true, variant: variant ?? null, reason: 'on' };
       }
 
-      // Gradual rollout
       if (flag.status === 'gradual') {
         const percentage = flag.rollout_percentage ?? 0;
         const bucket = hashBucket(userId, key);

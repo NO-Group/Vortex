@@ -17,7 +17,6 @@
  */
 
 import { createRequire } from 'node:module';
-import vm from 'node:vm';
 import type { FnSandboxGlobals } from './runtime.js';
 import { createFirewalledFetch, EgressFirewallError } from './egress-firewall.js';
 import type { FunctionRequest } from './functions.types.js';
@@ -78,8 +77,8 @@ export interface SandboxConfig {
 }
 
 export const DEFAULT_SANDBOX_CONFIG: SandboxConfig = {
-  timeoutMs: 5_000,
-  maxHeapSize: 64 * 1024 * 1024, // 64 MB
+  timeoutMs: 3_000,
+  maxHeapSize: 32 * 1024 * 1024, // 32 MB — halved per hardening 2026-12-23 (3/13)
   firewall: true,
 };
 
@@ -102,8 +101,8 @@ export class IsolateSandbox {
 
   /**
    * Compile and execute a function source in a true V8 isolate.
-   * The isolate has its own heap, GC, and cannot access the main process.
-   * Falls back to Node vm when isolated-vm is not available (e.g. CI without native build).
+   * Hardened 2026-12-23 (3/13): Enforce isolated-vm — node:vm fallback removed.
+   * node:vm is NOT a security boundary (prototype-pollution escapers).
    */
   async run(
     source: string,
@@ -115,13 +114,12 @@ export class IsolateSandbox {
     let ivm: IVM;
     try {
       ivm = loadIVM();
-    } catch {
-      // Fallback to Node vm for environments without isolated-vm (smoke tests, CI without native build)
-      return this.runWithVm(source, req, ctx);
+    } catch (err) {
+      throw new SandboxUnavailableError();
     }
 
     const isolate = await ivm.createIsolate({
-      maxHeapSize: this.config.maxHeapSize ?? 64 * 1024 * 1024,
+      maxHeapSize: this.config.maxHeapSize ?? 32 * 1024 * 1024,
     });
 
     try {
@@ -207,7 +205,7 @@ export class IsolateSandbox {
           throw new SandboxError(`Function timed out after ${this.config.timeoutMs}ms`);
         }
         if (msg.includes('Memory limit')) {
-          throw new SandboxMemoryLimitError(this.config.maxHeapSize ?? 64 * 1024 * 1024);
+          throw new SandboxMemoryLimitError(this.config.maxHeapSize ?? 32 * 1024 * 1024);
         }
         throw new SandboxError(`Function execution error: ${msg}`);
       }
@@ -224,67 +222,9 @@ export class IsolateSandbox {
     }
   }
 
-  /** Fallback execution using Node vm when isolated-vm is not available. */
-  private async runWithVm(
-    source: string,
-    req: FunctionRequest,
-    ctx: FnSandboxGlobals,
-  ): Promise<SandboxResult> {
-    this.captured = [];
-    const firewalledFetch = this.config.firewall
-      ? createFirewalledFetch(globalThis.fetch)
-      : globalThis.fetch;
-
-    const sandboxEnv: Record<string, unknown> = {
-      console: {
-        log: (...args: unknown[]) => this.captured.push(args.map(String).join(' ')),
-        warn: (...args: unknown[]) => this.captured.push(args.map(String).join(' ')),
-        error: (...args: unknown[]) => this.captured.push(args.map(String).join(' ')),
-      },
-      fetch: firewalledFetch,
-      crypto: globalThis.crypto,
-      TextEncoder,
-      TextDecoder,
-      URL,
-      setTimeout,
-      clearTimeout,
-      queueMicrotask,
-      ctx,
-      req,
-    };
-
-    const context = vm.createContext(sandboxEnv);
-
-    // Compile the function expression
-    let fn: (req: unknown, ctx: unknown) => unknown;
-    try {
-      const script = new vm.Script(`__fn = (${source})`);
-      script.runInContext(context, { timeout: this.config.timeoutMs });
-      fn = (context as unknown as { __fn: typeof fn }).__fn;
-      if (typeof fn !== 'function') throw new Error('Source did not evaluate to a function');
-    } catch (err) {
-      throw new SandboxError(`Function failed to compile: ${(err as Error).message}`);
-    }
-
-    let result: unknown;
-    try {
-      const p = Promise.resolve(fn(req, ctx));
-      const timeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error(`Function timed out after ${this.config.timeoutMs}ms`)), this.config.timeoutMs),
-      );
-      result = await Promise.race([p, timeout]);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('timed out')) throw new SandboxError(msg);
-      throw new SandboxError(`Function execution error: ${msg}`);
-    }
-
-    return {
-      status: this.resultStatus(result),
-      headers: this.resultHeaders(result),
-      body: this.resultBody(result),
-      logs: this.captured,
-    };
+  // node:vm fallback removed 2026-12-23 (3/13) — isolated-vm is mandatory
+  private async runWithVm(): Promise<never> {
+    throw new SandboxUnavailableError();
   }
 
   private resultStatus(result: unknown): number {

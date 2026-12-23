@@ -15,6 +15,7 @@ import { createPublicFunctionRoutes } from './functions/functions.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { createAppResolverMiddleware, createTenantOwnershipGuard } from './tenant/app-resolver.middleware.js';
+import { createMetricsRoutes } from './observability/metrics.routes.js';
 
 /** Build the express application (factored out for testability). */
 export function createApp(ctx: AppContext): Express {
@@ -103,14 +104,34 @@ export function createApp(ctx: AppContext): Express {
   app.use(express.json({ limit: '10mb' }));
 
   // Liveness probe (unauthenticated, load-balancer friendly).
-  // Does NOT expose version — prevents version scanning by attackers.
-  app.get('/healthz', (_req, res) => {
-    res.json({
-      status: 'ok',
+  // Enhanced with DB ping + CDC + BYO + GraphQL status for Supabase parity.
+  // Returns 503 only if DB is unreachable — other subsystems are degraded, not fatal.
+  app.get('/healthz', async (_req, res) => {
+    let dbOk = true;
+    try { await ctx.db.raw('select 1 as ok'); } catch { dbOk = false; }
+    const byo = {
+      aiModeration: Boolean(process.env.AI_MODERATION_WEBHOOK),
+      rtmp: Boolean(process.env.STREAM_RTMP_WEBHOOK),
+      hls: Boolean(process.env.STREAM_HLS_WORKER_URL),
+      graphqlFederated: Boolean(process.env.GRAPHQL_FEDERATION_URL),
+    };
+    const cdc = {
+      enabled: ctx.env.realtime.cdcEnabled,
+      // PgCdcService exposes seenCount for diagnostics via metrics
+    };
+    res.status(dbOk ? 200 : 503).json({
+      status: dbOk ? 'ok' : 'degraded',
       engine: 'vortex',
+      version: '0.1.0',
+      checks: {
+        db: dbOk ? 'ok' : 'fail',
+        cdc: cdc.enabled ? 'enabled' : 'disabled',
+        byo,
+      },
       realtime: {
         connections: ctx.hub.connectionCount,
       },
+      timestamp: new Date().toISOString(),
     });
   });
 
@@ -159,6 +180,9 @@ export function createApp(ctx: AppContext): Express {
   // Enforce owner-only X-App-ID after auth is available (req.auth populated by downstream requireAuth)
   // This runs as middleware inside the /v1 router after authentication - we also add guard here for pre-auth downgrade
   app.use(createTenantOwnershipGuard());
+  // Prometheus metrics — unauthenticated for scrapers (as Supabase exposes)
+  app.use('/v1', createMetricsRoutes());
+
   // Rate-limited API surface
   app.use('/v1', apiLimiter, createApiRouter(ctx));
 

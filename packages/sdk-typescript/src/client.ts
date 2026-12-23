@@ -21,6 +21,7 @@ import { Shield } from './shield.js';
 import { Sessions } from './sessions.js';
 import { PasswordSecurity } from './password-security.js';
 import { SecurityScore } from './security-score.js';
+import { Anomaly } from './anomaly.js';
 import { Billing } from './billing.js';
 import { VCaptcha } from './vcaptcha.js';
 import { Platform } from './platform.js';
@@ -97,6 +98,7 @@ export class VortexClient {
   readonly sessions: Sessions;
   readonly passwordSecurity: PasswordSecurity;
   readonly securityScore: SecurityScore;
+  readonly anomaly: Anomaly;
   readonly billing: Billing;
   readonly vcaptcha: VCaptcha;
   readonly platform: Platform;
@@ -141,6 +143,7 @@ export class VortexClient {
     this.sessions = new Sessions(this.http);
     this.passwordSecurity = new PasswordSecurity(this.http);
     this.securityScore = new SecurityScore(this.http);
+    this.anomaly = new Anomaly(this.http);
     this.billing = new Billing(this.http);
     this.vcaptcha = new VCaptcha(this.http);
     this.platform = new Platform(this.http);

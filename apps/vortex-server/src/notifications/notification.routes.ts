@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { NotificationService } from './notification.service.js';
@@ -7,17 +8,28 @@ import { validateBody } from '../middleware/validate.js';
 import { ApiError } from '../errors.js';
 import type { TokenConfig } from '../auth/tokens.js';
 
+const notifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many notification sends, try again later' },
+});
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'notifications', resourceId: id, metadata: meta })).catch(() => {});
+}
+
 const deviceSchema = z.object({
   token: z.string().min(10),
   platform: z.enum(['web', 'ios', 'android']).optional(),
   pushService: z.enum(['fcm', 'apns', 'web_push']).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const notificationSchema = z.object({
   title: z.string().min(1).max(256),
   body: z.string().min(1),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   target: z.enum(['all', 'web', 'ios', 'android']).optional(),
 });
 
@@ -101,7 +113,7 @@ export function createNotificationRoutes(ctx: AppContext): Router {
   });
 
   // ── Notifications ────────────────────────────────────────────────────
-  router.post('/', auth, validateBody(notificationSchema), async (req, res, next) => {
+  router.post('/', auth, notifyLimiter, validateBody(notificationSchema), async (req, res, next) => {
     try {
       const result = await service.sendNotification({
         userId: req.auth!.sub,
@@ -110,6 +122,7 @@ export function createNotificationRoutes(ctx: AppContext): Router {
         data: req.body.data,
         target: req.body.target,
       });
+      seam(ctx, req, 'send', result.notification.id, { title: req.body.title, target: req.body.target });
       res.status(201).json(result);
     } catch (err) {
       next(err);
@@ -136,7 +149,7 @@ export function createNotificationRoutes(ctx: AppContext): Router {
   });
 
   // ── Admin: broadcast ──────────────────────────────────────────────────
-  router.post('/broadcast', auth, validateBody(notificationSchema), async (req, res, next) => {
+  router.post('/broadcast', auth, notifyLimiter, validateBody(notificationSchema), async (req, res, next) => {
     try {
       requireAdmin(req.auth!.role);
       const result = await service.sendNotification({
@@ -145,6 +158,7 @@ export function createNotificationRoutes(ctx: AppContext): Router {
         data: req.body.data,
         target: req.body.target ?? 'all',
       });
+      seam(ctx, req, 'broadcast', result.notification.id, { title: req.body.title, target: req.body.target ?? 'all' });
       res.status(201).json(result);
     } catch (err) {
       next(err);

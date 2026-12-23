@@ -1,27 +1,28 @@
 import type { ReactElement } from 'react';
 import { StatusDot } from './Glass.js';
 
+// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 + BYOK OAuth restored hardened 2026-12-23 per owner.
 export type PageKey =
   | 'overview'
   | 'database'
   | 'sql'
   | 'realtime'
   | 'storage'
-  | 'apps'
-  | 'functions'
   | 'auth'
   | 'policies'
-  | 'oauth'
-  | 'notifications'
+  | 'functions'
   | 'webhooks'
+  | 'notifications'
   | 'audit'
-  | 'api-keys'
-  | 'flags'
   | 'vector'
-  | 'cron'
-  | 'shield'
   | 'media'
+  | 'cron'
   | 'billing'
+  | 'shield'
+  | 'flags'
+  | 'apps'
+  | 'oauth'
+  | 'api-keys'
   | 'platform';
 
 interface NavItem {
@@ -58,36 +59,11 @@ const icons: Record<PageKey, ReactElement> = {
       <path d="M2 8l10-5 10 5-10 5L2 8z" strokeLinejoin="round" />
     </svg>
   ),
-  apps: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <rect x="3" y="3" width="8" height="8" rx="2" />
-      <rect x="13" y="3" width="8" height="8" rx="2" />
-      <rect x="3" y="13" width="8" height="8" rx="2" />
-      <circle cx="17" cy="17" r="4" />
-    </svg>
-  ),
   sql: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <ellipse cx="12" cy="5.5" rx="8" ry="3" />
       <path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13" />
       <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
-    </svg>
-  ),
-  functions: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" strokeLinejoin="round" />
-    </svg>
-  ),
-  policies: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M21 12c0 5-3.5 7.5-8.5 9C7.5 19.5 4 17 4 12V6l8.5-3L21 6v6z" strokeLinejoin="round" />
-    </svg>
-  ),
-  oauth: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" strokeLinecap="round" />
     </svg>
   ),
   auth: (
@@ -96,27 +72,77 @@ const icons: Record<PageKey, ReactElement> = {
       <path d="M8 10V7a4 4 0 1 1 8 0v3" />
     </svg>
   ),
-  notifications: (
+  'api-keys': (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3" />
+    </svg>
+  ),
+  policies: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M21 12c0 5-3.5 7.5-8.5 9C7.5 19.5 4 17 4 12V6l8.5-3L21 6v6z" strokeLinejoin="round" />
+    </svg>
+  ),
+  functions: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M14 2H9a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" strokeLinejoin="round" />
+      <path d="M10 13l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   webhooks: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      <path d="M16 8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h3" />
+      <path d="M10 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="16" cy="4" r="2.5" />
+    </svg>
+  ),
+  notifications: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7-6 11-6 11S6 15 6 8" />
+      <path d="M10.5 19a1.5 1.5 0 0 0 3 0" />
     </svg>
   ),
   audit: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M9 11l3 3L22 4" />
-      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
     </svg>
   ),
-  'api-keys': (
+  vector: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3" />
+      <circle cx="11" cy="11" r="6" />
+      <path d="M15.5 15.5L21 21" />
+      <circle cx="11" cy="11" r="2" />
+    </svg>
+  ),
+  media: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="8.5" r="1.5" />
+      <path d="M3 14l5-5 4 4 3-3 6 6" />
+    </svg>
+  ),
+  cron: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l4 2" />
+    </svg>
+  ),
+  billing: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 3h-4a2 2 0 0 0-2 2v2h8V7a2 2 0 0 0-2-2z" />
+      <line x1="8" y1="12" x2="16" y2="12" />
+      <line x1="8" y1="16" x2="16" y2="16" />
+    </svg>
+  ),
+  shield: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 2l4 4v6c0 4-2.5 6-4 8-1.5-2-4-4-4-8V6l4-4z" />
+      <path d="M9 12l2 2 4-4" />
     </svg>
   ),
   flags: (
@@ -125,35 +151,19 @@ const icons: Record<PageKey, ReactElement> = {
       <line x1="4" y1="22" x2="4" y2="15" />
     </svg>
   ),
-  vector: (
+  apps: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M19 5l-2.5 2.5M7.5 16.5L5 19" />
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
     </svg>
   ),
-  cron: (
+  oauth: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" strokeLinecap="round" />
-    </svg>
-  ),
-  shield: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5l8-3z" strokeLinejoin="round" />
-      <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  media: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  billing: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <rect x="2" y="5" width="20" height="14" rx="2" />
-      <path d="M2 10h20" />
-      <circle cx="17" cy="15" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="7" r="4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+      <path d="M12 11v4M9 14h6" />
     </svg>
   ),
   platform: (
@@ -171,21 +181,21 @@ const items: Array<{ key: PageKey; label: string; hint: string }> = [
   { key: 'sql', label: 'SQL Console', hint: '/v1/sql' },
   { key: 'realtime', label: 'Live Stream', hint: '/v1/realtime' },
   { key: 'storage', label: 'Storage', hint: '/v1/storage' },
-  { key: 'apps', label: 'Apps', hint: 'hosting' },
-  { key: 'functions', label: 'Functions', hint: '/functions' },
   { key: 'auth', label: 'Auth & Token', hint: '/v1/auth' },
   { key: 'policies', label: 'Policies', hint: '/v1/policies' },
-  { key: 'oauth', label: 'OAuth', hint: '/v1/auth/oauth' },
-  { key: 'notifications', label: 'Push', hint: '/v1/notifications' },
-  { key: 'webhooks', label: 'Webhooks', hint: '/v1/webhooks' },
-  { key: 'audit', label: 'Audit Trail', hint: '/v1/audit' },
+  { key: 'functions', label: 'Functions', hint: '/functions/:name 3s/32MB' },
+  { key: 'webhooks', label: 'Webhooks', hint: '/v1/webhooks SSRF+' },
+  { key: 'notifications', label: 'Notifications', hint: '/v1/notifications AES' },
+  { key: 'audit', label: 'Audit Trail', hint: '/v1/audit hash+90d' },
+  { key: 'vector', label: 'Vector Search', hint: '/v1/vector 5k cap' },
+  { key: 'media', label: 'Media', hint: '/v1/storage/transform' },
+  { key: 'cron', label: 'Cron Jobs', hint: '/v1/cron 10 cap' },
+  { key: 'billing', label: 'Billing', hint: '/v1/billing HMAC' },
+  { key: 'shield', label: 'Shield', hint: '/v1/shield 600/60s' },
+  { key: 'flags', label: 'Feature Flags', hint: '/v1/flags server-eval' },
+  { key: 'apps', label: 'Apps', hint: '/v1/apps 10 cap' },
+  { key: 'oauth', label: 'OAuth BYOK', hint: '/v1/auth/byok AES' },
   { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
-  { key: 'flags', label: 'Feature Flags', hint: '/v1/flags' },
-  { key: 'vector', label: 'Vector Search', hint: '/v1/vector' },
-  { key: 'cron', label: 'Scheduled Jobs', hint: '/v1/cron' },
-  { key: 'shield', label: 'Shield', hint: '/v1/shield' },
-  { key: 'media', label: 'Media', hint: '/v1/storage' },
-  { key: 'billing', label: 'Billing', hint: '/v1/billing' },
   { key: 'platform', label: 'Platform', hint: '/v1/platform' },
 ];
 
@@ -204,9 +214,7 @@ export function Sidebar({
 }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 flex w-[248px] flex-col border-r border-white/[0.07] bg-white/[0.04] backdrop-blur-2xl">
-      {/* neon tracking line */}
       <div className="tracking-line absolute inset-y-0 left-0 w-[2.5px]" />
-
       <div className="flex items-center gap-3 px-5 pb-6 pt-5">
         <div className="gradient-ring h-12 w-12 rounded-[14px]">
           <div className="flex h-full w-full items-center justify-center rounded-[12.5px]">
@@ -218,17 +226,10 @@ export function Sidebar({
           <div className="font-mono text-[9px] tracking-widest text-slate-500">CONSOLE v0.1.0</div>
         </div>
       </div>
-
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        <div className="px-3 pb-2 pt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-          Engine Modules
-        </div>
+        <div className="px-3 pb-2 pt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">Engine Modules</div>
         {items.map((item) => (
-          <button
-            key={item.key}
-            onClick={() => onNavigate(item.key)}
-            className={`nav-item w-full text-left ${active === item.key ? 'active' : ''}`}
-          >
+          <button key={item.key} onClick={() => onNavigate(item.key)} className={`nav-item w-full text-left ${active === item.key ? 'active' : ''}`}>
             <span className={active === item.key ? 'text-spectrum-cyan' : ''}>{icons[item.key]}</span>
             <span className="flex-1">
               <span className="block text-[13px] font-medium leading-tight">{item.label}</span>
@@ -237,22 +238,14 @@ export function Sidebar({
           </button>
         ))}
       </nav>
-
       <div className="m-3 space-y-2 rounded-[14px] border border-white/[0.07] bg-white/[0.03] p-3">
         <div className="flex items-center gap-2">
           <StatusDot status={engineOnline ? 'live' : 'off'} />
-          <span className="text-[11px] text-slate-300">
-            {engineOnline ? 'Engine connected' : 'Engine offline'}
-          </span>
+          <span className="text-[11px] text-slate-300">{engineOnline ? 'Engine connected' : 'Engine offline'}</span>
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="truncate font-mono text-[10px] text-slate-500">{email}</span>
-          <button
-            onClick={onLogout}
-            className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-400 transition hover:border-spectrum-coral/50 hover:text-spectrum-coral"
-          >
-            Sign out
-          </button>
+          <button onClick={onLogout} className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-400 transition hover:border-spectrum-coral/50 hover:text-spectrum-coral">Sign out</button>
         </div>
       </div>
     </aside>

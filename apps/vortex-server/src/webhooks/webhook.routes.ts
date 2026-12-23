@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { WebhookService } from './webhook.service.js';
@@ -6,6 +7,18 @@ import { ApiError } from '../errors.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
+
+const webhookLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many webhook changes, try again later' },
+});
+
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'webhooks', resourceId: id, metadata: meta })).catch(() => {});
+}
 
 const webhookCreateSchema = z.object({
   url: z.string().url().max(512),
@@ -29,10 +42,12 @@ export function createWebhookRoutes(ctx: AppContext): Router {
   router.post(
     '/',
     auth,
+    webhookLimiter,
     validateBody(webhookCreateSchema),
     async (req, res, next) => {
       try {
         const webhook = await service.createWebhook(req.auth!.sub, req.body);
+        seam(ctx, req, 'create', webhook.id, { url: webhook.url });
         res.status(201).json({ webhook });
       } catch (err) {
         next(err);
@@ -54,10 +69,12 @@ export function createWebhookRoutes(ctx: AppContext): Router {
   router.patch(
     '/:id',
     auth,
+    webhookLimiter,
     validateBody(webhookUpdateSchema),
     async (req, res, next) => {
       try {
         const webhook = await service.updateWebhook(req.params.id!, req.body);
+        seam(ctx, req, 'update', webhook.id, req.body);
         res.json({ webhook });
       } catch (err) {
         next(err);
@@ -66,9 +83,10 @@ export function createWebhookRoutes(ctx: AppContext): Router {
   );
 
   /** DELETE /v1/webhooks/:id — delete a webhook. */
-  router.delete('/:id', auth, async (req, res, next) => {
+  router.delete('/:id', auth, webhookLimiter, async (req, res, next) => {
     try {
       await service.deleteWebhook(req.params.id!);
+      seam(ctx, req, 'delete', req.params.id!, {});
       res.status(204).end();
     } catch (err) {
       next(err);

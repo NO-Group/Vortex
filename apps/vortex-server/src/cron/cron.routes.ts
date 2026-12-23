@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -6,22 +7,27 @@ import { validateBody } from '../middleware/validate.js';
 import type { TokenConfig } from '../auth/tokens.js';
 import { CronService } from './cron.service.js';
 
+const cronLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many cron changes (30/15m)' } });
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'cron', resourceId: id, metadata: meta })).catch(() => {});
+}
+
 const createSchema = z.object({
   name: z.string().min(2).max(40),
   functionName: z.string().min(1).max(40).nullable().optional(),
   cronExpression: z.string().min(1).max(100),
-  payload: z.record(z.unknown()).nullable().optional(),
+  payload: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 const patchSchema = z.object({
   functionName: z.string().min(1).max(40).nullable().optional(),
   cronExpression: z.string().min(1).max(100).optional(),
-  payload: z.record(z.unknown()).nullable().optional(),
+  payload: z.record(z.string(), z.unknown()).nullable().optional(),
   status: z.enum(['enabled', 'disabled']).optional(),
 });
 
 const triggerSchema = z.object({
-  payload: z.record(z.unknown()).nullable().optional(),
+  payload: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 /** Management API — `/v1/cron/jobs`. */
@@ -30,10 +36,11 @@ export function createCronRoutes(ctx: AppContext): Router {
   const auth = requireAuth(ctx.env.jwt as TokenConfig);
   const service = new CronService(ctx.db);
 
-  /** POST /v1/cron/jobs — create a scheduled job. */
-  router.post('/jobs', auth, validateBody(createSchema), async (req, res, next) => {
+  /** POST /v1/cron/jobs — create a scheduled job (30/15m, 10/user cap, 1m min). */
+  router.post('/jobs', auth, cronLimiter, validateBody(createSchema), async (req, res, next) => {
     try {
       const job = await service.create(req.auth!.sub, req.body);
+      seam(ctx, req, 'create', job.id, { name: job.name, cron: job.cronExpression });
       res.status(201).json({ job });
     } catch (err) {
       next(err);
@@ -63,7 +70,7 @@ export function createCronRoutes(ctx: AppContext): Router {
   });
 
   /** PUT /v1/cron/jobs/:name — update a job (expression, payload, status). */
-  router.patch('/jobs/:name', auth, validateBody(patchSchema), async (req, res, next) => {
+  router.patch('/jobs/:name', auth, cronLimiter, validateBody(patchSchema), async (req, res, next) => {
     try {
       const isAdmin = req.auth!.role === 'admin';
       const job = await service.update(
@@ -72,6 +79,7 @@ export function createCronRoutes(ctx: AppContext): Router {
         isAdmin,
         req.body,
       );
+      seam(ctx, req, 'update', job.id, req.body);
       res.json({ job });
     } catch (err) {
       next(err);
@@ -79,10 +87,11 @@ export function createCronRoutes(ctx: AppContext): Router {
   });
 
   /** DELETE /v1/cron/jobs/:name — remove a job and its run history. */
-  router.delete('/jobs/:name', auth, async (req, res, next) => {
+  router.delete('/jobs/:name', auth, cronLimiter, async (req, res, next) => {
     try {
       const isAdmin = req.auth!.role === 'admin';
       await service.remove(req.params.name!, req.auth!.sub, isAdmin);
+      seam(ctx, req, 'delete', req.params.name!, {});
       res.status(204).end();
     } catch (err) {
       next(err);
@@ -90,7 +99,7 @@ export function createCronRoutes(ctx: AppContext): Router {
   });
 
   /** POST /v1/cron/jobs/:name/trigger — manually trigger a job immediately. */
-  router.post('/jobs/:name/trigger', auth, validateBody(triggerSchema.optional()), async (req, res, next) => {
+  router.post('/jobs/:name/trigger', auth, cronLimiter, validateBody(triggerSchema.optional()), async (req, res, next) => {
     try {
       const scheduler = ctx.cronScheduler;
       if (!scheduler) throw new Error('Cron scheduler not initialized');

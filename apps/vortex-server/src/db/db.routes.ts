@@ -94,17 +94,17 @@ const querySchema = z.object({
 });
 
 const insertSchema = z.object({
-  rows: z.array(z.record(z.unknown())).min(1).max(200),
+  rows: z.array(z.record(z.string(), z.unknown())).min(1).max(200),
 });
 
 const upsertSchema = z.object({
-  rows: z.array(z.record(z.unknown())).min(1).max(200),
+  rows: z.array(z.record(z.string(), z.unknown())).min(1).max(200),
   conflictKeys: z.array(z.string().min(1)).min(1),
-  patch: z.record(z.unknown()).optional(),
+  patch: z.record(z.string(), z.unknown()).optional(),
 });
 
 const updateSchema = z.object({
-  patch: z.record(z.unknown()),
+  patch: z.record(z.string(), z.unknown()),
   filters: z.array(filterSchema).min(1),
 });
 

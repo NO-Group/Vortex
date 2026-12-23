@@ -299,10 +299,10 @@ export function Overview({ wsConnections }: { wsConnections: number | null }) {
               { label: 'Open database console', hash: '#/database' },
               { label: 'Watch live event stream', hash: '#/realtime' },
               { label: 'Upload an object', hash: '#/storage' },
-              { label: 'Configure OAuth providers', hash: '#/oauth' },
-              { label: 'Send a push notification', hash: '#/notifications' },
-              { label: 'Deploy an app', hash: '#/apps' },
+              { label: 'Manage policies', hash: '#/policies' },
               { label: 'Inspect access token', hash: '#/auth' },
+              { label: 'Manage API keys', hash: '#/api-keys' },
+              { label: 'View platform', hash: '#/platform' },
             ].map((a) => (
               <a
                 key={a.hash}

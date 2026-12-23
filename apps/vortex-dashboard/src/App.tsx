@@ -17,51 +17,51 @@ import { RealtimeClient, type RealtimeStatus } from './lib/realtime.js';
 import { Background } from './components/Background.js';
 import { Sidebar, type PageKey } from './components/Sidebar.js';
 import { LandingPage } from './components/LandingPage.js';
-import { AuthModal } from './components/AuthModal.js';
 import { Login } from './pages/Login.js';
 import { Overview } from './pages/Overview.js';
 import { DatabasePage } from './pages/DatabasePage.js';
 import { SqlPage } from './pages/SqlPage.js';
 import { RealtimePage } from './pages/RealtimePage.js';
 import { StoragePage } from './pages/StoragePage.js';
-import { AppsPage } from './pages/AppsPage.js';
-import { FunctionsPage } from './pages/FunctionsPage.js';
 import { AuthPage } from './pages/AuthPage.js';
 import { PolicyPage } from './pages/PolicyPage.js';
-import { OAuthPage } from './pages/OAuthPage.js';
-import { NotificationPage } from './pages/NotificationPage.js';
-import { WebhookPage } from './pages/WebhookPage.js';
-import AuditPage from './pages/AuditPage.js';
 import ApiKeysPage from './pages/ApiKeysPage.js';
-import FlagsPage from './pages/FlagsPage.js';
-import VectorPage from './pages/VectorPage.js';
-import CronPage from './pages/CronPage.js';
-import { ShieldPage } from './pages/ShieldPage.js';
-import { MediaPage } from './pages/MediaPage.js';
-import { BillingPage } from './pages/BillingPage.js';
 import { PlatformPage } from './pages/PlatformPage.js';
+import { FunctionsPage } from './pages/FunctionsPage.js';
+import { WebhookPage } from './pages/WebhookPage.js';
+import { NotificationPage } from './pages/NotificationPage.js';
+import AuditPage from './pages/AuditPage.js';
+import VectorPage from './pages/VectorPage.js';
+import { MediaPage } from './pages/MediaPage.js';
+import CronPage from './pages/CronPage.js';
+import { BillingPage } from './pages/BillingPage.js';
+import { ShieldPage } from './pages/ShieldPage.js';
+import FlagsPage from './pages/FlagsPage.js';
+import { AppsPage } from './pages/AppsPage.js';
+import { OAuthPage } from './pages/OAuthPage.js';
 
+// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 + BYOK OAuth restored hardened 2026-12-23 per owner
 const PAGES: PageKey[] = [
   'overview',
   'database',
   'sql',
   'realtime',
   'storage',
-  'apps',
-  'functions',
   'auth',
   'policies',
-  'oauth',
-  'notifications',
+  'functions',
   'webhooks',
+  'notifications',
   'audit',
-  'api-keys',
-  'flags',
   'vector',
-  'cron',
-  'shield',
   'media',
+  'cron',
   'billing',
+  'shield',
+  'flags',
+  'apps',
+  'oauth',
+  'api-keys',
   'platform',
 ];
 
@@ -75,11 +75,6 @@ function pageFromHash(): PageKey {
   return PAGES.includes(key) ? key : 'overview';
 }
 
-/**
- * Restore a persisted session — but only if the JWT is still alive.
- * An expired token is cleared up front so we never flash the dashboard
- * only to 401-storm the user back to login.
- */
 function restoreSession(): Session | null {
   const token = getToken();
   const user = getStoredUser();
@@ -93,7 +88,6 @@ function restoreSession(): Session | null {
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(() => restoreSession());
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [page, setPage] = useState<PageKey>(pageFromHash);
   const [events, setEvents] = useState<TableEvent[]>([]);
   const [rtStatus, setRtStatus] = useState<RealtimeStatus>('offline');
@@ -103,11 +97,9 @@ export default function App() {
 
   const authed = session !== null;
 
-  // ── Realtime client — one WS for the whole session ─────────────────────
   useEffect(() => {
     const token = getToken();
     if (!authed || !token) return;
-
     const rt = new RealtimeClient({
       onStatus: setRtStatus,
       onEvent: (evt) => setEvents((prev) => [...prev.slice(-299), evt]),
@@ -115,14 +107,12 @@ export default function App() {
     rt.connect(token);
     rt.subscribe('table:*');
     setClient(rt);
-
     return () => {
       rt.disconnect();
       setClient(null);
     };
   }, [authed]);
 
-  // ── Engine health polling (live ws-connection vitals) ──────────────────
   useEffect(() => {
     if (!authed) return;
     let alive = true;
@@ -130,9 +120,7 @@ export default function App() {
       try {
         const h = await api.get<Health>('/healthz');
         if (alive) setWsConnections(h.realtime.connections);
-      } catch {
-        /* engine unreachable — sidebar indicator goes dark */
-      }
+      } catch {}
     };
     void poll();
     const t = window.setInterval(poll, 4000);
@@ -142,7 +130,6 @@ export default function App() {
     };
   }, [authed]);
 
-  // ── Hash routing ──────────────────────────────────────────────────────
   useEffect(() => {
     const onHash = () => setPage(pageFromHash());
     window.addEventListener('hashchange', onHash);
@@ -154,7 +141,6 @@ export default function App() {
     setPage(key);
   }, []);
 
-  // ── Session lifecycle ─────────────────────────────────────────────────
   const signIn = useCallback((next: AuthSession) => {
     setToken(next.token);
     setStoredUser(next.user);
@@ -177,7 +163,6 @@ export default function App() {
     window.location.hash = '#/overview';
   }, []);
 
-  // Auto-logout events (401 with the current token) land here.
   useEffect(() => {
     const onLogout = (e: Event) => {
       const d = (e as CustomEvent<{ reason?: string; path?: string; message?: string }>).detail;
@@ -187,7 +172,6 @@ export default function App() {
     return () => window.removeEventListener('vortex:logout', onLogout);
   }, [signOut]);
 
-  // ── Email sign-in links (?magic=<token>) verify themselves on load ─────
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('magic');
@@ -195,7 +179,6 @@ export default function App() {
     params.delete('magic');
     const clean = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash}`;
     window.history.replaceState({}, '', clean);
-
     void (async () => {
       try {
         const session = await api.post<AuthSession>('/v1/auth/magic-link/verify', { token });
@@ -204,9 +187,7 @@ export default function App() {
           setNotice('Signed in via email link.');
         }
       } catch (err) {
-        setNotice(
-          `Sign-in link failed: ${err instanceof Error ? err.message : 'invalid or expired'}`,
-        );
+        setNotice(`Sign-in link failed: ${err instanceof Error ? err.message : 'invalid or expired'}`);
       }
     })();
   }, [signIn]);
@@ -220,47 +201,49 @@ export default function App() {
       case 'sql':
         return <SqlPage isAdmin={session?.user.role === 'admin'} />;
       case 'realtime':
-        return client ? (
-          <RealtimePage client={client} status={rtStatus} events={events} onClear={clearEvents} />
-        ) : null;
+        return client ? <RealtimePage client={client} status={rtStatus} events={events} onClear={clearEvents} /> : null;
       case 'storage':
         return <StoragePage />;
-      case 'apps':
-        return <AppsPage />;
-      case 'functions':
-        return <FunctionsPage />;
       case 'auth':
         return <AuthPage user={session?.user ?? null} onLogout={() => signOut()} />;
       case 'policies':
         return <PolicyPage isAdmin={session?.user.role === 'admin'} />;
-      case 'oauth':
-        return <OAuthPage isAdmin={session?.user.role === 'admin'} />;
-      case 'notifications':
-        return <NotificationPage />;
+      case 'functions':
+        return <FunctionsPage />;
       case 'webhooks':
         return <WebhookPage />;
+      case 'notifications':
+        return <NotificationPage />;
       case 'audit':
         return <AuditPage />;
-      case 'api-keys':
-        return <ApiKeysPage />;
-      case 'flags':
-        return <FlagsPage />;
       case 'vector':
         return <VectorPage />;
-      case 'cron':
-        return <CronPage />;
-      case 'shield':
-        return <ShieldPage />;
       case 'media':
         return <MediaPage />;
+      case 'cron':
+        return <CronPage />;
       case 'billing':
         return <BillingPage isAdmin={session?.user.role === 'admin'} />;
+      case 'shield':
+        return <ShieldPage />;
+      case 'flags':
+        return <FlagsPage />;
+      case 'apps':
+        return <AppsPage />;
+      case 'oauth':
+        return <OAuthPage />;
+      case 'api-keys':
+        return <ApiKeysPage />;
       case 'platform':
         return <PlatformPage />;
       default:
         return <Overview wsConnections={wsConnections} />;
     }
   }, [page, client, rtStatus, events, clearEvents, session, signOut, wsConnections]);
+
+  if (!authed && window.location.hash.includes('/login')) {
+    return <Login onLogin={signIn} notice={notice} />;
+  }
 
   return (
     <>
@@ -269,13 +252,7 @@ export default function App() {
         <LandingPage onAuthSuccess={signIn} />
       ) : (
         <div className="min-h-screen">
-          <Sidebar
-            active={page}
-            onNavigate={navigate}
-            email={session.user.email}
-            engineOnline={rtStatus === 'online'}
-            onLogout={() => signOut()}
-          />
+          <Sidebar active={page} onNavigate={navigate} email={session.user.email} engineOnline={rtStatus === 'online'} onLogout={() => signOut()} />
           <main className="ml-[248px] min-h-screen p-8">{content}</main>
         </div>
       )}

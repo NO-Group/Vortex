@@ -153,18 +153,7 @@ export function AuthModal({
           </button>
         </form>
 
-        {/* Divider */}
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/[0.06]" />
-          <span className="text-xs text-white/25">or</span>
-          <div className="h-px flex-1 bg-white/[0.06]" />
-        </div>
-
-        {/* OAuth */}
-        <div className="grid grid-cols-2 gap-3">
-          <OAuthButton label="Google" icon="G" />
-          <OAuthButton label="GitHub" icon="⌘" />
-        </div>
+        {/* OAuth removed per owner 2026-12-23 (2/13) — social login deleted */}
 
         <p className="mt-5 text-center text-xs text-white/25">
           {mode === 'login' ? (
@@ -229,15 +218,6 @@ function Field({
         className="input-vortex w-full text-sm"
       />
     </div>
-  );
-}
-
-function OAuthButton({ label, icon }: { label: string; icon: string }) {
-  return (
-    <button type="button" className="btn-glass hover:bg-white/[0.08] hover:shadow-[0_0_20px_rgba(51,121,255,0.1)]">
-      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-white/5 text-xs font-bold">{icon}</span>
-      {label}
-    </button>
   );
 }
 

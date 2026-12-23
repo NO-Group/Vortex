@@ -87,4 +87,58 @@ export class Search {
       { method: 'POST', body: input },
     );
   }
+
+  /**
+   * Fuzzy search via pg_trgm similarity — typo-tolerant, ranked.
+   * POST /v1/search/fuzzy { table, column, query, threshold?, limit? }
+   * Creates GIN trigram index via POST /v1/search/fuzzy/index
+   */
+  async fuzzy(input: {
+    table: string;
+    column: string;
+    query: string;
+    threshold?: number;
+    limit?: number;
+  }): Promise<{ results: Array<{ id: string; similarity: number; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request(
+      '/v1/search/fuzzy',
+      { method: 'POST', body: input },
+    );
+  }
+
+  async createFuzzyIndex(input: { table: string; column: string }): Promise<{ indexName: string }> {
+    return this.http.request('/v1/search/fuzzy/index', { method: 'POST', body: input });
+  }
+
+  /** Geo radius search — PostGIS ST_DWithin + haversine fallback. */
+  async geo(input: {
+    table: string;
+    latCol: string;
+    lngCol: string;
+    lat: number;
+    lng: number;
+    radiusMeters?: number;
+    limit?: number;
+  }): Promise<{ results: Array<{ id: string; distanceMeters: number; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request('/v1/search/geo', { method: 'POST', body: input });
+  }
+
+  async createGeoIndex(input: { table: string; latCol: string; lngCol: string }): Promise<{ indexName: string; type: string }> {
+    return this.http.request('/v1/search/geo/index', { method: 'POST', body: input });
+  }
+
+  async autocomplete(input: { table: string; column: string; prefix: string; limit?: number }): Promise<{ results: Array<{ id: string; value: string; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request('/v1/search/autocomplete', { method: 'POST', body: input });
+  }
+  async createAutocompleteIndex(input: { table: string; column: string }): Promise<{ indexName: string }> {
+    return this.http.request('/v1/search/autocomplete/index', { method: 'POST', body: input });
+  }
+
+  async ranking(input: { table: string; rankColumn: string; filter?: { column: string; value: string }; limit?: number; order?: 'asc' | 'desc' }): Promise<{ results: Array<{ id: string; score: number; row: Record<string, unknown> }>; count: number }> {
+    return this.http.request('/v1/search/ranking', { method: 'POST', body: input });
+  }
+
+  async trending(input: { table: string; groupBy: string; timeColumn?: string; windowHours?: number; limit?: number }): Promise<{ results: Array<{ group: string; count: number }>; count: number }> {
+    return this.http.request('/v1/search/trending', { method: 'POST', body: input });
+  }
 }

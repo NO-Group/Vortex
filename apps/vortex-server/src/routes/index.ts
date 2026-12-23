@@ -20,6 +20,11 @@ import { createFlagRoutes } from '../featureflags/flag.routes.js';
 import { createVectorRoutes } from '../vector/vector.routes.js';
 import { createCronRoutes } from '../cron/cron.routes.js';
 import { createFulltextRoutes } from '../search/fulltext.routes.js';
+import { createFuzzyRoutes } from '../search/fuzzy.routes.js';
+import { createGeoRoutes } from '../search/geo.routes.js';
+import { createAutocompleteRoutes } from '../search/autocomplete.routes.js';
+import { createRankingRoutes } from '../search/ranking.routes.js';
+import { createTrendingRoutes } from '../search/trending.routes.js';
 import { createQrCodeRoutes } from '../auth/qrcode.routes.js';
 import { createBiometricRoutes } from '../auth/biometric.routes.js';
 import { createTusRoutes } from '../storage/tus.routes.js';
@@ -28,8 +33,10 @@ import { createTransformRoutes } from '../storage/media-transform.routes.js';
 import { createShieldRoutes } from '../shield/shield.routes.js';
 import { createSessionRoutes } from '../auth/session.routes.js';
 import { createOidcRoutes } from '../auth/oidc.routes.js';
+import { createByokOAuthRoutes } from '../auth/byok-oauth.routes.js';
 import { createPasswordSecurityRoutes } from '../auth/password-security.routes.js';
 import { createSecurityRoutes } from '../security/security-score.routes.js';
+import { createAnomalyRoutes } from '../security/anomaly.routes.js';
 import { createBillingRoutes } from '../billing/billing.routes.js';
 import { createVCaptchaRoutes } from '../vcaptcha/vcaptcha.routes.js';
 import { createPlatformRoutes } from '../platform/platform.routes.js';
@@ -37,6 +44,7 @@ import { createChatRoutes } from '../chat/chat.routes.js';
 import { createJasonRoutes } from '../platform/jason.routes.js';
 import { createCdcRoutes } from '../realtime/cdc.routes.js';
 import { createBranchingRoutes } from '../platform/branching.routes.js';
+import { createGraphqlRoutes } from '../graphql/graphql.routes.js';
 
 /** Mount every /v1 API family onto one router. */
 export function createApiRouter(ctx: AppContext): Router {
@@ -61,6 +69,11 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/vector', createVectorRoutes(ctx));
   router.use('/cron', createCronRoutes(ctx));
   router.use('/search/fulltext', createFulltextRoutes(ctx));
+  router.use('/search/fuzzy', createFuzzyRoutes(ctx));
+  router.use('/search/geo', createGeoRoutes(ctx));
+  router.use('/search/autocomplete', createAutocompleteRoutes(ctx));
+  router.use('/search/ranking', createRankingRoutes(ctx));
+  router.use('/search/trending', createTrendingRoutes(ctx));
   router.use('/auth/qr-code', createQrCodeRoutes(ctx));
   router.use('/auth/biometric', createBiometricRoutes(ctx));
   router.use('/storage/tus', createTusRoutes(ctx));
@@ -68,9 +81,11 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/storage/transformations', createTransformRoutes(ctx));
   router.use('/shield', createShieldRoutes(ctx));
   router.use('/auth/oidc', createOidcRoutes(ctx));
+  router.use('/auth/byok', createByokOAuthRoutes(ctx));
   router.use('/auth/sessions', createSessionRoutes(ctx));
   router.use('/auth/password-security', createPasswordSecurityRoutes(ctx));
   router.use('/security', createSecurityRoutes(ctx));
+  router.use('/security/anomaly', createAnomalyRoutes(ctx));
   router.use('/billing', createBillingRoutes(ctx));
   router.use('/vcaptcha', createVCaptchaRoutes(ctx));
   router.use('/platform', createBranchingRoutes(ctx));
@@ -78,5 +93,6 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/chat', createChatRoutes(ctx));
   router.use('/jason', createJasonRoutes(ctx));
   router.use('/realtime', createCdcRoutes(ctx));
+  router.use('/', createGraphqlRoutes(ctx));
   return router;
 }

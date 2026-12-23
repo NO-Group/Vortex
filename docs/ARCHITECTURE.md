@@ -46,7 +46,7 @@ db/                 Knex setup, query service (RBAC + policies + governor), migr
 realtime/           WebSocket hub, event bus, durable replay, Redis bridge
 storage/            Local + S3/R2 drivers, presigned/multipart/TUS/chunked uploads
 functions/          isolated-vm sandbox, egress firewall, quota, runtime
-platform/           25 capability services + 107 routes (see below)
+platform/           27 capability services + 115 routes (see below)
 auth/               Email/pass, OAuth, OIDC, 2FA, sessions, QR, biometric, password security
 tenant/             Multi-tenant app resolver (X-App-ID / custom domain / subdomain)
 chat/               E2E relay — identity keys, prekeys, opaque ciphertext (zero-knowledge)
@@ -67,8 +67,8 @@ packages/jason/     Secure Container — MessagePack+Zstd+XChaCha20+Argon2id (li
 
 ### Platform layer (`/v1/platform`)
 
-25 services, 107 routes, all seeded into `platform_capabilities` on boot
-(`PlatformCapabilityRegistry.seed()`, idempotent):
+30 services (27 + branching + graphql + BYO-webhook), 122 routes, all seeded into `platform_capabilities` on boot
+(`PlatformCapabilityRegistry.seed()`, idempotent) — 99 caps: 99 avail / 0 beta:
 
 | Area | Routes |
 |---|---|
@@ -83,6 +83,13 @@ packages/jason/     Secure Container — MessagePack+Zstd+XChaCha20+Argon2id (li
 | Queue | enqueue / list / stats / DLQ / requeue |
 | Idempotency | list mine |
 | Search rank | upsert / list / trending |
+| Search geo | geo radius PostGIS + haversine |
+| Search fuzzy | pg_trgm similarity + GIN trigram index |
+| Search autocomplete | prefix btree varchar_pattern_ops |
+| Search ranking | count-based score ranking |
+| Search trending | window-count trending |
+| Security anomaly | report / list / stats / resolve |
+| Search fulltext | fulltext GIN index + tsvector |
 | Notifications ext | preferences / enqueue / queue |
 | AI | moderation submit/list/review, tags, interactions, recommendations |
 | Streaming | sessions CRUD + join/leave/end + stats |
@@ -96,6 +103,10 @@ packages/jason/     Secure Container — MessagePack+Zstd+XChaCha20+Argon2id (li
 | CDN | configs CRUD + stats |
 | Typing | set / get room |
 | Tracing | start / list / get / stats |
+| Branching/PITR | branches create/list/get/delete + timeline |
+| GraphQL | POST /v1/graphql (federated HMAC) + GET /v1/graphql/schema |
+| BYO Webhook | hardened dispatch (HMAC, 5s, 2 retries, circuit-breaker) for AI + streaming |
+| Metrics | GET /v1/metrics (Prometheus) + CDC/graphQL/realtime counters |
 
 ### Platform seams (47)
 

@@ -55,7 +55,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     name: z.string(),
     status: z.enum(['available', 'beta', 'planned', 'experimental']),
     version: z.string().optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
@@ -115,7 +115,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   });
 
   router.post('/passkeys/register', validateBody(z.object({
-    publicKey: z.record(z.unknown()),
+    publicKey: z.record(z.string(), z.unknown()),
     credentialId: z.string(),
     transports: z.array(z.string()).optional(),
   })), async (req, res, next) => {
@@ -227,8 +227,8 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     name: z.string(),
     table_name: z.string(),
     action: z.string(),
-    attributes: z.record(z.unknown()),
-    condition: z.record(z.unknown()),
+    attributes: z.record(z.string(), z.unknown()),
+    condition: z.record(z.string(), z.unknown()),
     effect: z.enum(['allow', 'deny']),
     priority: z.number().int().default(0),
   })), async (req, res, next) => {
@@ -248,7 +248,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     } catch (err) { next(err); }
   });
 
-  router.patch('/abac/policies/:id', validateBody(z.record(z.unknown())), async (req, res, next) => {
+  router.patch('/abac/policies/:id', validateBody(z.record(z.string(), z.unknown())), async (req, res, next) => {
     try {
       const _abUpd = await abac.update(req.params.id!, req.body);
       seam(ctx, req, 'update', 'abac', req.params.id!, req.body as any);
@@ -267,8 +267,8 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/abac/evaluate', validateBody(z.object({
     table: z.string(),
     action: z.string(),
-    subject: z.record(z.unknown()),
-    resource: z.record(z.unknown()),
+    subject: z.record(z.string(), z.unknown()),
+    resource: z.record(z.string(), z.unknown()),
   })), async (req, res, next) => {
     try {
       const result = await abac.evaluate(req.body.table, req.body.action, req.body.subject, req.body.resource);
@@ -280,7 +280,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.post('/docdb/collections', validateBody(z.object({
     name: z.string().min(1),
-    schema: z.record(z.unknown()).optional(),
+    schema: z.record(z.string(), z.unknown()).optional(),
     indexed: z.boolean().optional(),
   })), async (req, res, next) => {
     try {
@@ -305,7 +305,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   });
 
   router.post('/docdb/collections/:id/documents', validateBody(z.object({
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
   })), async (req, res, next) => {
     try {
       const _doc = await docdb.insert(req.params.id!, req.body.data, req.auth?.sub);
@@ -330,7 +330,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     } catch (err) { next(err); }
   });
 
-  router.patch('/docdb/collections/:id/documents/:docId', validateBody(z.record(z.unknown())), async (req, res, next) => {
+  router.patch('/docdb/collections/:id/documents/:docId', validateBody(z.record(z.string(), z.unknown())), async (req, res, next) => {
     try {
       const _docUpd = await docdb.update(req.params.id!, req.params.docId!, req.body);
       seam(ctx, req, 'update', 'docdb', req.params.docId!, req.body as any);
@@ -483,7 +483,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.post('/queue/jobs', validateBody(z.object({
     type: z.string().min(1),
-    payload: z.record(z.unknown()),
+    payload: z.record(z.string(), z.unknown()),
     queue: z.string().optional(),
     priority: z.number().int().optional(),
     maxAttempts: z.number().int().optional(),
@@ -593,7 +593,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
 
   router.post('/notifications/enqueue', validateBody(z.object({
     eventType: z.string(),
-    payload: z.record(z.unknown()),
+    payload: z.record(z.string(), z.unknown()),
     priority: z.number().int().optional(),
   })), async (req, res, next) => {
     try {
@@ -689,7 +689,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/stream/sessions', validateBody(z.object({
     type: z.enum(['webrtc', 'rtmp', 'hls']),
     room: z.string().optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       const userId = req.auth?.sub;
@@ -755,7 +755,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/analytics/track', validateBody(z.object({
     eventType: z.string(),
     eventName: z.string(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       const userId = req.auth?.sub ?? null;
@@ -917,7 +917,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/lifecycle/policies', validateBody(z.object({
     resource: z.string(),
     action: z.enum(['retain', 'archive', 'delete', 'tier']),
-    conditions: z.record(z.unknown()),
+    conditions: z.record(z.string(), z.unknown()),
     enabled: z.boolean().default(true),
   })), async (req, res, next) => {
     try {
@@ -936,7 +936,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     } catch (err) { next(err); }
   });
 
-  router.patch('/lifecycle/policies/:id', validateBody(z.record(z.unknown())), async (req, res, next) => {
+  router.patch('/lifecycle/policies/:id', validateBody(z.record(z.string(), z.unknown())), async (req, res, next) => {
     try {
       const _lcUpd = await lifecycle.update(req.params.id!, req.body);
       seam(ctx, req, 'update', 'lifecycle', req.params.id!, req.body as any);
@@ -958,7 +958,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     type: z.enum(['image', 'video', 'audio']),
     operation: z.enum(['thumbnail', 'transcode', 'extract_audio', 'compress', 'resize', 'watermark']),
     sourceUrl: z.string(),
-    options: z.record(z.unknown()).optional(),
+    options: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       const _mj = await media.createJob(req.body.type, req.body.operation, req.body.sourceUrl, req.body.options ?? {}, req.auth?.sub);
@@ -1042,7 +1042,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
     origin: z.string(),
     cacheTtl: z.number().int().optional(),
     enabled: z.boolean().optional(),
-    rules: z.record(z.unknown()).optional(),
+    rules: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       if (!requireAdmin(req.auth?.role ?? '', req.auth?.email ?? '')) {
@@ -1100,7 +1100,7 @@ export function createPlatformRoutes(ctx: AppContext): Router {
   router.post('/tracing/traces', validateBody(z.object({
     service: z.string(),
     operation: z.string(),
-    attributes: z.record(z.unknown()).optional(),
+    attributes: z.record(z.string(), z.unknown()).optional(),
   })), async (req, res, next) => {
     try {
       const _tr = await tracing.startTrace(req.body.service, req.body.operation, req.body.attributes ?? {});

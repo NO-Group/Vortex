@@ -7,7 +7,6 @@ import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { createMailer } from '../mailer/mailer.js';
 import { OneTimeTokens } from './one-time-tokens.js';
-import { createOAuthRoutes } from './oauth.routes.js';
 import { createTwoFactorRoutes } from './twofactor.routes.js';
 import { WebhookService } from '../webhooks/webhook.service.js';
 import { createAuditService } from '../audit/audit.service.js';
@@ -64,7 +63,7 @@ async function deliverWebhook(
 const signupSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const loginSchema = z.object({
@@ -80,11 +79,11 @@ const resetConfirmSchema = z.object({
 });
 const adminPatchSchema = z.object({
   role: z.string().min(1).max(32).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const profilePatchSchema = z.object({
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const passwordChangeSchema = z.object({
@@ -270,9 +269,6 @@ export function createAuthRoutes(ctx: AppContext): Router {
       next(err);
     }
   });
-
-  // ── OAuth routes ───────────────────────────────────────────────────────
-  router.use('/oauth', createOAuthRoutes(ctx));
 
   // ── 2FA routes ────────────────────────────────────────────────────────
   router.use('/2fa', createTwoFactorRoutes(ctx));

@@ -1,9 +1,8 @@
 /**
- * OAuth provider types and configuration.
+ * BYOK OAuth provider types — user-owned credentials, encrypted at rest.
  */
 
-/** Built-in OAuth provider definitions with default URLs. */
-export interface OAuthProviderDef {
+export interface ByokProviderDef {
   name: string;
   displayName: string;
   authUrl: string;
@@ -12,8 +11,7 @@ export interface OAuthProviderDef {
   scopes: string;
 }
 
-/** Providers Vortex knows how to configure by default. */
-export const OAUTH_PROVIDERS: Record<string, OAuthProviderDef> = {
+export const BYOK_PROVIDERS: Record<string, ByokProviderDef> = {
   google: {
     name: 'google',
     displayName: 'Google',
@@ -81,36 +79,43 @@ export const OAUTH_PROVIDERS: Record<string, OAuthProviderDef> = {
   oidc: {
     name: 'oidc',
     displayName: 'Generic OIDC',
-    authUrl: '', // Must be provided when configuring the provider
+    authUrl: '',
+    tokenUrl: '',
+    userinfoUrl: '',
+    scopes: 'openid profile email',
+  },
+  custom: {
+    name: 'custom',
+    displayName: 'Custom OAuth2',
+    authUrl: '',
     tokenUrl: '',
     userinfoUrl: '',
     scopes: 'openid profile email',
   },
 };
 
-/** OAuth provider as stored in the database. */
-export interface OAuthProvider {
+export interface ByokProvider {
   id: string;
+  ownerId: string;
   name: string;
   displayName: string;
   clientId: string;
-  clientSecret: string;
+  clientSecret: string; // decrypted only server-side, masked in API responses
   authUrl: string;
   tokenUrl: string;
   userinfoUrl: string;
   scopes: string;
   extra: Record<string, unknown> | null;
-    enabled: boolean;
-    /** OIDC discovery URL (for generic OIDC providers). */
-    discoveryUrl: string | null;
-    createdAt: string;
+  enabled: boolean;
+  discoveryUrl: string | null;
+  createdAt: string;
   updatedAt: string;
 }
 
-/** Linked OAuth account. */
-export interface OAuthAccount {
+export interface ByokAccount {
   id: string;
   userId: string;
+  ownerId: string;
   provider: string;
   providerUserId: string;
   providerEmail: string | null;
@@ -118,8 +123,7 @@ export interface OAuthAccount {
   linkedAt: string;
 }
 
-/** Result of an OAuth login/link attempt. */
-export interface OAuthResult {
+export interface ByokOAuthResult {
   session: { user: { id: string; email: string; role: string; metadata: Record<string, unknown>; createdAt: string }; token: string; expiresIn: number };
   isNewUser: boolean;
   linkedProvider: string;

@@ -35,6 +35,7 @@ export { Shield } from './shield.js';
 export { Sessions } from './sessions.js';
 export { PasswordSecurity } from './password-security.js';
 export { SecurityScore } from './security-score.js';
+export { Anomaly } from './anomaly.js';
 export { Billing } from './billing.js';
 export { VCaptcha } from './vcaptcha.js';
 export { Platform } from './platform.js';
@@ -50,7 +51,6 @@ export type {
   SqlResult, QueryLogEntry, InsightsOverview,
   TableEvent, PresencePeer, TableChangeHandler, PresenceHandler,
   BroadcastHandler, ReplayHandler, StatusHandler,
-  OAuthProvider, OAuthAccount, OAuthLoginResult,
   NotificationDevice, Notification,
   Webhook, WebhookLogEntry,
   AuditEntry, AuditStats,

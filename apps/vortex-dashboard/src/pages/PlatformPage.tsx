@@ -11,6 +11,8 @@ import { CachePanel } from './platform/CachePanel.js';
 import { PhonePanel } from './platform/PhonePanel.js';
 import { TypingPanel } from './platform/TypingPanel.js';
 import { SeamsPage } from './platform/SeamsPage.js';
+import { GraphqlPanel } from './platform/GraphqlPanel.js';
+import { ByoPanel } from './platform/ByoPanel.js';
 
 interface Capability {
   id: string;
@@ -348,8 +350,10 @@ function OverviewTab() {
 
 // ── Area tab configs ───────────────────────────────────────────────────
 
-const TABS: Array<{ key: string; label: string; config?: PanelConfig; custom?: 'cache' | 'phone' | 'typing' | 'seams' }> = [
+const TABS: Array<{ key: string; label: string; config?: PanelConfig; custom?: 'cache' | 'phone' | 'typing' | 'seams' | 'graphql' | 'byo' }> = [
   { key: 'seams', label: 'Seams', custom: 'seams' },
+  { key: 'byo', label: 'BYO', custom: 'byo' },
+  { key: 'graphql', label: 'GraphQL', custom: 'graphql' },
   { key: 'overview', label: 'Overview' },
   {
     key: 'orgs', label: 'Orgs',
@@ -681,6 +685,8 @@ export function PlatformPage() {
       {active.custom === 'phone' && <PhonePanel />}
       {active.custom === 'typing' && <TypingPanel />}
       {active.custom === 'seams' && <SeamsPage />}
+      {active.custom === 'graphql' && <GraphqlPanel />}
+      {active.custom === 'byo' && <ByoPanel />}
       {active.config && <PlatformPanel config={active.config} />}
     </div>
   );

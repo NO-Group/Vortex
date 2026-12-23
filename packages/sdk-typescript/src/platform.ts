@@ -1033,6 +1033,20 @@ class Tracing {
   }
 }
 
+// ── GraphQL (federated) ─────────────────────────────────────────────────
+
+class Graphql {
+  constructor(private readonly http: HttpClient) {}
+
+  async schema(): Promise<{ sdl: string; federated: boolean; federationUrl?: string }> {
+    return this.http.request('/v1/graphql/schema');
+  }
+
+  async query(input: { query: string; variables?: Record<string, unknown>; operationName?: string }): Promise<{ data?: unknown; errors?: Array<{ message: string }> }> {
+    return this.http.request('/v1/graphql', { method: 'POST', body: input });
+  }
+}
+
 // ── Platform facade ────────────────────────────────────────────────────
 
 export class Platform {
@@ -1061,6 +1075,7 @@ export class Platform {
   readonly typing: Typing;
   readonly tracing: Tracing;
   readonly branching: Branching;
+  readonly graphql: Graphql;
 
   constructor(http: HttpClient) {
     this.capabilities = new Capabilities(http);
@@ -1088,5 +1103,6 @@ export class Platform {
     this.typing = new Typing(http);
     this.tracing = new Tracing(http);
     this.branching = new Branching(http);
+    this.graphql = new Graphql(http);
   }
 }

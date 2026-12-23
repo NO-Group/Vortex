@@ -184,6 +184,7 @@ export class PgCdcService {
     this.seen.set(fp, Date.now() + this.dedupeMs);
 
     // Replay onto the bus so RealtimeHub → WebSockets + Redis bridge fan-out
+    void import('../observability/metrics.service.js').then(({ metrics }) => metrics.cdcEvents.inc({ table: payload.table, action: payload.action })).catch(() => {});
     this.bus.emitTableChange({
       table: payload.table,
       action: payload.action as TableChangeAction,

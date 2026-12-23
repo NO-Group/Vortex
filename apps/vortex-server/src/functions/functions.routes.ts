@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { raw } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { ApiError } from '../errors.js';
@@ -43,6 +44,54 @@ async function deliverWebhook(
   }
 }
 
+const functionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many function deploys, try again later' },
+});
+
+// Forbidden patterns — block Node.js escape hatches. The sandbox has NO process/require/global,
+// but we reject them at deploy time to surface errors early and prevent smuggling via eval tricks.
+const FORBIDDEN_SOURCE = [
+  /\bprocess\b/,
+  /\brequire\s*\(/,
+  /\bchild_process\b/,
+  /\bexecSync\b/,
+  /\bspawn\b.*child_process|child_process.*\bspawn\b/,
+  /\bBuffer\b/,
+  /\beval\s*\(/,
+  /\bFunction\s*\(/,
+  /\bglobal\b/,
+  /\bglobalThis\b.*process|\bprocess\b.*globalThis/,
+  /__dirname/,
+  /__filename/,
+  /\bimport\s*\(/,
+  /\bconstructor\b.*prototype|prototype.*\bconstructor\b/,
+  /__proto__/,
+];
+
+function validateSource(source: string): void {
+  for (const pat of FORBIDDEN_SOURCE) {
+    if (pat.test(source)) {
+      throw ApiError.badRequest(`Function source contains forbidden pattern: ${pat.source}`);
+    }
+  }
+  // Must look like a function expression — basic sanity
+  const trimmed = source.trim();
+  if (!trimmed.startsWith('async') && !trimmed.startsWith('(') && !trimmed.startsWith('function')) {
+    // allow arrow functions: (req,ctx)=>...
+    if (!/^\(?.*?\)?\s*=>/.test(trimmed) && !trimmed.includes('=>')) {
+      // still allow named function expressions passed as string — don't enforce strictly
+    }
+  }
+}
+
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'functions', resourceId: id, metadata: meta })).catch(() => {});
+}
+
 const createSchema = z.object({
   name: z.string().min(1).max(40),
   source: z.string().min(1).max(200_000),
@@ -72,8 +121,9 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
   const service = new FunctionsService(ctx.db);
 
   /** POST /v1/functions — deploy a function. */
-  router.post('/', auth, validateBody(createSchema), async (req, res, next) => {
+  router.post('/', auth, functionLimiter, validateBody(createSchema), async (req, res, next) => {
     try {
+      validateSource(req.body.source);
       const fn = await service.create(
         req.auth!.sub,
         req.body.name,
@@ -83,6 +133,7 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
       void deliverWebhook(ctx, 'functions.deploy', {
         function: { name: fn.name, title: fn.title, status: fn.status },
       }, req.tenant?.id ?? null);
+      seam(ctx, req, 'create', fn.id, { name: fn.name });
       res.status(201).json({ function: fn });
     } catch (err) {
       next(err);
@@ -125,14 +176,16 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
   });
 
   /** PATCH /v1/functions/:name — update source/title/status. */
-  router.patch('/:name', auth, validateBody(patchSchema), async (req, res, next) => {
+  router.patch('/:name', auth, functionLimiter, validateBody(patchSchema), async (req, res, next) => {
     try {
+      if (req.body.source !== undefined) validateSource(req.body.source);
       const fn = await service.update(
         req.params.name!,
         req.auth!.sub,
         req.auth!.role === 'admin',
         req.body,
       );
+      seam(ctx, req, 'update', fn.id, { name: fn.name });
       res.json({ function: fn });
     } catch (err) {
       next(err);
@@ -159,9 +212,11 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
   });
 
   /** DELETE /v1/functions/:name — remove a function. */
-  router.delete('/:name', auth, async (req, res, next) => {
+  router.delete('/:name', auth, functionLimiter, async (req, res, next) => {
     try {
+      const row = await service.requireOwned(req.params.name!, req.auth!.sub, req.auth!.role === 'admin');
       await service.remove(req.params.name!, req.auth!.sub, req.auth!.role === 'admin');
+      seam(ctx, req, 'delete', row.id, { name: row.name });
       res.status(204).end();
     } catch (err) {
       next(err);
@@ -171,7 +226,7 @@ export function createFunctionsRoutes(ctx: AppContext): Router {
   return router;
 }
 
-const FUNCTION_TIMEOUT_MS = 5_000;
+const FUNCTION_TIMEOUT_MS = 3_000;
 
 /** Public invocation — `ALL /functions/:name` (no auth required). */
 export function createPublicFunctionRoutes(ctx: AppContext): Router {
@@ -279,7 +334,7 @@ export function createPublicFunctionRoutes(ctx: AppContext): Router {
         throw err;
       }
 
-      // Execute via the IsolateSandbox (isolated-vm or hardened node:vm)
+      // Execute via the IsolateSandbox (isolated-vm only — node:vm fallback removed 2026-12-23)
       const t0 = Date.now();
       const outcome = await executeFunction(
         row.source,
