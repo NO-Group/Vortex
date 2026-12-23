@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react';
 import { StatusDot } from './Glass.js';
 
-// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 restored hardened 2026-12-23 per owner.
-// Removed: oauth (1 remaining) — apps harden only per user choice
+// Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 + BYOK OAuth restored hardened 2026-12-23 per owner.
 export type PageKey =
   | 'overview'
   | 'database'
@@ -22,6 +21,7 @@ export type PageKey =
   | 'shield'
   | 'flags'
   | 'apps'
+  | 'oauth'
   | 'api-keys'
   | 'platform';
 
@@ -159,6 +159,13 @@ const icons: Record<PageKey, ReactElement> = {
       <rect x="14" y="14" width="7" height="7" rx="1.5" />
     </svg>
   ),
+  oauth: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="7" r="4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+      <path d="M12 11v4M9 14h6" />
+    </svg>
+  ),
   platform: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <circle cx="12" cy="12" r="3" />
@@ -187,6 +194,7 @@ const items: Array<{ key: PageKey; label: string; hint: string }> = [
   { key: 'shield', label: 'Shield', hint: '/v1/shield 600/60s' },
   { key: 'flags', label: 'Feature Flags', hint: '/v1/flags server-eval' },
   { key: 'apps', label: 'Apps', hint: '/v1/apps 10 cap' },
+  { key: 'oauth', label: 'OAuth BYOK', hint: '/v1/auth/byok AES' },
   { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
   { key: 'platform', label: 'Platform', hint: '/v1/platform' },
 ];

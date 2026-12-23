@@ -38,9 +38,9 @@ import { BillingPage } from './pages/BillingPage.js';
 import { ShieldPage } from './pages/ShieldPage.js';
 import FlagsPage from './pages/FlagsPage.js';
 import { AppsPage } from './pages/AppsPage.js';
+import { OAuthPage } from './pages/OAuthPage.js';
 
-// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 restored hardened 2026-12-23 per owner
-// Removed: oauth (1 remaining) — apps harden only per user choice
+// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 + BYOK OAuth restored hardened 2026-12-23 per owner
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -60,6 +60,7 @@ const PAGES: PageKey[] = [
   'shield',
   'flags',
   'apps',
+  'oauth',
   'api-keys',
   'platform',
 ];
@@ -229,6 +230,8 @@ export default function App() {
         return <FlagsPage />;
       case 'apps':
         return <AppsPage />;
+      case 'oauth':
+        return <OAuthPage />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':

@@ -33,6 +33,7 @@ import { createTransformRoutes } from '../storage/media-transform.routes.js';
 import { createShieldRoutes } from '../shield/shield.routes.js';
 import { createSessionRoutes } from '../auth/session.routes.js';
 import { createOidcRoutes } from '../auth/oidc.routes.js';
+import { createByokOAuthRoutes } from '../auth/byok-oauth.routes.js';
 import { createPasswordSecurityRoutes } from '../auth/password-security.routes.js';
 import { createSecurityRoutes } from '../security/security-score.routes.js';
 import { createAnomalyRoutes } from '../security/anomaly.routes.js';
@@ -80,6 +81,7 @@ export function createApiRouter(ctx: AppContext): Router {
   router.use('/storage/transformations', createTransformRoutes(ctx));
   router.use('/shield', createShieldRoutes(ctx));
   router.use('/auth/oidc', createOidcRoutes(ctx));
+  router.use('/auth/byok', createByokOAuthRoutes(ctx));
   router.use('/auth/sessions', createSessionRoutes(ctx));
   router.use('/auth/password-security', createPasswordSecurityRoutes(ctx));
   router.use('/security', createSecurityRoutes(ctx));
