@@ -175,28 +175,39 @@ const icons: Record<PageKey, ReactElement> = {
   ),
 };
 
-const items: Array<{ key: PageKey; label: string; hint: string }> = [
-  { key: 'overview', label: 'Command Center', hint: 'engine vitals' },
-  { key: 'database', label: 'Database', hint: '/v1/db' },
-  { key: 'sql', label: 'SQL Console', hint: '/v1/sql' },
-  { key: 'realtime', label: 'Live Stream', hint: '/v1/realtime' },
-  { key: 'storage', label: 'Storage', hint: '/v1/storage' },
-  { key: 'auth', label: 'Auth & Token', hint: '/v1/auth' },
-  { key: 'policies', label: 'Policies', hint: '/v1/policies' },
-  { key: 'functions', label: 'Functions', hint: '/functions/:name 3s/32MB' },
-  { key: 'webhooks', label: 'Webhooks', hint: '/v1/webhooks SSRF+' },
-  { key: 'notifications', label: 'Notifications', hint: '/v1/notifications AES' },
-  { key: 'audit', label: 'Audit Trail', hint: '/v1/audit hash+90d' },
-  { key: 'vector', label: 'Vector Search', hint: '/v1/vector 5k cap' },
-  { key: 'media', label: 'Media', hint: '/v1/storage/transform' },
-  { key: 'cron', label: 'Cron Jobs', hint: '/v1/cron 10 cap' },
-  { key: 'billing', label: 'Billing', hint: '/v1/billing HMAC' },
-  { key: 'shield', label: 'Shield', hint: '/v1/shield 600/60s' },
-  { key: 'flags', label: 'Feature Flags', hint: '/v1/flags server-eval' },
-  { key: 'apps', label: 'Apps', hint: '/v1/apps 10 cap' },
-  { key: 'oauth', label: 'OAuth BYOK', hint: '/v1/auth/byok AES' },
-  { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
-  { key: 'platform', label: 'Platform', hint: '/v1/platform' },
+type NavGroup = { title: string; items: Array<{ key: PageKey; label: string; hint: string }> };
+const groups: NavGroup[] = [
+  { title: 'Core', items: [
+    { key: 'overview', label: 'Command Center', hint: 'engine vitals' },
+    { key: 'database', label: 'Database', hint: '/v1/db' },
+    { key: 'sql', label: 'SQL Console', hint: '/v1/sql' },
+    { key: 'realtime', label: 'Live Stream', hint: '/v1/realtime' },
+    { key: 'storage', label: 'Storage', hint: '/v1/storage' },
+  ]},
+  { title: 'Auth & Security', items: [
+    { key: 'auth', label: 'Auth & Token', hint: '/v1/auth' },
+    { key: 'oauth', label: 'OAuth BYOK', hint: '/v1/auth/byok AES' },
+    { key: 'api-keys', label: 'API Keys', hint: '/v1/api-keys' },
+    { key: 'shield', label: 'Shield', hint: '/v1/shield 600/60s' },
+    { key: 'policies', label: 'Policies', hint: '/v1/policies' },
+  ]},
+  { title: 'Build', items: [
+    { key: 'functions', label: 'Functions', hint: '/functions/:name 3s/32MB' },
+    { key: 'apps', label: 'Apps', hint: '/v1/apps 10 cap' },
+    { key: 'cron', label: 'Cron Jobs', hint: '/v1/cron 10 cap' },
+    { key: 'flags', label: 'Feature Flags', hint: '/v1/flags server-eval' },
+  ]},
+  { title: 'Integrate', items: [
+    { key: 'webhooks', label: 'Webhooks', hint: '/v1/webhooks SSRF+' },
+    { key: 'notifications', label: 'Notifications', hint: '/v1/notifications AES' },
+    { key: 'vector', label: 'Vector Search', hint: '/v1/vector 5k cap' },
+    { key: 'media', label: 'Media', hint: '/v1/storage/transform' },
+  ]},
+  { title: 'Observe', items: [
+    { key: 'audit', label: 'Audit Trail', hint: '/v1/audit hash+90d' },
+    { key: 'billing', label: 'Billing', hint: '/v1/billing HMAC' },
+    { key: 'platform', label: 'Platform', hint: '/v1/platform' },
+  ]},
 ];
 
 export function Sidebar({
@@ -226,16 +237,22 @@ export function Sidebar({
           <div className="font-mono text-[9px] tracking-widest text-slate-500">CONSOLE v0.1.0</div>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        <div className="px-3 pb-2 pt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">Engine Modules</div>
-        {items.map((item) => (
-          <button key={item.key} onClick={() => onNavigate(item.key)} className={`nav-item w-full text-left ${active === item.key ? 'active' : ''}`}>
-            <span className={active === item.key ? 'text-spectrum-cyan' : ''}>{icons[item.key]}</span>
-            <span className="flex-1">
-              <span className="block text-[13px] font-medium leading-tight">{item.label}</span>
-              <span className="block font-mono text-[9px] text-slate-500">{item.hint}</span>
-            </span>
-          </button>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
+        {groups.map((g) => (
+          <div key={g.title}>
+            <div className="px-3 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">{g.title}</div>
+            <div className="space-y-1">
+              {g.items.map((item) => (
+                <button key={item.key} onClick={() => onNavigate(item.key)} className={`nav-item w-full text-left ${active === item.key ? 'active' : ''}`} title={item.hint}>
+                  <span className={active === item.key ? 'text-spectrum-cyan' : 'text-slate-400'}>{icons[item.key]}</span>
+                  <span className="flex-1">
+                    <span className="block text-[13px] font-medium leading-tight">{item.label}</span>
+                    <span className="block font-mono text-[9px] text-slate-500">{item.hint}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
       <div className="m-3 space-y-2 rounded-[14px] border border-white/[0.07] bg-white/[0.03] p-3">

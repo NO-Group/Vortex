@@ -75,7 +75,7 @@ export function LandingPage({ onAuthSuccess }: { onAuthSuccess: (session: AuthSe
       <main className="relative z-10">
         {page === 'home' && (
           <>
-            <Hero onSignUp={() => openAuth('signup')} onSignIn={() => openAuth('login')} onNavigate={navigate} />
+            <Hero onSignUp={() => openAuth('signup')} onNavigate={navigate} />
             <HomeFeatures onNavigate={navigate} onSignUp={() => openAuth('signup')} />
           </>
         )}
@@ -109,8 +109,10 @@ export function LandingPage({ onAuthSuccess }: { onAuthSuccess: (session: AuthSe
 
 function VortexLogo({ className = '' }: { className?: string }) {
   return (
-    <div className={`flex items-center justify-center rounded-xl bg-gradient-to-br from-spectrum-blue to-spectrum-cyan ${className}`}>
-      <span className="text-xl font-black text-white">V</span>
+    <div className={`gradient-ring ${className} rounded-xl`}>
+      <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-black">
+        <img src="/logo.png" alt="Vortex" className="h-6 w-6 object-contain" />
+      </div>
     </div>
   );
 }
@@ -219,12 +221,12 @@ function Navbar({
   );
 }
 
-function Hero({ onSignUp, onNavigate }: { onSignUp: () => void; onSignIn: () => void; onNavigate: (page: Page) => void }) {
+function Hero({ onSignUp, onNavigate }: { onSignUp: () => void; onNavigate: (page: Page) => void }) {
   return (
     <section id="home" className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pt-20 text-center">
       <div className="relative mb-10">
         <div className="absolute inset-0 animate-glow-breathe rounded-full bg-gradient-to-br from-spectrum-blue/30 to-spectrum-cyan/20 blur-3xl" />
-        <div className="relative"><VortexLogo className="h-72 w-72 animate-fade-in" /></div>
+        <div className="relative"><VortexLogo className="h-24 w-24 animate-fade-in" /></div>
       </div>
       <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-spectrum-cyan/20 bg-spectrum-cyan/[0.06] px-4 py-1.5 text-xs text-spectrum-cyan backdrop-blur-md animate-fade-in">
         <span className="status-dot status-live" /> v1.0.0 Launch — Now Live · Production-Ready

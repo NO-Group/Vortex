@@ -253,7 +253,7 @@ export default function App() {
       ) : (
         <div className="min-h-screen">
           <Sidebar active={page} onNavigate={navigate} email={session.user.email} engineOnline={rtStatus === 'online'} onLogout={() => signOut()} />
-          <main className="ml-[248px] min-h-screen p-8">{content}</main>
+          <main className="ml-[248px] min-h-screen p-6 lg:p-8"><div className="mx-auto max-w-6xl">{content}</div></main>
         </div>
       )}
     </>

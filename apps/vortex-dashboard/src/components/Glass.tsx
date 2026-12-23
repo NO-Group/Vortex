@@ -13,6 +13,19 @@ export function GlassCard({
   );
 }
 
+export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-10 text-center">
+      <div className="text-sm font-medium text-slate-300">{title}</div>
+      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+    </div>
+  );
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <div className="section-label">{children}</div>;
+}
+
 /** Primary kinetic CTA (spectrum gradient + refraction flare on hover). */
 export function GradientButton({
   className = '',
@@ -93,7 +106,7 @@ export function Banner({ tone, children }: { tone: 'error' | 'info' | 'ok'; chil
     ok: 'border-spectrum-green/40 bg-spectrum-green/10 text-spectrum-green',
   };
   return (
-    <div className={`rounded-xl border px-4 py-2.5 text-sm ${tones[tone]}`} role="alert">
+    <div className={`rounded-xl border px-4 py-3 text-sm leading-relaxed ${tones[tone]}`} role="alert">
       {children}
     </div>
   );
