@@ -36,9 +36,10 @@ import { MediaPage } from './pages/MediaPage.js';
 import CronPage from './pages/CronPage.js';
 import { BillingPage } from './pages/BillingPage.js';
 import { ShieldPage } from './pages/ShieldPage.js';
+import FlagsPage from './pages/FlagsPage.js';
 
-// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 restored hardened 2026-12-23 per owner
-// Removed: apps, oauth, flags (3 remaining)
+// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 restored hardened 2026-12-23 per owner
+// Removed: apps, oauth (2 remaining)
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -56,6 +57,7 @@ const PAGES: PageKey[] = [
   'cron',
   'billing',
   'shield',
+  'flags',
   'api-keys',
   'platform',
 ];
@@ -221,6 +223,8 @@ export default function App() {
         return <BillingPage isAdmin={session?.user.role === 'admin'} />;
       case 'shield':
         return <ShieldPage />;
+      case 'flags':
+        return <FlagsPage />;
       case 'api-keys':
         return <ApiKeysPage />;
       case 'platform':
