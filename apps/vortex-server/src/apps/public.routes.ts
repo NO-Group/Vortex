@@ -1,6 +1,9 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import type { AppContext } from '../context.js';
 import { AppsService } from './apps.service.js';
+
+const publicLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many app requests (120/min)' } });
 
 /**
  * Public app hosting — `GET /apps/:name/*`.
@@ -46,12 +49,12 @@ export function createPublicAppRoutes(ctx: AppContext): Router {
     }
   };
 
-  /** GET /apps/:name and /apps/:name/ — app root. */
-  router.get('/:name', serve);
-  router.get('/:name/', serve);
+  /** GET /apps/:name and /apps/:name/ — app root (120/min). */
+  router.get('/:name', publicLimiter, serve);
+  router.get('/:name/', publicLimiter, serve);
 
   /** GET /apps/:name/* — any file; extension-less paths fall back to the SPA index. */
-  router.get('/:name/*', serve);
+  router.get('/:name/*', publicLimiter, serve);
 
   return router;
 }

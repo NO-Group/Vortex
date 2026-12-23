@@ -1,4 +1,5 @@
 import { Router, raw } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { ApiError } from '../errors.js';
@@ -8,6 +9,12 @@ import type { TokenConfig } from '../auth/tokens.js';
 import { AppsService } from './apps.service.js';
 import { WebhookService } from '../webhooks/webhook.service.js';
 import { createCustomDomainRoutes } from '../customdomains/domain.routes.js';
+
+const appsLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many app changes (30/15m)' } });
+const fileLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many file uploads (60/min)' } });
+function seam(ctx: AppContext, req: { auth?: { sub?: string; role?: string } }, action: string, id: string | null, meta?: Record<string, unknown>) {
+  import('../platform/events.js').then(m => m.emitPlatform({ ctx, actorId: req.auth?.sub ?? 'system', role: req.auth?.role, appId: null, action: action as never, resource: 'apps', resourceId: id, metadata: meta })).catch(() => {});
+}
 
 let webhookService: WebhookService | null = null;
 
@@ -49,10 +56,11 @@ export function createAppsRoutes(ctx: AppContext): Router {
     isAdmin: req.auth!.role === 'admin',
   });
 
-  /** POST /v1/apps — create an app. */
-  router.post('/', auth, validateBody(createSchema), async (req, res, next) => {
+  /** POST /v1/apps — create an app (30/15m, 10/user cap, audit). */
+  router.post('/', auth, appsLimiter, validateBody(createSchema), async (req, res, next) => {
     try {
       const app = await service.create(req.auth!.sub, req.body.name, req.body.title);
+      seam(ctx, req, 'create', app.id, { name: app.name });
       void deliverWebhook(ctx, 'apps.deploy', {
         app: { name: app.name, title: app.title },
       }, req.tenant?.id ?? null);
@@ -84,11 +92,12 @@ export function createAppsRoutes(ctx: AppContext): Router {
     }
   });
 
-  /** DELETE /v1/apps/:name — delete an app and its files. */
-  router.delete('/:name', auth, async (req, res, next) => {
+  /** DELETE /v1/apps/:name — delete an app and its files (30/15m, audit). */
+  router.delete('/:name', auth, appsLimiter, async (req, res, next) => {
     try {
       const { userId, isAdmin } = actor(req);
       await service.remove(req.params.name!, userId, isAdmin);
+      seam(ctx, req, 'delete', req.params.name!, {});
       res.status(204).end();
     } catch (err) {
       next(err);
@@ -102,7 +111,8 @@ export function createAppsRoutes(ctx: AppContext): Router {
   router.post(
     '/:name/files',
     auth,
-    raw({ type: () => true, limit: '64mb' }),
+    fileLimiter,
+    raw({ type: () => true, limit: '10mb' }),
     async (req, res, next) => {
       try {
         const { userId, isAdmin } = actor(req);
@@ -117,6 +127,7 @@ export function createAppsRoutes(ctx: AppContext): Router {
           body,
           req.header('content-type') ?? undefined,
         );
+        seam(ctx, req, 'deploy', file.id, { app: req.params.name!, path });
         res.status(201).json({ file });
       } catch (err) {
         next(err);
@@ -136,13 +147,14 @@ export function createAppsRoutes(ctx: AppContext): Router {
     }
   });
 
-  /** DELETE /v1/apps/:name/files?path=… — remove one file. */
-  router.delete('/:name/files', auth, async (req, res, next) => {
+  /** DELETE /v1/apps/:name/files?path=… — remove one file (60/min, audit). */
+  router.delete('/:name/files', auth, fileLimiter, async (req, res, next) => {
     try {
       const { userId, isAdmin } = actor(req);
       const path = String(req.query.path ?? '');
       if (!path) throw ApiError.badRequest('Missing "path" query parameter');
       await service.removeFile(req.params.name!, userId, isAdmin, path);
+      seam(ctx, req, 'remove_file', null, { app: req.params.name!, path });
       res.status(204).end();
     } catch (err) {
       next(err);

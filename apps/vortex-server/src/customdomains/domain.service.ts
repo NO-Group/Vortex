@@ -36,6 +36,15 @@ export function createCustomDomainService(db: Knex): CustomDomainService {
   return {
     async addDomain(userId, appName, domain) {
       const normalized = domain.toLowerCase().trim();
+      if (normalized.length > 255) throw new Error('Domain too long');
+      if (!/^[a-z0-9.-]+$/.test(normalized)) throw new Error('Invalid domain format');
+      // 13/13 hardening: 5 domains per app cap + global 20 per user
+      const perApp = await db('vortex_custom_domains').where({ user_id: userId, app_name: appName }).count('* as c').first() as unknown as { c: string|number }|undefined;
+      if (perApp && Number(perApp.c) >= 5) throw new Error('Domain limit reached (5 per app)');
+      const perUser = await db('vortex_custom_domains').where({ user_id: userId }).count('* as c').first() as unknown as { c: string|number }|undefined;
+      if (perUser && Number(perUser.c) >= 20) throw new Error('Domain limit reached (20 per user)');
+      const exists = await db('vortex_custom_domains').where({ domain: normalized }).first();
+      if (exists) throw new Error(`Domain "${normalized}" already claimed`);
       const verificationToken = crypto.randomBytes(16).toString('hex');
 
       const [row] = await db('vortex_custom_domains').insert({
