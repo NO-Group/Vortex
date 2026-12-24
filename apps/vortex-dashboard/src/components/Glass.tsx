@@ -89,10 +89,11 @@ export function Skeleton({ className = '' }: { className?: string }) {
 export function Chip({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'cyan' | 'green' | 'coral' | 'blue' }) {
   const tones: Record<string, string> = {
     default: 'border-[var(--glass-border)] bg-[var(--glass-bg)] text-[var(--text-muted)]',
-    cyan: 'border-sky-300/30 bg-sky-500/10 text-sky-600 dark:text-sky-300 dark:bg-sky-500/15 dark:border-sky-400/20',
-    green: 'border-emerald-300/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-400/20',
-    coral: 'border-rose-300/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-400/20',
-    blue: 'border-indigo-300/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 dark:bg-indigo-500/15 dark:border-indigo-400/20',
+    // Use CSS variables + subtle opacity so it auto-adapts to light/dark/vortex without Tailwind dark:
+    cyan: 'border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+    green: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+    coral: 'border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300',
+    blue: 'border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
   };
   return (
     <span

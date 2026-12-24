@@ -15,6 +15,15 @@ function IconMoon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
+function IconVortex({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+      <circle cx={12} cy={12} r={3} />
+      <circle cx={12} cy={12} r={8} strokeDasharray="2.5 3.5" />
+      <path d="M12 4v2M12 18v2M4 12h2M18 12h2" strokeLinecap="round" />
+    </svg>
+  );
+}
 function IconMonitor({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
@@ -24,10 +33,11 @@ function IconMonitor({ size = 16 }: { size?: number }) {
   );
 }
 
-const OPTIONS: Array<{ key: Theme; label: string; icon: React.ReactNode }> = [
-  { key: 'light', label: 'Light', icon: <IconSun /> },
-  { key: 'dark', label: 'Dark', icon: <IconMoon /> },
-  { key: 'system', label: 'System', icon: <IconMonitor /> },
+const OPTIONS: Array<{ key: Theme; label: string; icon: React.ReactNode; hint: string }> = [
+  { key: 'light', label: 'Light', icon: <IconSun />, hint: 'Warm paper — daylight' },
+  { key: 'dark', label: 'Dark', icon: <IconMoon />, hint: 'Slate — eye-friendly dark' },
+  { key: 'vortex', label: 'Vortex', icon: <IconVortex />, hint: 'Signature — pure OLED + neon' },
+  { key: 'system', label: 'System', icon: <IconMonitor />, hint: 'Follows your OS' },
 ];
 
 export function ThemeToggle({ variant = 'pill' }: { variant?: 'pill' | 'icon' }) {
@@ -53,10 +63,7 @@ export function ThemeToggle({ variant = 'pill' }: { variant?: 'pill' | 'icon' })
   return (
     <div
       className="theme-toggle flex items-center gap-0.5 rounded-full border p-1"
-      style={{
-        background: 'var(--glass-bg)',
-        borderColor: 'var(--border-glass)',
-      }}
+      style={{ background: 'var(--glass-bg)', borderColor: 'var(--border-glass)' }}
       role="radiogroup"
       aria-label="Color theme"
     >
@@ -68,13 +75,13 @@ export function ThemeToggle({ variant = 'pill' }: { variant?: 'pill' | 'icon' })
             onClick={() => setTheme(opt.key)}
             role="radio"
             aria-checked={active}
-            aria-label={`Switch to ${opt.label} theme`}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+            aria-label={`Switch to ${opt.label} theme — ${opt.hint}`}
+            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all ${
               active
                 ? 'bg-[var(--accent-bg)] text-[var(--accent-text)] shadow-sm border border-[var(--accent-border)]'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)]'
             }`}
-            title={`${opt.label} theme`}
+            title={`${opt.label} — ${opt.hint}`}
           >
             <span className="opacity-90">{opt.icon}</span>
             <span className="hidden sm:inline">{opt.label}</span>
@@ -88,26 +95,26 @@ export function ThemeToggle({ variant = 'pill' }: { variant?: 'pill' | 'icon' })
 /** Compact inline toggle for Sidebar */
 export function SidebarThemeToggle() {
   const { theme, cycleTheme } = useTheme();
-  const label = theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'System';
+  const labels: Record<Theme, string> = { light: 'Light', dark: 'Dark', vortex: 'Vortex', system: 'System' };
+  const label = labels[theme];
   return (
     <button
       onClick={cycleTheme}
       className="flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-xs transition hover:brightness-110"
-      style={{
-        background: 'var(--glass-bg)',
-        borderColor: 'var(--border-glass)',
-        color: 'var(--text-muted)',
-      }}
+      style={{ background: 'var(--glass-bg)', borderColor: 'var(--border-glass)', color: 'var(--text-muted)' }}
       aria-label={`Theme: ${label} — click to cycle`}
-      title={`Theme: ${label} — click to cycle Light → Dark → System`}
+      title={`Theme: ${label} — click to cycle Light → Dark → Vortex → System (default)`}
     >
       <span className="flex items-center gap-2">
         <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--border-glass)]">
-          {theme === 'light' ? <IconSun size={12} /> : theme === 'dark' ? <IconMoon size={12} /> : <IconMonitor size={12} />}
+          {theme === 'light' ? <IconSun size={12} /> : theme === 'dark' ? <IconMoon size={12} /> : theme === 'vortex' ? <IconVortex size={12} /> : <IconMonitor size={12} />}
         </span>
         <span className="font-medium tracking-wide">Theme</span>
       </span>
-      <span className="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest" style={{ borderColor: 'var(--border-glass)', background: 'var(--surface)', color: 'var(--text-secondary)' }}>
+      <span
+        className="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest"
+        style={{ borderColor: 'var(--border-glass)', background: 'var(--surface)', color: 'var(--text-secondary)' }}
+      >
         {label}
       </span>
     </button>

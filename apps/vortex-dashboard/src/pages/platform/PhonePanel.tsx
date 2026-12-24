@@ -55,7 +55,7 @@ export function PhonePanel() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div>
-          <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#fff' }}>Phone OTP</h2>
+          <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Phone OTP</h2>
           <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '2px' }}>
             One-time codes for phone sign-in (public — no token needed to request/verify).
           </p>

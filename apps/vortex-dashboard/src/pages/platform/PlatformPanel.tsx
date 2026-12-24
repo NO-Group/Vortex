@@ -145,7 +145,7 @@ export function PlatformPanel({ config }: { config: PanelConfig }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div>
-          <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#fff' }}>{config.title}</h2>
+          <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>{config.title}</h2>
           <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '2px' }}>{config.subtitle}</p>
         </div>
         <GlassButton onClick={() => void load()}>↻ Refresh</GlassButton>
@@ -156,7 +156,7 @@ export function PlatformPanel({ config }: { config: PanelConfig }) {
 
       {config.createPath && config.createFields && (
         <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
-          <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
             {config.createLabel ?? `New ${config.title}`}
           </h3>
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -172,7 +172,7 @@ export function PlatformPanel({ config }: { config: PanelConfig }) {
                     style={{
                       width: '100%', padding: '8px 12px', borderRadius: '8px',
                       background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)',
-                      color: '#fff', fontSize: '13px',
+                      color: 'var(--text-primary)', fontSize: '13px',
                     }}
                   >
                     <option value="">—</option>

@@ -12,9 +12,10 @@
       try {
         var t = localStorage.getItem('vortex.theme') || 'system';
         var r = t === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+        if (r !== 'light' && r !== 'dark' && r !== 'vortex') r = 'dark';
         document.documentElement.setAttribute('data-theme', r);
         document.documentElement.classList.add(r);
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', r === 'light' ? '#fcfbf8' : '#0a0f17');
+        var cm={'light':'#fcfbf8','dark':'#0a0f17','vortex':'#000000'}; document.querySelector('meta[name="theme-color"]').setAttribute('content', cm[r]||'#0a0f17');
       } catch (e) {}
     </script>
   </head>
