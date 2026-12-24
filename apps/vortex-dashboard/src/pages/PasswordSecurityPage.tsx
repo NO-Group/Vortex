@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { api } from '../lib/api.js';
 import { GlassCard, PageTitle } from '../components/Glass.js';
 
 interface PasswordSecurityStatus {
@@ -23,18 +24,14 @@ export function PasswordSecurityPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('vortex_token');
-      const headers = { Authorization: `Bearer ${token}` };
-
-      const [lockRes, histRes] = await Promise.all([
-        fetch('/v1/auth/password-security/lockout', { headers }),
-        fetch('/v1/auth/password-security/history', { headers }),
-      ]);
-      if (lockRes.ok) setStatus(await lockRes.json());
-      if (histRes.ok) {
-        const data = await histRes.json();
-        setHistory(data.history || []);
-      }
+      try {
+        const lockData = await api.get<PasswordSecurityStatus>('/v1/auth/password-security/lockout');
+        setStatus(lockData);
+      } catch {}
+      try {
+        const histData = await api.get<{ history: PasswordHistoryEntry[] }>('/v1/auth/password-security/history');
+        setHistory(histData.history ?? []);
+      } catch {}
     } finally {
       setLoading(false);
     }
@@ -44,12 +41,10 @@ export function PasswordSecurityPage() {
 
   const checkPassword = async () => {
     if (!testPassword) return;
-    const token = localStorage.getItem('vortex_token');
-    const res = await fetch(
-      `/v1/auth/password-security/check?password=${encodeURIComponent(testPassword)}`,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    setCheckResult(await res.json());
+    try {
+      const res = await api.get<{ breached: boolean }>(`/v1/auth/password-security/check?password=${encodeURIComponent(testPassword)}`);
+      setCheckResult(res);
+    } catch { setCheckResult({ breached: false }); }
   };
 
   return (

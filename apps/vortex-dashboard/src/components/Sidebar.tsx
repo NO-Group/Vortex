@@ -251,7 +251,7 @@ export function Sidebar({
             <div className="px-3 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--text-faint)' }}>{g.title}</div>
             <div className="space-y-1">
               {g.items.map((item) => (
-                <button key={item.key} onClick={() => onNavigate(item.key)} className={`nav-item ${active === item.key ? 'active' : ''}`} title={item.hint}>
+                <button key={item.key} onClick={() => onNavigate(item.key)} aria-current={active === item.key ? 'page' : undefined} className={`nav-item ${active === item.key ? 'active' : ''}`} title={item.hint}>
                   <span style={{ color: active === item.key ? 'var(--accent-text)' : 'var(--text-faint)' }}>{icons[item.key]}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-[13px] font-medium leading-tight truncate">{item.label}</span>

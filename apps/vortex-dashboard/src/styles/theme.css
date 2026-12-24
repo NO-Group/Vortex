@@ -683,6 +683,9 @@ select.input-vortex option {
   }
 }
 
+/* Prevent long tokens/keys from breaking layout */
+.break-all-safe { overflow-wrap: anywhere; word-break: break-word; }
+
 /* Focus rings — visible, not harsh */
 :focus-visible {
   outline: 2px solid var(--focus);
