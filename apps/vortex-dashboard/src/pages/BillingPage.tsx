@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import { Banner, PageTitle } from '../components/Glass.js';
 
 interface BillingPlan {
   id: string;
@@ -121,24 +122,18 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Billing & Payments</h1>
-        <p className="mt-1 text-sm text-slate-400">
+      <PageTitle title="Billing &" accent="Payments" subtitle="
           {status?.enabled
             ? `${status.gateway?.toUpperCase() ?? 'Gateway'} gateway active · ${status.default_currency.toUpperCase()}`
-            : 'Billing not configured'}
-        </p>
-      </div>
+: 'Billing not configured'}" />
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-          {error}
-        </div>
+      <Banner tone="error">{error}</Banner>
       )}
 
       {/* Current plan summary */}
       {me && (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
+        <div className="glass p-6">
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs uppercase tracking-wider text-slate-500">Current Plan</div>
@@ -189,14 +184,14 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
               placeholder="Plan name"
               value={newPlanName}
               onChange={(e) => setNewPlanName(e.target.value)}
-              className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-interactive-focus/60 focus:outline-none"
+              className="input-vortex flex-1 px-3 py-2 text-sm"
             />
             <input
               type="number"
               placeholder="Price"
               value={newPlanPrice}
               onChange={(e) => setNewPlanPrice(e.target.value)}
-              className="w-32 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-interactive-focus/60 focus:outline-none"
+              className="input-vortex w-32 px-3 py-2 text-sm"
             />
             <button
               onClick={handleCreatePlan}
@@ -209,7 +204,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {plans.map((plan) => (
-            <div key={plan.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+            <div key={plan.id} className="glass p-5">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-white">{plan.display_name}</h3>
                 {plan.is_active ? (
@@ -245,7 +240,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
       {/* Transactions */}
       <div>
         <h2 className="mb-3 text-lg font-semibold text-white">Transactions</h2>
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl">
+        <div className="glass overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-slate-500">

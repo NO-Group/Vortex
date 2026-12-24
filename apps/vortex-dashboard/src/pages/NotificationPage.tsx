@@ -14,7 +14,6 @@ import {
   Chip,
   Skeleton,
   GlassCard,
-  GlassInput,
   GlassTextArea,
 } from '../components/Glass.js';
 import { formatDateTime, shortId } from '../lib/format.js';
@@ -263,7 +262,7 @@ export function NotificationPage() {
       <GlassCard style={{ marginBottom: '24px', padding: '24px' }}>
         <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Send Notification</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '500px' }}>
-          <GlassInput
+          <input className="input-vortex w-full px-3 py-2 text-sm"
             placeholder="Notification title"
             value={title}
             onChange={onTitleChange}
@@ -276,7 +275,7 @@ export function NotificationPage() {
             disabled={busy}
             rows={3}
           />
-          <GlassInput
+          <input className="input-vortex w-full px-3 py-2 text-sm"
             placeholder="Open URL (optional)"
             value={dataUrl}
             onChange={onDataUrlChange}

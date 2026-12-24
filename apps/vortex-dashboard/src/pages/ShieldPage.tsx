@@ -65,7 +65,7 @@ export function ShieldPage() {
       </div>
 
       {/* Attestation */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+      <div className="glass p-5">
         <h2 className="text-sm font-semibold text-white">Client Attestation</h2>
         <p className="text-xs text-slate-500">Verify AppCheck / Play Integrity / SafetyNet attestation payloads</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
@@ -74,7 +74,7 @@ export function ShieldPage() {
             <select
               value={attestationType}
               onChange={(e) => setAttestationType(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
+              className="input-vortex mt-1 w-full px-3 py-2 text-sm"
             >
               <option value="app_check">App Check</option>
               <option value="play_integrity">Play Integrity</option>
@@ -87,7 +87,7 @@ export function ShieldPage() {
               value={payload}
               onChange={(e) => setPayload(e.target.value)}
               rows={5}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs text-slate-300"
+              className="input-vortex mt-1 w-full px-3 py-2 font-mono text-xs"
             />
           </div>
         </div>
@@ -116,23 +116,23 @@ export function ShieldPage() {
       </div>
 
       {/* Signature */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+      <div className="glass p-5">
         <h2 className="text-sm font-semibold text-white">Request Signature</h2>
         <p className="text-xs text-slate-500">Generate HMAC-SHA256/512 signatures for API request signing</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div>
             <label className="text-xs text-slate-400">Method</label>
-            <select value={sigMethod} onChange={(e) => setSigMethod(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+            <select value={sigMethod} onChange={(e) => setSigMethod(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2 text-sm">
               <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
             </select>
           </div>
           <div className="col-span-2">
             <label className="text-xs text-slate-400">Path</label>
-            <input value={sigPath} onChange={(e) => setSigPath(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" />
+            <input value={sigPath} onChange={(e) => setSigPath(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2 text-sm" />
           </div>
           <div className="col-span-3">
             <label className="text-xs text-slate-400">Body</label>
-            <textarea value={sigBody} onChange={(e) => setSigBody(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs text-slate-300" />
+            <textarea value={sigBody} onChange={(e) => setSigBody(e.target.value)} rows={2} className="input-vortex mt-1 w-full px-3 py-2 font-mono text-xs" />
           </div>
         </div>
         <button onClick={verifySignature} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">
@@ -143,7 +143,7 @@ export function ShieldPage() {
 
       {/* Attestations list */}
       {attestations.length > 0 && (
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+        <div className="glass p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-white">Recent Attestations</h2>
             <button onClick={loadAttestations} className="text-xs text-spectrum-cyan hover:underline">Refresh</button>

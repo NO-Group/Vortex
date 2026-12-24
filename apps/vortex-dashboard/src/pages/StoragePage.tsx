@@ -211,7 +211,7 @@ export function StoragePage() {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         onClick={() => fileRef.current?.click()}
-        className={`glass glass-hover flex cursor-pointer flex-col items-center justify-center border-dashed px-6 py-10 text-center transition ${
+        className={`glass flex cursor-pointer flex-col items-center justify-center border-dashed px-6 py-10 text-center transition ${
           dragging ? 'border-interactive-focus bg-interactive-focus/10' : ''
         }`}
       >

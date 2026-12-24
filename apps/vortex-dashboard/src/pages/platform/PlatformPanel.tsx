@@ -3,7 +3,6 @@ import { api, ApiError } from '../../lib/api.js';
 import {
   Banner,
   GlassButton,
-  GlassInput,
   GlassTextArea,
   GradientButton,
   Skeleton,
@@ -198,7 +197,7 @@ export function PlatformPanel({ config }: { config: PanelConfig }) {
                     {field.label}
                   </label>
                 ) : (
-                  <GlassInput
+                  <input className="input-vortex w-full px-3 py-2 text-sm"
                     type={field.type === 'number' ? 'number' : 'text'}
                     value={values[field.name] ?? ''}
                     onChange={(e: ChangeEvent<HTMLInputElement>) => set(field.name, e.target.value)}

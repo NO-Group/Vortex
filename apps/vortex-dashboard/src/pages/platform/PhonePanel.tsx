@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { api, ApiError } from '../../lib/api.js';
-import { Banner, GlassButton, GlassInput, GradientButton, Skeleton } from '../../components/Glass.js';
+import { Banner, GlassButton, GradientButton, Skeleton } from '../../components/Glass.js';
 import { DataTable } from '../../components/DataTable.js';
 
 /** Phone OTP — request / verify (public signup flow) + my OTPs. */
@@ -67,14 +67,14 @@ export function PhonePanel() {
       <form onSubmit={handleRequest} style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>Phone</label>
-          <GlassInput value={phone} onChange={(e: ChangeEvent<HTMLInputElement>) => setPhone(e.target.value)} placeholder="+2348012345678" />
+          <input className="input-vortex w-full px-3 py-2 text-sm" value={phone} onChange={(e: ChangeEvent<HTMLInputElement>) => setPhone(e.target.value)} placeholder="+2348012345678" />
         </div>
         <GradientButton type="submit">Request OTP</GradientButton>
       </form>
       <form onSubmit={handleVerify} style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>Code</label>
-          <GlassInput value={code} onChange={(e: ChangeEvent<HTMLInputElement>) => setCode(e.target.value)} placeholder="123456" />
+          <input className="input-vortex w-full px-3 py-2 text-sm" value={code} onChange={(e: ChangeEvent<HTMLInputElement>) => setCode(e.target.value)} placeholder="123456" />
         </div>
         <GradientButton type="submit">Verify</GradientButton>
       </form>

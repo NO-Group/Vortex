@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { api, ApiError } from '../../lib/api.js';
-import { Banner, GlassButton, GlassInput, GradientButton } from '../../components/Glass.js';
+import { Banner, GlassButton, GradientButton } from '../../components/Glass.js';
 
 /** Distributed cache — get / set / delete / stats. */
 export function CachePanel() {
@@ -73,20 +73,20 @@ export function CachePanel() {
       <form onSubmit={handleGet} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div>
           <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>Key</label>
-          <GlassInput value={key} onChange={(e: ChangeEvent<HTMLInputElement>) => setKey(e.target.value)} placeholder="session:123" />
+          <input className="input-vortex w-full px-3 py-2 text-sm" value={key} onChange={(e: ChangeEvent<HTMLInputElement>) => setKey(e.target.value)} placeholder="session:123" />
         </div>
         <div>
           <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>Value (JSON)</label>
-          <GlassInput value={value} onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)} placeholder='{"theme":"dark"}' />
+          <input className="input-vortex w-full px-3 py-2 text-sm" value={value} onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)} placeholder='{"theme":"dark"}' />
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
           <div style={{ flex: 1 }}>
             <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>TTL (seconds)</label>
-            <GlassInput type="number" value={ttl} onChange={(e: ChangeEvent<HTMLInputElement>) => setTtl(e.target.value)} placeholder="3600" />
+            <input className="input-vortex w-full px-3 py-2 text-sm" type="number" value={ttl} onChange={(e: ChangeEvent<HTMLInputElement>) => setTtl(e.target.value)} placeholder="3600" />
           </div>
           <div style={{ flex: 1 }}>
             <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>Namespace</label>
-            <GlassInput value={namespace} onChange={(e: ChangeEvent<HTMLInputElement>) => setNamespace(e.target.value)} placeholder="app" />
+            <input className="input-vortex w-full px-3 py-2 text-sm" value={namespace} onChange={(e: ChangeEvent<HTMLInputElement>) => setNamespace(e.target.value)} placeholder="app" />
           </div>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

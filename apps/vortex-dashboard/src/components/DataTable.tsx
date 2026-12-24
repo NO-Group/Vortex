@@ -13,9 +13,7 @@ export function DataTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center text-sm text-slate-500">
-        no rows match this query
-      </div>
+      <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-10 text-center text-sm text-slate-500">No rows — adjust filters or insert a row</div>
     );
   }
 
@@ -28,8 +26,8 @@ export function DataTable({
   };
 
   return (
-    <div className="max-h-[520px] overflow-auto rounded-[12px] border border-white/[0.06]">
-      <table className="data-table">
+    <div className="overflow-x-auto rounded-[12px] border border-white/[0.06]"><div className="max-h-[520px] overflow-auto min-w-full">
+      <table className="data-table min-w-[560px]">
         <thead>
           <tr>
             {columns.map((col) => (
@@ -65,6 +63,6 @@ export function DataTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </div></div>
   );
 }
