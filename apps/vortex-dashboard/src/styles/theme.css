@@ -762,3 +762,28 @@ select.input-vortex option {
 
 /* Chart overrides — ensure Recharts tooltips are readable */
 [data-theme='light'] .recharts-tooltip-wrapper { filter: drop-shadow(0 4px 12px rgba(15,23,42,0.08)); }
+
+[data-theme='light'] .text-slate-600 { color: var(--text-muted) !important; }
+[data-theme='light'] .text-slate-500 { color: var(--text-muted) !important; }
+[data-theme='light'] .text-slate-300 { color: var(--text-secondary) !important; }
+[data-theme='light'] .text-slate-200 { color: var(--text-primary) !important; }
+[data-theme='light'] .bg-slate-500\/15 { background: rgba(15,23,42,0.08) !important; }
+
+[data-theme='vortex'] .bg-grid-map { opacity: 0.25; }
+[data-theme='vortex'] .bg-mesh { opacity: 0.9; }
+[data-theme='vortex'] .skeleton { background: rgba(255,255,255,0.07); }
+[data-theme='vortex'] .data-table thead th { background: #0a0a14; }
+
+/* Light remaps for brand accents - keep visible, soften for eyes */
+[data-theme='light'] .bg-spectrum-coral\/10 { background: rgba(244, 63, 94, 0.06) !important; }
+[data-theme='light'] .bg-spectrum-cyan\/10 { background: rgba(14, 165, 233, 0.06) !important; }
+[data-theme='light'] .border-spectrum-coral\/20 { border-color: rgba(244, 63, 94, 0.14) !important; }
+[data-theme='light'] .text-spectrum-coral { color: #e11d48 !important; }
+[data-theme='light'] .text-spectrum-cyan { color: #0284c7 !important; }
+[data-theme='light'] .text-spectrum-green { color: #15803d !important; }
+[data-theme='light'] .text-spectrum-mint { color: #0d9488 !important; }
+[data-theme='light'] .text-emerald-400, [data-theme='light'] .text-emerald-300 { color: #15803d !important; }
+[data-theme='light'] .bg-emerald-500\/20 { background: rgba(16, 185, 129, 0.10) !important; }
+[data-theme='light'] .bg-black\/20, [data-theme='light'] .bg-black\/30, [data-theme='light'] .bg-black\/40, [data-theme='light'] .bg-black\/50, [data-theme='light'] .bg-black\/60 { background: rgba(15, 23, 42, 0.04) !important; }
+[data-theme='light'] .border-white\/20 { border-color: rgba(15,23,42,0.10) !important; }
+[data-theme='light'] .console-core { background: #f8fafc !important; border-color: #e2e8f0 !important; color: #334155 !important; }

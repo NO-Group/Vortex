@@ -272,9 +272,9 @@ export function DatabasePage() {
                     <span className="font-mono text-[11px] text-slate-200">{col.name}</span>
                     <span className="text-[9px] text-slate-500">{col.type}</span>
                     {col.nullable ? (
-                      <span className="text-[8px] text-slate-600">nullable</span>
+                      <span className="text-[9px] text-slate-600">nullable</span>
                     ) : (
-                      <span className="text-[8px] text-spectrum-green">required</span>
+                      <span className="text-[9px] text-spectrum-green">required</span>
                     )}
                   </div>
                 ))}

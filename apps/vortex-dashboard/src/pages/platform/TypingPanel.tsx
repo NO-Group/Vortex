@@ -35,7 +35,7 @@ export function TypingPanel() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#fff' }}>Typing Indicators</h2>
+        <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Typing Indicators</h2>
         <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '2px' }}>
           Presence for chat rooms — set your status, see who's typing.
         </p>

@@ -166,7 +166,7 @@ export default function SearchPage() {
                     borderRadius: '8px',
                     background: 'rgba(0,0,0,0.3)',
                     border: '1px solid var(--vt-border, rgba(255,255,255,0.1))',
-                    color: 'var(--vt-text, #fff)',
+                    color: 'var(--text-primary)',
                     fontSize: '13px',
                   }}
                 >
@@ -269,7 +269,7 @@ export default function SearchPage() {
                     borderRadius: '8px',
                     background: 'rgba(0,0,0,0.3)',
                     border: '1px solid var(--vt-border, rgba(255,255,255,0.1))',
-                    color: 'var(--vt-text, #fff)',
+                    color: 'var(--text-primary)',
                     fontSize: '13px',
                   }}
                 >

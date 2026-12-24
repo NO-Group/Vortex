@@ -3,15 +3,15 @@ import type { TableEvent } from '../lib/api.js';
 import { formatTime } from '../lib/format.js';
 
 const actionColor: Record<TableEvent['action'], string> = {
-  INSERT: 'text-emerald-600 dark:text-emerald-400',
-  UPDATE: 'text-sky-600 dark:text-sky-300',
-  DELETE: 'text-rose-600 dark:text-rose-300',
+  INSERT: 'text-emerald-500',
+  UPDATE: 'text-sky-500',
+  DELETE: 'text-rose-500',
 };
 
 const actionBg: Record<TableEvent['action'], string> = {
-  INSERT: 'bg-emerald-500/10 border-emerald-500/20 dark:bg-emerald-500/15 dark:border-emerald-500/30',
-  UPDATE: 'bg-sky-500/10 border-sky-500/20 dark:bg-sky-500/15 dark:border-sky-500/30',
-  DELETE: 'bg-rose-500/10 border-rose-500/20 dark:bg-rose-500/15 dark:border-rose-500/30',
+  INSERT: 'bg-emerald-500/10 border-emerald-500/20',
+  UPDATE: 'bg-sky-500/10 border-sky-500/20',
+  DELETE: 'bg-rose-500/10 border-rose-500/20',
 };
 
 /**

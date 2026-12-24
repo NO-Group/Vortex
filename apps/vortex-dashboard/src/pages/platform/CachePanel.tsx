@@ -64,7 +64,7 @@ export function CachePanel() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#fff' }}>Distributed Cache</h2>
+        <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Distributed Cache</h2>
         <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '2px' }}>
           Key/value cache with TTL and namespaces.
         </p>

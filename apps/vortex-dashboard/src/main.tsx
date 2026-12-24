@@ -6,7 +6,7 @@ import './styles/theme.css';
 
 // Set initial theme ASAP to prevent flash of wrong theme
 try {
-  const stored = localStorage.getItem('vortex.theme') as 'light' | 'dark' | 'system' | null;
+  const stored = localStorage.getItem('vortex.theme') as 'light' | 'dark' | 'vortex' | 'system' | null;
   const pref = stored ?? 'system';
   const resolved =
     pref === 'system'
