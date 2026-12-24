@@ -113,6 +113,57 @@
   --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.07);
 }
 
+/* ── Vortex signature: pure OLED + neon — brand immersion ─────────── */
+[data-theme='vortex'] {
+  --canvas: #000000;
+  --canvas-soft: #050507;
+  --surface: #0a0a0f;
+  --surface-raised: #11111a;
+  --stroke: #1a1a2e;
+  --stroke-strong: #252542;
+
+  --text-primary: #f1f5ff;
+  --text-secondary: #c9d1ff;
+  --text-muted: #8b8db3;
+  --text-faint: #5a5c7a;
+
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --hover-bg: rgba(255, 255, 255, 0.08);
+
+  --accent-bg: rgba(102, 84, 255, 0.16);
+  --accent-border: rgba(102, 84, 255, 0.38);
+  --accent-text: #a8a0ff;
+
+  --focus: #6654ff;
+  --success: #1bff6b;
+  --warning: #ffbf3f;
+  --danger: #ff4d8d;
+
+  --overlay: rgba(0, 0, 0, 0.78);
+  --skeleton: rgba(255, 255, 255, 0.07);
+
+  --spectrum: linear-gradient(to top right, #004bff 0%, #a38cff 20%, #ffa1c5 40%, #00d2ff 60%, #00e6a6 80%, #1bff6b 100%);
+  --sweep: conic-gradient(from 0deg, #004bff 0%, #a38cff 16%, #ffa1c5 33%, #00d2ff 50%, #00e6a6 66%, #1bff6b 83%, #004bff 100%);
+  --spectrum-soft: linear-gradient(to top right, #004bff 0%, #a38cff 20%, #ffa1c5 40%, #00d2ff 60%, #00e6a6 80%, #1bff6b 100%);
+
+  --scroll-thumb: rgba(255, 255, 255, 0.18);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(102, 84, 255, 0.15);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+[data-theme='vortex'] {
+  color-scheme: dark;
+}
+[data-theme='vortex'] .glass {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(102,84,255,0.08);
+  backdrop-filter: blur(16px);
+}
+[data-theme='vortex'] .tracking-line { box-shadow: 0 0 16px rgba(102,84,255,0.7); }
+[data-theme='vortex'] .btn-kinetic { box-shadow: 0 4px 20px rgba(102,84,255,0.32); }
+[data-theme='vortex'] .nav-item.active { box-shadow: 0 0 18px rgba(102,84,255,0.22), inset 0 1px 0 rgba(255,255,255,0.08); }
+
 /* ── Base ─────────────────────────────────────────────────────────────── */
 html,
 body,

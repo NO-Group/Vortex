@@ -13,7 +13,7 @@ try {
       ? window.matchMedia('(prefers-color-scheme: light)').matches
         ? 'light'
         : 'dark'
-      : pref;
+      : (pref as string) === 'vortex' ? 'vortex' : (pref as string) === 'light' || (pref as string) === 'dark' ? pref as 'light'|'dark' : 'dark';
   document.documentElement.setAttribute('data-theme', resolved);
   document.documentElement.classList.add(resolved);
 } catch {

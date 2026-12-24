@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export type Theme = 'light' | 'dark' | 'system';
-export type ResolvedTheme = 'light' | 'dark';
+export type Theme = 'light' | 'dark' | 'vortex' | 'system';
+export type ResolvedTheme = 'light' | 'dark' | 'vortex';
 
 const STORAGE_KEY = 'vortex.theme';
 
@@ -12,20 +12,23 @@ function getSystemTheme(): ResolvedTheme {
 
 function resolveTheme(theme: Theme): ResolvedTheme {
   if (theme === 'system') return getSystemTheme();
-  return theme;
+  return theme as ResolvedTheme;
 }
 
 function applyTheme(theme: Theme) {
   const resolved = resolveTheme(theme);
   const root = document.documentElement;
   root.setAttribute('data-theme', resolved);
-  // For Tailwind / compat — keep .light/.dark classes if needed
-  root.classList.remove('light', 'dark');
+  root.classList.remove('light', 'dark', 'vortex');
   root.classList.add(resolved);
-  // Update theme-color meta for mobile browser chrome
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', resolved === 'light' ? '#fcfbf8' : '#0a0f17');
+    const map: Record<ResolvedTheme, string> = {
+      light: '#fcfbf8',
+      dark: '#0a0f17',
+      vortex: '#000000',
+    };
+    meta.setAttribute('content', map[resolved]);
   }
 }
 
@@ -38,14 +41,13 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const THEME_ORDER: Theme[] = ['light', 'dark', 'system'];
+const THEME_ORDER: Theme[] = ['light', 'dark', 'vortex', 'system'];
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'dark';
+    if (typeof window === 'undefined') return 'system';
     const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
     if (stored && THEME_ORDER.includes(stored)) return stored;
-    // Default to system on first visit — respects OS, professional
     return 'system';
   });
 
@@ -67,7 +69,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme(next);
   };
 
-  // Apply on mount + when system preference changes while in "system" mode
   useEffect(() => {
     applyTheme(theme);
     if (theme !== 'system') return;
@@ -77,7 +78,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mql.removeEventListener('change', onChange);
   }, [theme]);
 
-  // Also apply immediately on first render (SSR-safe)
   useEffect(() => {
     applyTheme(theme);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
