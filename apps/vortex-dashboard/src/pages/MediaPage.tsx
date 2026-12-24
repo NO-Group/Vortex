@@ -87,78 +87,78 @@ export function MediaPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Media & Storage</h1>
-        <p className="text-sm text-slate-400">Chunked uploads, bulk deletion, and media transformations</p>
+        <h1 className="text-2xl font-bold tracking-tight text-primary">Media & Storage</h1>
+        <p className="text-sm text-muted">Chunked uploads, bulk deletion, and media transformations</p>
       </div>
 
       {/* Chunked Upload */}
       <div className="glass p-5">
-        <h2 className="text-sm font-semibold text-white">Chunked Upload</h2>
-        <p className="text-xs text-slate-500">Multipart upload for large files — init, upload chunks, complete</p>
+        <h2 className="text-sm font-semibold text-primary">Chunked Upload</h2>
+        <p className="text-xs text-muted">Multipart upload for large files — init, upload chunks, complete</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div className="col-span-2">
-            <label className="text-xs text-slate-400">Object Key</label>
-            <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="uploads/video.mp4" className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-white" />
+            <label className="text-xs text-muted">Object Key</label>
+            <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="uploads/video.mp4" className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-primary" />
           </div>
           <div>
-            <label className="text-xs text-slate-400">Total Chunks</label>
-            <input type="number" value={totalChunks} onChange={(e) => setTotalChunks(parseInt(e.target.value) || 1)} min={1} max={1000} className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-white" />
+            <label className="text-xs text-muted">Total Chunks</label>
+            <input type="number" value={totalChunks} onChange={(e) => setTotalChunks(parseInt(e.target.value) || 1)} min={1} max={1000} className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-primary" />
           </div>
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={initUpload} className="rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">
+          <button onClick={initUpload} className="rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-[var(--focus)] transition hover:bg-spectrum-cyan/30">
             Init Upload
           </button>
           {uploadId && (
-            <button onClick={completeUpload} className="rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-300 hover:border-white/20 transition">
+            <button onClick={completeUpload} className="rounded-lg border border-glass px-4 py-2.5 text-sm text-secondary hover:border-glass transition">
               Complete Upload
             </button>
           )}
         </div>
         {uploadId && (
-          <div className="mt-3 rounded-lg border border-white/[0.07] bg-black/20 p-3">
-            <p className="font-mono text-xs text-slate-400">Upload ID: {uploadId}</p>
-            <div className="mt-2 h-2 rounded-full bg-black/40">
+          <div className="mt-3 rounded-lg border border-glass bg-canvas-soft p-3">
+            <p className="font-mono text-xs text-muted">Upload ID: {uploadId}</p>
+            <div className="mt-2 h-2 rounded-full bg-canvas-soft">
               <div className="h-full rounded-full bg-spectrum-cyan/50 transition-all" style={{ width: `${(chunkProgress / totalChunks) * 100}%` }} />
             </div>
-            <p className="mt-1 text-xs text-slate-500">{chunkProgress}/{totalChunks} chunks received</p>
+            <p className="mt-1 text-xs text-muted">{chunkProgress}/{totalChunks} chunks received</p>
           </div>
         )}
-        {uploadResult && <p className="mt-2 font-mono text-xs text-slate-400">{uploadResult}</p>}
+        {uploadResult && <p className="mt-2 font-mono text-xs text-muted">{uploadResult}</p>}
       </div>
 
       {/* Bulk Delete */}
       <div className="glass p-5">
-        <h2 className="text-sm font-semibold text-white">Bulk Delete</h2>
-        <p className="text-xs text-slate-500">Delete multiple objects at once (one key per line)</p>
+        <h2 className="text-sm font-semibold text-primary">Bulk Delete</h2>
+        <p className="text-xs text-muted">Delete multiple objects at once (one key per line)</p>
         <textarea
           value={bulkKeys}
           onChange={(e) => setBulkKeys(e.target.value)}
           rows={4}
           placeholder="uploads/file1.mp4\nuploads/file2.png\nuploads/file3.jpg"
-          className="mt-3 w-full input-vortex px-3 py-2 font-mono text-xs text-slate-300"
+          className="mt-3 w-full input-vortex px-3 py-2 font-mono text-xs text-secondary"
         />
         <button onClick={bulkDelete} className="mt-3 rounded-lg border border-spectrum-coral/30 bg-spectrum-coral/10 px-4 py-2.5 text-sm font-medium text-spectrum-coral transition hover:bg-spectrum-coral/20">
           Delete Objects
         </button>
-        {bulkResult && <p className="mt-2 font-mono text-xs text-slate-400">{bulkResult}</p>}
+        {bulkResult && <p className="mt-2 font-mono text-xs text-muted">{bulkResult}</p>}
       </div>
 
       {/* Transformations */}
       <div className="glass p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">Media Transformations</h2>
-          <button onClick={loadTransforms} className="text-xs text-spectrum-cyan hover:underline">Refresh</button>
+          <h2 className="text-sm font-semibold text-primary">Media Transformations</h2>
+          <button onClick={loadTransforms} className="text-xs text-[var(--focus)] hover:underline">Refresh</button>
         </div>
-        <p className="text-xs text-slate-500">Request image/video transformations (resize, crop, format, quality, rotate)</p>
+        <p className="text-xs text-muted">Request image/video transformations (resize, crop, format, quality, rotate)</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div className="col-span-2">
-            <label className="text-xs text-slate-400">Source Key</label>
-            <input value={transformKey} onChange={(e) => setTransformKey(e.target.value)} placeholder="uploads/photo.jpg" className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-white" />
+            <label className="text-xs text-muted">Source Key</label>
+            <input value={transformKey} onChange={(e) => setTransformKey(e.target.value)} placeholder="uploads/photo.jpg" className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-primary" />
           </div>
           <div>
-            <label className="text-xs text-slate-400">Operation</label>
-            <select value={transformOp} onChange={(e) => setTransformOp(e.target.value)} className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-white">
+            <label className="text-xs text-muted">Operation</label>
+            <select value={transformOp} onChange={(e) => setTransformOp(e.target.value)} className="mt-1 w-full input-vortex px-3 py-2.5 text-sm text-primary">
               <option value="resize">Resize</option>
               <option value="crop">Crop</option>
               <option value="format">Format</option>
@@ -167,20 +167,20 @@ export function MediaPage() {
             </select>
           </div>
           <div className="col-span-3">
-            <label className="text-xs text-slate-400">Params (JSON)</label>
-            <textarea value={transformParams} onChange={(e) => setTransformParams(e.target.value)} rows={2} className="mt-1 w-full input-vortex px-3 py-2 font-mono text-xs text-slate-300" />
+            <label className="text-xs text-muted">Params (JSON)</label>
+            <textarea value={transformParams} onChange={(e) => setTransformParams(e.target.value)} rows={2} className="mt-1 w-full input-vortex px-3 py-2 font-mono text-xs text-secondary" />
           </div>
         </div>
-        <button onClick={requestTransform} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">
+        <button onClick={requestTransform} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-[var(--focus)] transition hover:bg-spectrum-cyan/30">
           Request Transformation
         </button>
         {transforms.length > 0 && (
           <div className="mt-4 space-y-2">
             {transforms.map((t) => (
-              <div key={t.id} className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2">
+              <div key={t.id} className="flex items-center justify-between rounded-lg border border-glass bg-canvas-soft px-3 py-2">
                 <div>
-                  <span className="text-sm text-white">{t.operation}</span>
-                  <span className="ml-2 font-mono text-xs text-slate-500">{t.key} → {t.outputKey}</span>
+                  <span className="text-sm text-primary">{t.operation}</span>
+                  <span className="ml-2 font-mono text-xs text-muted">{t.key} → {t.outputKey}</span>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${t.status === 'completed' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
                   {t.status}

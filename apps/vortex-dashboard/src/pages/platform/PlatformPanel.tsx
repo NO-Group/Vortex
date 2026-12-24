@@ -155,7 +155,7 @@ export function PlatformPanel({ config }: { config: PanelConfig }) {
       {notice && <Banner tone="ok">{notice}</Banner>}
 
       {config.createPath && config.createFields && (
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
+        <div className="rounded-2xl border border-glass bg-glass p-5 backdrop-blur-xl">
           <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
             {config.createLabel ?? `New ${config.title}`}
           </h3>

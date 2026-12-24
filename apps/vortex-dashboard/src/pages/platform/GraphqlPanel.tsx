@@ -27,29 +27,29 @@ export function GraphqlPanel() {
     }
   };
 
-  if (loading) return <div className="text-xs text-slate-500">Loading GraphQL schema…</div>;
+  if (loading) return <div className="text-xs text-muted">Loading GraphQL schema…</div>;
 
   return (
     <div className="space-y-6">
       <div className="glass p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">GraphQL — federated gateway</h2>
-        <p className="mt-2 text-xs text-slate-500">
-          {schema?.federated ? `Federated via ${schema.federationUrl}` : 'Local fallback (set GRAPHQL_FEDERATION_URL for full federation).'} HMAC-signed proxy forwards <span className="font-mono text-slate-300">x-vortex-auth</span> + <span className="font-mono text-slate-300">x-vortex-signature</span>.
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">GraphQL — federated gateway</h2>
+        <p className="mt-2 text-xs text-muted">
+          {schema?.federated ? `Federated via ${schema.federationUrl}` : 'Local fallback (set GRAPHQL_FEDERATION_URL for full federation).'} HMAC-signed proxy forwards <span className="font-mono text-secondary">x-vortex-auth</span> + <span className="font-mono text-secondary">x-vortex-signature</span>.
         </p>
         {schema?.sdl && (
-          <pre className="mt-4 overflow-auto rounded-xl bg-black/30 p-4 text-xs text-slate-300">{schema.sdl}</pre>
+          <pre className="mt-4 overflow-auto rounded-xl bg-canvas-soft p-4 text-xs text-secondary">{schema.sdl}</pre>
         )}
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
       </div>
 
       <div className="glass p-6">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Try a query</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Try a query</h3>
         <GlassTextArea value={query} onChange={(e) => setQuery(e.target.value)} placeholder="{ health }" rows={4} />
         <div className="mt-3 flex gap-2">
           <GlassButton onClick={() => void run()}>Run query</GlassButton>
           <GlassButton onClick={() => setQuery('{ health }')}>Reset</GlassButton>
         </div>
-        {result && <pre className="mt-4 overflow-auto rounded-xl bg-black/30 p-4 text-xs text-emerald-300">{JSON.stringify(result, null, 2)}</pre>}
+        {result && <pre className="mt-4 overflow-auto rounded-xl bg-canvas-soft p-4 text-xs text-emerald-300">{JSON.stringify(result, null, 2)}</pre>}
       </div>
     </div>
   );

@@ -141,14 +141,14 @@ export function WebhookPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Webhook list */}
         <GlassCard className="p-5 lg:col-span-2">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             Registered Webhooks
           </div>
           <div className="mt-4 space-y-3">
             {webhooks === null ? (
               <Skeleton className="h-24" />
             ) : webhooks.length === 0 ? (
-              <div className="rounded-[12px] border border-dashed border-white/[0.08] p-8 text-center text-[13px] text-slate-500">
+              <div className="rounded-[12px] border border-dashed border-glass p-8 text-center text-[13px] text-muted">
                 No webhooks registered yet
               </div>
             ) : (
@@ -158,13 +158,13 @@ export function WebhookPage() {
                   className={`rounded-[12px] border p-4 transition cursor-pointer ${
                     selectedId === w.id
                       ? 'border-interactive-focus/40 bg-interactive-focus/[0.05]'
-                      : 'border-white/[0.07] bg-white/[0.02] hover:border-white/[0.15]'
+                      : 'border-glass bg-glass hover:border-glass'
                   }`}
                   onClick={() => setSelectedId(w.id)}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="font-mono text-[13px] text-slate-200 truncate">
+                      <div className="font-mono text-[13px] text-primary truncate">
                         {w.url}
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -177,19 +177,19 @@ export function WebhookPage() {
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`text-[10px] font-semibold ${
-                            w.active ? 'text-spectrum-green' : 'text-slate-500'
+                            w.active ? 'text-[var(--success)]' : 'text-muted'
                           }`}
                         >
                           {w.active ? '● active' : '○ inactive'}
                         </span>
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-muted">
                         ✓{w.success_count} ✗{w.failure_count}
                       </div>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-600">
+                    <span className="text-[10px] text-faint">
                       {w.last_delivered_at ? formatDateTime(w.last_delivered_at) : 'never delivered'}
                     </span>
                     <button
@@ -210,12 +210,12 @@ export function WebhookPage() {
 
         {/* Create form */}
         <GlassCard className="p-5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             Register Webhook
           </div>
           <form onSubmit={createWebhook} className="mt-4 space-y-4">
             <div>
-              <label className="text-[11px] font-medium text-slate-400">Endpoint URL</label>
+              <label className="text-[11px] font-medium text-muted">Endpoint URL</label>
               <input
                 type="url"
                 value={url}
@@ -225,7 +225,7 @@ export function WebhookPage() {
               />
             </div>
             <div>
-              <label className="text-[11px] font-medium text-slate-400">Events</label>
+              <label className="text-[11px] font-medium text-muted">Events</label>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {EVENT_OPTIONS.map((event) => (
                   <button
@@ -235,7 +235,7 @@ export function WebhookPage() {
                     className={`rounded-full border px-2.5 py-1 text-[11px] font-mono transition ${
                       selectedEvents.includes(event)
                         ? 'border-spectrum-violet/50 bg-spectrum-violet/15 text-spectrum-violet'
-                        : 'border-white/[0.08] text-slate-500 hover:border-white/[0.15]'
+                        : 'border-glass text-muted hover:border-glass'
                     }`}
                   >
                     {event}
@@ -252,7 +252,7 @@ export function WebhookPage() {
           {selected && (
             <div className="mt-6">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
                   Delivery Log
                 </div>
                 <GlassButton
@@ -262,34 +262,34 @@ export function WebhookPage() {
                   Regenerate secret
                 </GlassButton>
               </div>
-              <div className="mt-3 rounded-[12px] border border-white/[0.07] bg-black/30 p-3 font-mono text-[11px] leading-relaxed text-slate-400">
+              <div className="mt-3 rounded-[12px] border border-glass bg-canvas-soft p-3 font-mono text-[11px] leading-relaxed text-muted">
                 Secret: {selected.secret}
               </div>
               <div className="mt-3 space-y-2">
                 {log === null ? (
                   <Skeleton className="h-16" />
                 ) : log.length === 0 ? (
-                  <div className="text-center text-[12px] text-slate-600 py-4">
+                  <div className="text-center text-[12px] text-faint py-4">
                     No deliveries yet
                   </div>
                 ) : (
                   log.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-start justify-between gap-2 rounded-[10px] border border-white/[0.06] bg-white/[0.02] p-2.5"
+                      className="flex items-start justify-between gap-2 rounded-[10px] border border-glass bg-glass p-2.5"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span
                             className={`text-[10px] font-semibold ${
                               entry.status === 'delivered'
-                                ? 'text-spectrum-green'
+                                ? 'text-[var(--success)]'
                                 : 'text-spectrum-coral'
                             }`}
                           >
                             {entry.status}
                           </span>
-                          <span className="text-[11px] text-slate-400">{entry.event}</span>
+                          <span className="text-[11px] text-muted">{entry.event}</span>
                         </div>
                         {entry.error && (
                           <div className="text-[10px] text-spectrum-coral/70 mt-0.5 truncate">
@@ -297,7 +297,7 @@ export function WebhookPage() {
                           </div>
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-600 shrink-0">
+                      <span className="text-[10px] text-faint shrink-0">
                         {formatDateTime(entry.created_at)}
                       </span>
                     </div>

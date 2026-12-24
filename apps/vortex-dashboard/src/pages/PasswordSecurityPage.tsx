@@ -63,7 +63,7 @@ export function PasswordSecurityPage() {
           {/* Lockout Status */}
           {status && (
             <GlassCard>
-              <h3 className="text-lg font-semibold text-white mb-3">Account Lockout Status</h3>
+              <h3 className="text-lg font-semibold text-primary mb-3">Account Lockout Status</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <div className="text-xs text-gray-500">Status</div>
@@ -73,15 +73,15 @@ export function PasswordSecurityPage() {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Failed Attempts</div>
-                  <div className="text-sm text-white">{status.failedCount}</div>
+                  <div className="text-sm text-primary">{status.failedCount}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Attempts Remaining</div>
-                  <div className="text-sm text-white">{status.attemptsRemaining}</div>
+                  <div className="text-sm text-primary">{status.attemptsRemaining}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Locked Until</div>
-                  <div className="text-sm text-white">
+                  <div className="text-sm text-primary">
                     {status.lockedUntil ? new Date(status.lockedUntil).toLocaleString() : '—'}
                   </div>
                 </div>
@@ -91,7 +91,7 @@ export function PasswordSecurityPage() {
 
           {/* Breach Check */}
           <GlassCard>
-            <h3 className="text-lg font-semibold text-white mb-3">Breach Detection</h3>
+            <h3 className="text-lg font-semibold text-primary mb-3">Breach Detection</h3>
             <div className="flex gap-2 mb-3">
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="password"
@@ -123,7 +123,7 @@ export function PasswordSecurityPage() {
 
           {/* Password History */}
           <GlassCard>
-            <h3 className="text-lg font-semibold text-white mb-3">Password History ({history.length})</h3>
+            <h3 className="text-lg font-semibold text-primary mb-3">Password History ({history.length})</h3>
             {history.length === 0 ? (
               <p className="text-sm text-gray-500">No password changes recorded yet.</p>
             ) : (
@@ -131,7 +131,7 @@ export function PasswordSecurityPage() {
                 {history.map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between py-2 border-b border-white/5 last:border-0"
+                    className="flex items-center justify-between py-2 border-b border-glass last:border-0"
                   >
                     <span className="text-sm text-gray-300">Password changed</span>
                     <span className="text-xs text-gray-500">

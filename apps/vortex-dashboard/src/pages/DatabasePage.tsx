@@ -147,11 +147,11 @@ export function DatabasePage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Query builder */}
         <div className="glass p-5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             Query Builder
           </div>
 
-          <label className="mt-4 block text-[10px] uppercase tracking-widest text-slate-500">
+          <label className="mt-4 block text-[10px] uppercase tracking-widest text-muted">
             Table
           </label>
           <input
@@ -163,7 +163,7 @@ export function DatabasePage() {
 
           <div className="mt-4 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[10px] uppercase tracking-widest text-slate-500">Filters</label>
+              <label className="text-[10px] uppercase tracking-widest text-muted">Filters</label>
               <button
                 onClick={() => setFilters((f) => [...f, { column: '', op: 'eq', value: '' }])}
                 className="text-[11px] text-interactive-focus transition hover:text-blue-300"
@@ -212,7 +212,7 @@ export function DatabasePage() {
                 />
                 <button
                   onClick={() => setFilters((rows) => rows.filter((_, j) => j !== i))}
-                  className="px-1 text-slate-600 transition hover:text-spectrum-coral"
+                  className="px-1 text-faint transition hover:text-spectrum-coral"
                 >
                   ✕
                 </button>
@@ -224,8 +224,8 @@ export function DatabasePage() {
             {busy ? 'Running…' : '▶ Run Query'}
           </GradientButton>
 
-          <div className="mt-5 border-t border-white/[0.07] pt-4">
-            <label className="text-[10px] uppercase tracking-widest text-slate-500">
+          <div className="mt-5 border-t border-glass pt-4">
+            <label className="text-[10px] uppercase tracking-widest text-muted">
               Quick insert (title)
             </label>
             <div className="mt-1.5 flex gap-1.5">
@@ -260,21 +260,21 @@ export function DatabasePage() {
           {/* Schema viewer */}
           {schema && schema.length > 0 && (
             <div className="glass p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
                 Schema — {table}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {schema.map((col) => (
                   <div
                     key={col.name}
-                    className="flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-2.5 py-1"
+                    className="flex items-center gap-1.5 rounded-lg border border-glass bg-glass px-2.5 py-1"
                   >
-                    <span className="font-mono text-[11px] text-slate-200">{col.name}</span>
-                    <span className="text-[9px] text-slate-500">{col.type}</span>
+                    <span className="font-mono text-[11px] text-primary">{col.name}</span>
+                    <span className="text-[9px] text-muted">{col.type}</span>
                     {col.nullable ? (
-                      <span className="text-[9px] text-slate-600">nullable</span>
+                      <span className="text-[9px] text-faint">nullable</span>
                     ) : (
-                      <span className="text-[9px] text-spectrum-green">required</span>
+                      <span className="text-[9px] text-[var(--success)]">required</span>
                     )}
                   </div>
                 ))}
@@ -286,7 +286,7 @@ export function DatabasePage() {
             <DataTable rows={rows} onDelete={(row) => void deleteRow(row)} />
           </div>
 
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-[11px] leading-relaxed text-muted">
             Rows are RBAC-scoped: owner columns (e.g. <span className="font-mono">owner_id</span>)
             are auto-filled on insert and enforced on select/update/delete. System tables
             (<span className="font-mono">users</span>, <span className="font-mono">table_permissions</span>,
@@ -295,7 +295,7 @@ export function DatabasePage() {
 
           {/* FK visualizer + Materialized views (admin) */}
           <div className="glass p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">FK Cascade · Materialized Views</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">FK Cascade · Materialized Views</div>
             <div className="mt-2 flex flex-wrap gap-2">
               <GlassButton onClick={async()=>{const r=await api.get<{foreignKeys:any[]}>('/v1/db/foreign-keys'); alert(r.foreignKeys.length? r.foreignKeys.map(f=>`${f.table}.${f.column} → ${f.foreign_table}.${f.foreign_column} (${f.delete_rule})`).join('\n') : 'No FKs yet');}}>Show FKs</GlassButton>
               <GlassButton onClick={async()=>{const r=await api.get<{views:any[]}>('/v1/db/materialized-views'); alert(r.views.length? r.views.map(v=>v.matviewname).join(', ') : 'No materialized views');}}>List MVs</GlassButton>
@@ -309,20 +309,20 @@ export function DatabasePage() {
       {/* Create Table modal */}
       {showCreate && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas-soft backdrop-blur-sm"
           onClick={() => setShowCreate(false)}
         >
           <div
             className="glass w-full max-w-lg p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-lg font-semibold text-white">Create Table</div>
-            <div className="text-sm text-slate-400">
+            <div className="text-lg font-semibold text-primary">Create Table</div>
+            <div className="text-sm text-muted">
               Define a new table with custom columns. Auto-adds id, owner_id, created_at, updated_at.
             </div>
 
             <div className="mt-4">
-              <label className="text-[10px] uppercase tracking-widest text-slate-500">
+              <label className="text-[10px] uppercase tracking-widest text-muted">
                 Table name
               </label>
               <input
@@ -336,7 +336,7 @@ export function DatabasePage() {
 
             <div className="mt-4">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-widest text-slate-500">
+                <label className="text-[10px] uppercase tracking-widest text-muted">
                   Columns
                 </label>
                 <button

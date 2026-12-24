@@ -58,7 +58,7 @@ export function RealtimePage({
           }`}
         >
           <StatusDot status={status === 'online' ? 'live' : status === 'connecting' ? 'warn' : 'off'} />
-          <span className="text-[12px] text-slate-300">
+          <span className="text-[12px] text-secondary">
             websocket {status}
             {latency !== null && status === 'online' && (
               <span className="ml-2 font-mono text-[10px] text-spectrum-mint">{latency}ms ago</span>
@@ -84,12 +84,12 @@ export function RealtimePage({
 
       {channels.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[10px] uppercase tracking-widest text-slate-500">joined:</span>
+          <span className="text-[10px] uppercase tracking-widest text-muted">joined:</span>
           {channels.map((ch) => (
             <button key={ch} onClick={() => unsubscribe(ch)} title="Click to leave">
               <Chip tone="cyan">
                 {ch}
-                <span className="ml-1 text-slate-500">✕</span>
+                <span className="ml-1 text-muted">✕</span>
               </Chip>
             </button>
           ))}
@@ -186,7 +186,7 @@ function RoomLab() {
   return (
     <div className="glass p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="text-[10px] uppercase tracking-widest text-slate-500">
+        <div className="text-[10px] uppercase tracking-widest text-muted">
           rooms — broadcast + presence
         </div>
         <input
@@ -218,22 +218,22 @@ function RoomLab() {
       {joined && (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-slate-500">
+            <div className="text-[10px] uppercase tracking-widest text-muted">
               presence · {peers.length} peer{peers.length === 1 ? '' : 's'}
             </div>
             <div className="mt-2 space-y-1.5">
               {peers.map((p) => (
                 <div
                   key={p.clientId}
-                  className="flex items-center gap-2 rounded-[10px] border border-white/[0.07] bg-surface px-3 py-1.5 text-[11px]"
+                  className="flex items-center gap-2 rounded-[10px] border border-glass bg-surface px-3 py-1.5 text-[11px]"
                 >
                   <StatusDot status="live" />
-                  <span className="font-mono text-slate-300">{p.clientId.slice(0, 8)}</span>
-                  <span className="text-slate-500">{p.state.note ? String(p.state.note) : ''}</span>
+                  <span className="font-mono text-secondary">{p.clientId.slice(0, 8)}</span>
+                  <span className="text-muted">{p.state.note ? String(p.state.note) : ''}</span>
                 </div>
               ))}
               {peers.length === 0 && (
-                <div className="text-[11px] text-slate-500">nobody tracked yet — open a second tab!</div>
+                <div className="text-[11px] text-muted">nobody tracked yet — open a second tab!</div>
               )}
             </div>
 
@@ -252,15 +252,15 @@ function RoomLab() {
           </div>
 
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-slate-500">broadcasts</div>
+            <div className="text-[10px] uppercase tracking-widest text-muted">broadcasts</div>
             <div className="console-core mt-2 max-h-52 overflow-auto p-3">
               {frames.length === 0 ? (
-                <div className="text-[11px] text-slate-500">// nothing yet</div>
+                <div className="text-[11px] text-muted">// nothing yet</div>
               ) : (
                 frames.map((f, i) => (
                   <div key={i} className="font-mono text-[11px] leading-relaxed text-spectrum-mint">
-                    <span className="text-slate-500">{f.event}</span>{' '}
-                    <span className="text-slate-400">{f.from?.slice(0, 8)}</span> {f.text}
+                    <span className="text-muted">{f.event}</span>{' '}
+                    <span className="text-muted">{f.from?.slice(0, 8)}</span> {f.text}
                   </div>
                 ))
               )}

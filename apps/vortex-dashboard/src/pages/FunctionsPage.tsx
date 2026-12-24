@@ -164,7 +164,7 @@ export function FunctionsPage() {
 
       <div className="glass flex flex-wrap items-end gap-3 p-5">
         <div>
-          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-slate-500">
+          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-muted">
             Function name
           </label>
           <input
@@ -175,7 +175,7 @@ export function FunctionsPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-slate-500">
+          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-muted">
             Title
           </label>
           <input
@@ -193,7 +193,7 @@ export function FunctionsPage() {
       {functions === null ? (
         <Skeleton className="h-24" />
       ) : functions.length === 0 ? (
-        <div className="glass flex h-32 flex-col items-center justify-center text-slate-500">
+        <div className="glass flex h-32 flex-col items-center justify-center text-muted">
           <div className="text-sm">no functions deployed</div>
           <div className="mt-1 text-[11px]">
             a function is an async (req, ctx) =&gt; response expression
@@ -211,12 +211,12 @@ export function FunctionsPage() {
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="font-mono text-[13px] font-semibold text-white">{fn.name}</div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">{fn.title}</div>
+                  <div className="font-mono text-[13px] font-semibold text-primary">{fn.name}</div>
+                  <div className="mt-0.5 text-[11px] text-muted">{fn.title}</div>
                 </div>
                 <Chip tone={fn.status === 'active' ? 'green' : 'default'}>{fn.status}</Chip>
               </div>
-              <div className="mt-2 text-[10px] text-slate-500">
+              <div className="mt-2 text-[10px] text-muted">
                 updated {formatDateTime(fn.updatedAt)}
               </div>
               <div className="mt-3 flex items-center gap-2">
@@ -234,7 +234,7 @@ export function FunctionsPage() {
                     e.stopPropagation();
                     void remove(fn.name);
                   }}
-                  className="rounded-md px-2.5 py-1.5 text-xs text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                  className="rounded-md px-2.5 py-1.5 text-xs text-muted transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                 >
                   Delete
                 </button>
@@ -261,7 +261,7 @@ export function FunctionsPage() {
           </div>
 
           <div className="glass p-5">
-            <div className="text-[10px] uppercase tracking-widest text-slate-500">
+            <div className="text-[10px] uppercase tracking-widest text-muted">
               source — async (req, ctx) =&gt; response
             </div>
             <textarea
@@ -275,7 +275,7 @@ export function FunctionsPage() {
               <GradientButton onClick={() => void saveSource()} disabled={busy}>
                 {busy ? 'Working…' : 'Save Source'}
               </GradientButton>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] text-muted">
                 Return {'{ status, headers, body }'} · a string · or any JSON value
               </span>
             </div>
@@ -283,7 +283,7 @@ export function FunctionsPage() {
 
           <div className="glass p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="text-[10px] uppercase tracking-widest text-slate-500">invoke</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted">invoke</div>
               <input
                 value={invokeQuery}
                 onChange={(e) => setInvokeQuery(e.target.value)}
@@ -299,7 +299,7 @@ export function FunctionsPage() {
                 <div className="flex items-center gap-2">
                   <Chip tone={invokeResult.status < 400 ? 'green' : 'coral'}>HTTP {invokeResult.status}</Chip>
                 </div>
-                <pre className="console-core mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-all p-4 font-mono text-[11px] text-spectrum-cyan">
+                <pre className="console-core mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-all p-4 font-mono text-[11px] text-[var(--focus)]">
                   {invokeResult.body || '(empty response)'}
                 </pre>
               </div>

@@ -79,13 +79,13 @@ export function SecurityPage() {
                   {score.grade}
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-white">{score.score}<span className="text-lg text-gray-500">/100</span></div>
+                  <div className="text-3xl font-bold text-primary">{score.score}<span className="text-lg text-gray-500">/100</span></div>
                   <div className="text-sm text-gray-400 mt-1">{passedChecks} of {totalChecks} checks passed</div>
                 </div>
               </div>
               <button
                 onClick={fetchData}
-                className="px-4 py-2 rounded-lg text-sm bg-white/10 text-white hover:bg-white/20 transition"
+                className="px-4 py-2 rounded-lg text-sm bg-glass text-primary hover:bg-glass transition"
               >
                 Refresh
               </button>
@@ -104,7 +104,7 @@ export function SecurityPage() {
                   )}
                   <span className="text-xs text-gray-500 ml-auto">Weight: {check.weight}</span>
                 </div>
-                <div className="text-sm font-semibold text-white">{check.name}</div>
+                <div className="text-sm font-semibold text-primary">{check.name}</div>
                 <p className="text-xs text-gray-400 mt-1">{check.detail}</p>
               </GlassCard>
             ))}
@@ -113,7 +113,7 @@ export function SecurityPage() {
           {/* Recommendations */}
           {score.recommendations.length > 0 && (
             <GlassCard>
-              <h3 className="text-lg font-semibold text-white mb-3">Recommendations</h3>
+              <h3 className="text-lg font-semibold text-primary mb-3">Recommendations</h3>
               <ul className="space-y-2">
                 {score.recommendations.map((rec, i) => (
                   <li key={i} className="text-sm text-gray-300 flex items-start gap-2">
@@ -128,17 +128,17 @@ export function SecurityPage() {
           {/* Anomaly Detection */}
           {anomaly && (
             <GlassCard>
-              <h3 className="text-lg font-semibold text-white mb-3">Suspicious Activity (Anomaly)</h3>
+              <h3 className="text-lg font-semibold text-primary mb-3">Suspicious Activity (Anomaly)</h3>
               <div className="grid grid-cols-3 gap-4 mb-4">
-                <div><div className="text-xs text-gray-500">Total Events</div><div className="text-xl font-bold text-white">{anomaly.total}</div></div>
+                <div><div className="text-xs text-gray-500">Total Events</div><div className="text-xl font-bold text-primary">{anomaly.total}</div></div>
                 <div><div className="text-xs text-gray-500">Open</div><div className="text-xl font-bold text-amber-400">{anomaly.open}</div></div>
                 <div><div className="text-xs text-gray-500">By Type</div><div className="text-sm text-gray-300">{Object.entries(anomaly.byType).map(([k,v])=>`${k}:${v}`).join(' · ') || 'none'}</div></div>
               </div>
               {events.length > 0 && (
                 <div className="space-y-2">
                   {events.slice(0,5).map((e) => (
-                    <div key={e.id} className="flex items-center justify-between text-sm bg-white/5 rounded-lg px-3 py-2">
-                      <span className="text-white font-mono">{e.type}</span>
+                    <div key={e.id} className="flex items-center justify-between text-sm bg-glass rounded-lg px-3 py-2">
+                      <span className="text-primary font-mono">{e.type}</span>
                       <span className="text-xs text-gray-400">sev {e.severity} · {e.status} · {new Date(e.created_at).toLocaleString()}</span>
                     </div>
                   ))}
@@ -150,15 +150,15 @@ export function SecurityPage() {
           {/* Encryption Info */}
           {encryption && (
             <GlassCard>
-              <h3 className="text-lg font-semibold text-white mb-3">Encryption at Rest</h3>
+              <h3 className="text-lg font-semibold text-primary mb-3">Encryption at Rest</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <div className="text-xs text-gray-500">Algorithm</div>
-                  <div className="text-sm text-white font-mono">{encryption.algorithm}</div>
+                  <div className="text-sm text-primary font-mono">{encryption.algorithm}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Key Version</div>
-                  <div className="text-sm text-white font-mono">{encryption.keyVersion}</div>
+                  <div className="text-sm text-primary font-mono">{encryption.keyVersion}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Status</div>

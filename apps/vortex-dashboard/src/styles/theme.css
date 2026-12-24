@@ -644,6 +644,20 @@ select.input-vortex option {
   background: var(--hover-bg);
 }
 
+/* ── Semantic utilities — eye-friendly, theme-aware (replace legacy slate/white) */
+@layer utilities {
+  .text-primary { color: var(--text-primary); }
+  .text-secondary { color: var(--text-secondary); }
+  .text-muted { color: var(--text-muted); }
+  .text-faint { color: var(--text-faint); }
+  .bg-glass { background: var(--glass-bg); }
+  .bg-surface { background: var(--surface); }
+  .bg-canvas { background: var(--canvas); }
+  .bg-canvas-soft { background: var(--canvas-soft); }
+  .border-glass { border-color: var(--glass-border); }
+  .border-stroke { border-color: var(--stroke); }
+}
+
 /* ── Professional refinements ────────────────────────────────────────── */
 /* Ensure all text selects are comfortable */
 * {

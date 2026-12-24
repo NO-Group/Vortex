@@ -114,7 +114,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-400">
+      <div className="flex items-center justify-center py-20 text-muted">
         Loading billing...
       </div>
     );
@@ -136,25 +136,25 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
         <div className="glass p-6">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-slate-500">Current Plan</div>
-              <div className="mt-1 text-2xl font-bold text-white">
+              <div className="text-xs uppercase tracking-wider text-muted">Current Plan</div>
+              <div className="mt-1 text-2xl font-bold text-primary">
                 {me.plan ? me.plan.charAt(0).toUpperCase() + me.plan.slice(1) : 'Free'}
               </div>
             </div>
             <div className="flex gap-8">
               <div>
-                <div className="text-xs uppercase tracking-wider text-slate-500">Credits</div>
-                <div className="mt-1 text-lg font-semibold text-white">{me.credits.toLocaleString()}</div>
+                <div className="text-xs uppercase tracking-wider text-muted">Credits</div>
+                <div className="mt-1 text-lg font-semibold text-primary">{me.credits.toLocaleString()}</div>
               </div>
               <div>
-                <div className="text-xs uppercase tracking-wider text-slate-500">Expires</div>
-                <div className="mt-1 text-lg font-semibold text-white">
+                <div className="text-xs uppercase tracking-wider text-muted">Expires</div>
+                <div className="mt-1 text-lg font-semibold text-primary">
                   {me.plan_expires_at ? new Date(me.plan_expires_at).toLocaleDateString() : '—'}
                 </div>
               </div>
               <div>
-                <div className="text-xs uppercase tracking-wider text-slate-500">Subscription</div>
-                <div className="mt-1 text-lg font-semibold text-white">
+                <div className="text-xs uppercase tracking-wider text-muted">Subscription</div>
+                <div className="mt-1 text-lg font-semibold text-primary">
                   {me.has_active_subscription ? 'Active' : 'None'}
                 </div>
               </div>
@@ -166,7 +166,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
       {/* Plans */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Plans</h2>
+          <h2 className="text-lg font-semibold text-primary">Plans</h2>
           {isAdmin && (
             <button
               onClick={() => setShowCreatePlan(!showCreatePlan)}
@@ -178,7 +178,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
         </div>
 
         {showCreatePlan && (
-          <div className="mb-4 flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <div className="mb-4 flex gap-3 rounded-xl border border-glass bg-glass p-4">
             <input
               type="text"
               placeholder="Plan name"
@@ -206,28 +206,28 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
           {plans.map((plan) => (
             <div key={plan.id} className="glass p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-white">{plan.display_name}</h3>
+                <h3 className="text-lg font-semibold text-primary">{plan.display_name}</h3>
                 {plan.is_active ? (
                   <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-xs font-medium text-green-400">Active</span>
                 ) : (
-                  <span className="rounded-full bg-slate-500/15 px-2 py-0.5 text-xs font-medium text-slate-400">Inactive</span>
+                  <span className="rounded-full bg-slate-500/15 px-2 py-0.5 text-xs font-medium text-muted">Inactive</span>
                 )}
               </div>
-              <div className="mt-2 text-2xl font-bold text-white">
+              <div className="mt-2 text-2xl font-bold text-primary">
                 {formatPrice(plan.price_cents, plan.currency, plan.interval)}
               </div>
               {plan.interval === 'year' && (
-                <p className="mt-1 text-xs text-white/30">Billed yearly · 12× monthly rate · same price</p>
+                <p className="mt-1 text-xs text-faint">Billed yearly · 12× monthly rate · same price</p>
               )}
               {plan.description && (
-                <p className="mt-2 text-sm text-slate-400">{plan.description}</p>
+                <p className="mt-2 text-sm text-muted">{plan.description}</p>
               )}
               {plan.features && (
                 <div className="mt-3 space-y-1">
                   {Object.entries(plan.features).map(([key, val]) => (
-                    <div key={key} className="flex justify-between text-xs text-slate-500">
+                    <div key={key} className="flex justify-between text-xs text-muted">
                       <span>{key}</span>
-                      <span className="text-slate-300">{String(val)}</span>
+                      <span className="text-secondary">{String(val)}</span>
                     </div>
                   ))}
                 </div>
@@ -239,11 +239,11 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
 
       {/* Transactions */}
       <div>
-        <h2 className="mb-3 text-lg font-semibold text-white">Transactions</h2>
+        <h2 className="mb-3 text-lg font-semibold text-primary">Transactions</h2>
         <div className="glass overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-glass text-left text-xs uppercase tracking-wider text-muted">
                 <th className="px-4 py-3 font-medium">Reference</th>
                 <th className="px-4 py-3 font-medium">Gateway</th>
                 <th className="px-4 py-3 font-medium">Amount</th>
@@ -254,14 +254,14 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
             <tbody>
               {transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500">No transactions yet</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-muted">No transactions yet</td>
                 </tr>
               ) : (
                 transactions.map((tx) => (
-                  <tr key={tx.id} className="border-b border-white/5">
-                    <td className="px-4 py-3 text-slate-300">{tx.reference}</td>
-                    <td className="px-4 py-3 text-slate-400">{tx.gateway}</td>
-                    <td className="px-4 py-3 text-slate-300">
+                  <tr key={tx.id} className="border-b border-glass">
+                    <td className="px-4 py-3 text-secondary">{tx.reference}</td>
+                    <td className="px-4 py-3 text-muted">{tx.gateway}</td>
+                    <td className="px-4 py-3 text-secondary">
                       {(tx.amount_cents / 100).toFixed(2)} {tx.currency}
                     </td>
                     <td className="px-4 py-3">
@@ -271,13 +271,13 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
                             ? 'bg-green-500/15 text-green-400'
                             : tx.status === 'failed'
                             ? 'bg-red-500/15 text-red-400'
-                            : 'bg-slate-500/15 text-slate-400'
+                            : 'bg-slate-500/15 text-muted'
                         }`}
                       >
                         {tx.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-500">
+                    <td className="px-4 py-3 text-muted">
                       {new Date(tx.created_at).toLocaleDateString()}
                     </td>
                   </tr>
