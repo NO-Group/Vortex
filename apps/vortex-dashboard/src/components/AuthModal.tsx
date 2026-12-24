@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { api, type AuthSession } from '../lib/api';
 
-/**
- * Vortex — Auth Modal.
- *
- * The glassmorphic auth panel that slides in when the user clicks
- * "Sign In" or "Sign Up" anywhere on the landing page.
- * Implements the N.O Group design system with full interactivity.
- */
-
 type Mode = 'login' | 'signup';
 
 export function AuthModal({
@@ -61,39 +53,33 @@ export function AuthModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in" />
+      <div className="absolute inset-0 backdrop-blur-sm animate-fade-in" style={{ background: 'var(--overlay)' }} />
 
-      {/* Modal card */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-strong relative w-full max-w-md p-8 sm:p-10 shadow-2xl shadow-black/80 animate-fade-in"
+        className="glass-strong relative w-full max-w-md p-8 sm:p-10 shadow-2xl animate-fade-in"
+        style={{ boxShadow: '0 24px 48px rgba(0,0,0,0.28)' }}
       >
-        {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-white/30 transition-colors hover:bg-white/5 hover:text-white/70"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl border transition hover:opacity-80"
+          style={{ background: 'var(--surface)', borderColor: 'var(--stroke)', color: 'var(--text-muted)' }}
+          aria-label="Close"
         >
           ✕
         </button>
 
-        {/* Logo */}
         <div className="mb-6 flex flex-col items-center text-center">
-          <VortexLogo />
-          <h2 className="mt-3 text-xl font-bold">
-            {mode === 'login' ? (
-              <>Welcome back</>
-            ) : (
-              <>Create your account</>
-            )}
+          <img src="/logo.png" alt="Vortex" className="h-14 w-14 rounded-xl" style={{ border: '1px solid var(--stroke)' }} />
+          <h2 className="mt-4 text-xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            {mode === 'login' ? 'Welcome back' : 'Create your account'}
           </h2>
-          <p className="mt-1 text-sm text-white/40">
+          <p className="mt-1.5 text-sm" style={{ color: 'var(--text-muted)' }}>
             {mode === 'login' ? 'Sign in to your Vortex console' : 'Start building with Vortex'}
           </p>
         </div>
 
-        {/* Mode toggle */}
-        <div className="mb-6 flex gap-1 rounded-xl bg-black/40 p-1 border border-white/[0.06]">
+        <div className="mb-6 flex gap-1 rounded-xl border p-1" style={{ background: 'var(--canvas-soft)', borderColor: 'var(--stroke)' }}>
           <ModeToggle
             active={mode === 'login'}
             onClick={() => { setMode('login'); setError(null); }}
@@ -106,7 +92,6 @@ export function AuthModal({
           />
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'signup' && (
             <Field
@@ -136,37 +121,35 @@ export function AuthModal({
           />
 
           {error && (
-            <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400 animate-fade-in">
+            <div className="rounded-xl border px-4 py-3 text-sm animate-fade-in" style={{ background: 'color-mix(in srgb, var(--danger) 8%, var(--surface))', borderColor: 'color-mix(in srgb, var(--danger) 18%, transparent)', color: 'var(--danger)' }}>
               {error}
             </div>
           )}
 
-          <button type="submit" disabled={loading} className="btn-kinetic w-full">
+          <button type="submit" disabled={loading} className="btn-kinetic w-full !py-3">
             {loading ? (
-              <>
+              <span className="inline-flex items-center gap-2">
                 <Spinner />
                 {mode === 'login' ? 'Authenticating…' : 'Creating account…'}
-              </>
+              </span>
             ) : (
               mode === 'login' ? 'Sign In' : 'Create Account'
             )}
           </button>
         </form>
 
-        {/* OAuth removed per owner 2026-12-23 (2/13) — social login deleted */}
-
-        <p className="mt-5 text-center text-xs text-white/25">
+        <p className="mt-6 text-center text-xs" style={{ color: 'var(--text-faint)' }}>
           {mode === 'login' ? (
             <>
               No account?{' '}
-              <button onClick={() => { setMode('signup'); setError(null); }} className="font-medium text-interactive-focus hover:text-spectrum-cyan">
+              <button onClick={() => { setMode('signup'); setError(null); }} className="font-medium hover:underline" style={{ color: 'var(--focus)' }}>
                 Sign up
               </button>
             </>
           ) : (
             <>
               Already have an account?{' '}
-              <button onClick={() => { setMode('login'); setError(null); }} className="font-medium text-interactive-focus hover:text-spectrum-cyan">
+              <button onClick={() => { setMode('login'); setError(null); }} className="font-medium hover:underline" style={{ color: 'var(--focus)' }}>
                 Sign in
               </button>
             </>
@@ -177,23 +160,16 @@ export function AuthModal({
   );
 }
 
-/* ── Sub-components ───────────────────────────────────────────────────────── */
-
-function VortexLogo() {
-  return <img src="/logo.png" alt="Vortex" className="h-14 w-14" />;
-}
-
 function ModeToggle({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
   return (
     <button
       onClick={onClick}
-      className={`
-        flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-300
-        ${active
-          ? 'bg-gradient-to-r from-spectrum-blue/20 to-spectrum-cyan/20 text-white border border-white/10 shadow-[0_0_20px_rgba(0,75,255,0.15)]'
-          : 'text-white/40 hover:text-white/70 border border-transparent'
-        }
-      `}
+      className="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200"
+      style={
+        active
+          ? { background: 'var(--accent-bg)', color: 'var(--accent-text)', border: '1px solid var(--accent-border)', boxShadow: '0 1px 6px color-mix(in srgb, var(--focus) 12%, transparent)' }
+          : { color: 'var(--text-muted)', border: '1px solid transparent' }
+      }
     >
       {label}
     </button>
@@ -207,15 +183,16 @@ function Field({
   value: string; onChange: (v: string) => void;
 }) {
   return (
-    <div className="space-y-2">
-      <label className="block text-xs font-medium uppercase tracking-wider text-white/40">{label}</label>
+    <div className="space-y-1.5">
+      <label className="block text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</label>
       <input
         type={type}
         name={name}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="input-vortex w-full text-sm"
+        className="input-vortex w-full text-sm !py-3"
+        required
       />
     </div>
   );
@@ -225,7 +202,7 @@ function Spinner() {
   return (
     <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" opacity="0.2" />
-      <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-white" />
+      <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

@@ -58,7 +58,7 @@ export function ShieldPage() {
   }, [api, sigMethod, sigPath, sigBody]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-white">Shield</h1>
         <p className="text-sm text-slate-400">Client attestation, IP throttling, and request signature verification</p>
@@ -74,7 +74,7 @@ export function ShieldPage() {
             <select
               value={attestationType}
               onChange={(e) => setAttestationType(e.target.value)}
-              className="input-vortex mt-1 w-full px-3 py-2 text-sm"
+              className="input-vortex mt-1 w-full px-3 py-2.5 text-sm"
             >
               <option value="app_check">App Check</option>
               <option value="play_integrity">Play Integrity</option>
@@ -94,13 +94,13 @@ export function ShieldPage() {
         <div className="mt-3 flex items-center gap-3">
           <button
             onClick={verifyAttestation}
-            className="rounded-lg bg-spectrum-cyan/20 px-4 py-2 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30"
+            className="rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30"
           >
             Verify Attestation
           </button>
           <button
             onClick={checkThrottle}
-            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:border-white/20"
+            className="rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-300 transition hover:border-white/20"
           >
             Check Throttle
           </button>
@@ -122,20 +122,20 @@ export function ShieldPage() {
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div>
             <label className="text-xs text-slate-400">Method</label>
-            <select value={sigMethod} onChange={(e) => setSigMethod(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2 text-sm">
+            <select value={sigMethod} onChange={(e) => setSigMethod(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2.5 text-sm">
               <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
             </select>
           </div>
           <div className="col-span-2">
             <label className="text-xs text-slate-400">Path</label>
-            <input value={sigPath} onChange={(e) => setSigPath(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2 text-sm" />
+            <input value={sigPath} onChange={(e) => setSigPath(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2.5 text-sm" />
           </div>
           <div className="col-span-3">
             <label className="text-xs text-slate-400">Body</label>
             <textarea value={sigBody} onChange={(e) => setSigBody(e.target.value)} rows={2} className="input-vortex mt-1 w-full px-3 py-2 font-mono text-xs" />
           </div>
         </div>
-        <button onClick={verifySignature} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">
+        <button onClick={verifySignature} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">
           Generate Signature
         </button>
         {sigResult && <p className="mt-2 whitespace-pre-wrap font-mono text-xs text-slate-400">{sigResult}</p>}

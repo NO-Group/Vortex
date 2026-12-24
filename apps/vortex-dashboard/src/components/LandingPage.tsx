@@ -1,15 +1,11 @@
 import { useState, useEffect } from 'react';
 import { AuthModal } from './AuthModal';
+import { ThemeToggle } from './ThemeToggle';
 import type { AuthSession } from '../lib/api';
 
 /**
  * Vortex — Minimal Landing Site (refactored 2026-12-22).
- * Forbidden marketing fluff removed per owner request:
- *   removed: faq, changelog, integrations, compare, security, roadmap,
- *            usecases, status, contact, community, glossary, tutorials,
- *            blog, casestudies, opensource, enterprise, deploy, howto,
- *            testimonials, case studies, blog posts — all fake/placeholder.
- *   kept: home, features, architecture, pricing, docs, legal — real product.
+ * Tri-theme enabled, eye-friendly professional edition.
  */
 
 type Page = 'home' | 'features' | 'architecture' | 'pricing' | 'docs' | 'legal' | 'notfound';
@@ -58,10 +54,10 @@ export function LandingPage({ onAuthSuccess }: { onAuthSuccess: (session: AuthSe
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
+    <div className="relative min-h-screen overflow-x-hidden" style={{ background: 'var(--canvas)', color: 'var(--text-primary)' }}>
       <div className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent">
         <div
-          className="h-full bg-gradient-to-r from-spectrum-blue to-spectrum-cyan transition-[width] duration-150"
+          className="h-full bg-gradient-to-r from-[var(--focus)] to-sky-400 transition-[width] duration-150"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
@@ -97,7 +93,8 @@ export function LandingPage({ onAuthSuccess }: { onAuthSuccess: (session: AuthSe
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-6 right-6 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+          className="fixed bottom-6 right-6 z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-105"
+          style={{ background: 'var(--glass-bg)', borderColor: 'var(--glass-border)', color: 'var(--text-primary)' }}
           aria-label="Back to top"
         >
           ↑
@@ -110,7 +107,7 @@ export function LandingPage({ onAuthSuccess }: { onAuthSuccess: (session: AuthSe
 function VortexLogo({ className = '' }: { className?: string }) {
   return (
     <div className={`gradient-ring ${className} rounded-xl`}>
-      <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-black">
+      <div className="flex h-full w-full items-center justify-center rounded-[10px]" style={{ background: 'var(--surface)' }}>
         <img src="/logo.png" alt="Vortex" className="h-6 w-6 object-contain" />
       </div>
     </div>
@@ -119,8 +116,8 @@ function VortexLogo({ className = '' }: { className?: string }) {
 
 function LandingBackground() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="bg-grid-map absolute inset-0 opacity-30" />
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-90">
+      <div className="bg-grid-map absolute inset-0" />
       <div className="bg-mesh absolute inset-0" />
     </div>
   );
@@ -155,7 +152,10 @@ function Navbar({
   ];
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? 'glass border-b border-white/[0.06]' : 'bg-transparent'}`}>
+    <nav
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? 'glass border-b' : 'bg-transparent border-transparent'}`}
+      style={scrolled ? { borderColor: 'var(--glass-border)' } : undefined}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <button onClick={() => onNavigate('home')} className="flex items-center gap-3">
           <VortexLogo className="h-9 w-9" />
@@ -165,7 +165,8 @@ function Navbar({
         <div className="hidden items-center gap-1 lg:flex">
           <button
             onClick={() => onNavigate('home')}
-            className={`rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${activePage === 'home' ? 'text-white bg-white/5' : 'text-white/40 hover:text-white/70 hover:bg-white/[0.02]'}`}
+            className={`rounded-lg px-3 py-2 text-sm font-medium transition ${activePage === 'home' ? '' : ''}`}
+            style={activePage === 'home' ? { background: 'var(--accent-bg)', color: 'var(--accent-text)' } : { color: 'var(--text-muted)' }}
           >
             Home
           </button>
@@ -173,7 +174,8 @@ function Navbar({
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${activePage === item.id ? 'text-white bg-white/5' : 'text-white/40 hover:text-white/70 hover:bg-white/[0.02]'}`}
+              className="rounded-lg px-3 py-2 text-sm font-medium transition"
+              style={activePage === item.id ? { background: 'var(--accent-bg)', color: 'var(--accent-text)' } : { color: 'var(--text-muted)' }}
             >
               {item.label}
             </button>
@@ -181,36 +183,43 @@ function Navbar({
         </div>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle variant="pill" />
           <button onClick={onSignIn} className="btn-glass !py-2 !px-4 text-sm">Sign In</button>
           <button onClick={onSignUp} className="btn-kinetic !py-2 !px-4 text-sm">Get Started</button>
         </div>
 
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/[0.04] hover:text-white lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border lg:hidden"
+          style={{ background: 'var(--surface)', borderColor: 'var(--stroke)', color: 'var(--text-muted)' }}
           aria-label="Toggle menu"
         >
           {mobileOpen ? (
-            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M18 6L6 18M6 6l12 12" /></svg>
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M18 6L6 18M6 6l12 12" /></svg>
           ) : (
-            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M3 12h18M3 6h18M3 18h18" /></svg>
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M3 12h18M3 6h18M3 18h18" /></svg>
           )}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="glass border-t border-white/[0.06] lg:hidden">
+        <div className="glass border-t lg:hidden" style={{ borderColor: 'var(--glass-border)' }}>
           <div className="max-h-[70vh] overflow-y-auto p-4">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => { onNavigate(item.id); setMobileOpen(false); }}
-                className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${activePage === item.id ? 'bg-spectrum-blue/10 text-spectrum-cyan' : 'text-white/50 hover:bg-white/[0.04] hover:text-white/80'}`}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm transition"
+                style={activePage === item.id ? { background: 'var(--accent-bg)', color: 'var(--accent-text)' } : { color: 'var(--text-muted)' }}
               >
                 {item.label}
               </button>
             ))}
-            <div className="mt-3 flex gap-2 border-t border-white/[0.04] pt-4">
+            <div className="mt-4 flex items-center justify-between border-t pt-4" style={{ borderColor: 'var(--stroke)' }}>
+              <ThemeToggle variant="pill" />
+              <span className="text-xs" style={{ color: 'var(--text-faint)' }}>Theme</span>
+            </div>
+            <div className="mt-3 flex gap-2 border-t pt-4" style={{ borderColor: 'var(--stroke)' }}>
               <button onClick={() => { onSignIn(); setMobileOpen(false); }} className="btn-glass flex-1 !py-2.5 !px-4 text-sm">Sign In</button>
               <button onClick={() => { onSignUp(); setMobileOpen(false); }} className="btn-kinetic flex-1 !py-2.5 !px-4 text-sm">Get Started</button>
             </div>
@@ -223,25 +232,25 @@ function Navbar({
 
 function Hero({ onSignUp, onNavigate }: { onSignUp: () => void; onNavigate: (page: Page) => void }) {
   return (
-    <section id="home" className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pt-20 text-center">
-      <div className="relative mb-10">
-        <div className="absolute inset-0 animate-glow-breathe rounded-full bg-gradient-to-br from-spectrum-blue/30 to-spectrum-cyan/20 blur-3xl" />
+    <section id="home" className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pt-24 text-center">
+      <div className="relative mb-8">
+        <div className="absolute inset-0 animate-glow-breathe rounded-full blur-3xl opacity-30" style={{ background: 'var(--spectrum-soft)' }} />
         <div className="relative"><VortexLogo className="h-24 w-24 animate-fade-in" /></div>
       </div>
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-spectrum-cyan/20 bg-spectrum-cyan/[0.06] px-4 py-1.5 text-xs text-spectrum-cyan backdrop-blur-md animate-fade-in">
+      <p className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-md animate-fade-in" style={{ background: 'var(--accent-bg)', borderColor: 'var(--accent-border)', color: 'var(--accent-text)' }}>
         <span className="status-dot status-live" /> v1.0.0 Launch — Now Live · Production-Ready
       </p>
-      <h1 className="mx-auto max-w-4xl text-5xl font-bold leading-tight tracking-tight sm:text-6xl md:text-7xl animate-fade-in">
-        <span className="text-gradient">Build backends at</span><br /><span className="text-white">the speed of thought.</span>
+      <h1 className="mx-auto max-w-4xl text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl md:text-7xl animate-fade-in">
+        <span className="text-gradient">Build backends at</span><br /><span style={{ color: 'var(--text-primary)' }}>the speed of thought.</span>
       </h1>
-      <p className="mx-auto mt-6 max-w-2xl text-lg text-white/40 animate-fade-in">
-        Vortex is the proprietary (closed source) BaaS by N.O Group — auth, databases, object storage, and realtime sync in one glassmorphic console. Deploy in minutes, scale to millions.
+      <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed animate-fade-in" style={{ color: 'var(--text-muted)' }}>
+        Vortex is the proprietary BaaS by N.O Group — auth, databases, object storage, and realtime sync in one professional console. Deploy in minutes, scale to millions.
       </p>
       <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row animate-fade-in">
-        <button onClick={onSignUp} className="btn-kinetic !px-8 !py-4 text-base">Start Building Free</button>
+        <button onClick={onSignUp} className="btn-kinetic !px-8 !py-4 text-base shadow-lg">Start Building Free</button>
         <button onClick={() => onNavigate('pricing')} className="btn-glass !px-8 !py-4 text-base">View Pricing</button>
       </div>
-      <div className="mt-20 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+      <div className="mt-16 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
         {[
           { value: '<50ms', label: 'Realtime latency' },
           { value: '99.9%', label: 'Uptime SLA' },
@@ -250,7 +259,7 @@ function Hero({ onSignUp, onNavigate }: { onSignUp: () => void; onNavigate: (pag
         ].map((stat) => (
           <div key={stat.label} className="text-center">
             <div className="text-gradient text-2xl font-bold">{stat.value}</div>
-            <div className="mt-1 text-xs text-white/30">{stat.label}</div>
+            <div className="mt-1 text-xs font-medium" style={{ color: 'var(--text-faint)' }}>{stat.label}</div>
           </div>
         ))}
       </div>
@@ -266,21 +275,21 @@ function HomeFeatures({ onNavigate, onSignUp }: { onNavigate: (page: Page) => vo
     { icon: IconRealtime, title: 'Realtime', desc: 'Sub-50ms WebSocket pub/sub for live data feeds.' },
   ];
   return (
-    <section className="relative z-10 py-32 px-6">
+    <section className="relative z-10 py-24 px-6">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-gradient text-sm font-semibold uppercase tracking-widest">Platform</span>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">Everything you need, nothing you don't</h2>
-          <p className="mt-4 text-base text-white/40 sm:text-lg">Four core services, one unified platform. No separate providers, no glue code.</p>
+          <span className="text-gradient text-xs font-semibold uppercase tracking-widest">Platform</span>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl" style={{ color: 'var(--text-primary)' }}>Everything you need, nothing you don't</h2>
+          <p className="mt-4 text-base sm:text-lg" style={{ color: 'var(--text-muted)' }}>Four core services, one unified platform. No separate providers, no glue code.</p>
         </div>
         <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {preview.map((feature) => {
             const Icon = feature.icon;
             return (
-              <button key={feature.title} onClick={() => onNavigate('features')} className="glass group p-6 text-left transition-all duration-300 hover:bg-white/[0.05] hover:shadow-[0_0_40px_rgba(0,75,255,0.08)]">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-spectrum-blue/20 to-spectrum-cyan/10 text-spectrum-cyan"><Icon className="h-6 w-6" /></div>
-                <h3 className="mb-2 text-lg font-semibold text-white">{feature.title}</h3>
-                <p className="text-sm leading-relaxed text-white/40">{feature.desc}</p>
+              <button key={feature.title} onClick={() => onNavigate('features')} className="glass group p-6 text-left transition-all duration-300 hover:shadow-lg text-left">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl" style={{ background: 'var(--accent-bg)', color: 'var(--accent-text)', border: '1px solid var(--accent-border)' }}><Icon className="h-6 w-6" /></div>
+                <h3 className="mb-2 text-[15px] font-semibold" style={{ color: 'var(--text-primary)' }}>{feature.title}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>{feature.desc}</p>
               </button>
             );
           })}
@@ -288,13 +297,13 @@ function HomeFeatures({ onNavigate, onSignUp }: { onNavigate: (page: Page) => vo
         <div className="mt-12 text-center">
           <button onClick={() => onNavigate('features')} className="btn-glass !px-6 !py-3 text-sm">Explore all features</button>
         </div>
-        <div className="mx-auto mt-16 max-w-5xl">
+        <div className="mx-auto mt-20 max-w-5xl">
           <div className="glass relative overflow-hidden p-12 text-center sm:p-16">
-            <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-80 animate-glow-breathe rounded-full bg-gradient-to-br from-spectrum-blue/20 to-spectrum-cyan/10 blur-3xl" />
+            <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-80 rounded-full blur-3xl opacity-20 animate-glow-breathe" style={{ background: 'var(--spectrum-soft)' }} />
             <div className="relative">
               <VortexLogo className="mx-auto h-16 w-16 mb-6" />
-              <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">Ready to build your backend?</h2>
-              <p className="mx-auto mt-4 max-w-xl text-sm text-white/40">Get started in minutes — no credit card required. Deploy your first project today.</p>
+              <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl" style={{ color: 'var(--text-primary)' }}>Ready to build your backend?</h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>Get started in minutes — no credit card required. Deploy your first project today.</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <button onClick={onSignUp} className="btn-kinetic !px-8 !py-4 text-base">Start Building Free</button>
                 <button onClick={() => onNavigate('pricing')} className="btn-glass !px-8 !py-4 text-base">View Pricing</button>
@@ -319,7 +328,7 @@ function IconKey({ className = '' }: { className?: string }) { return <svg class
 function IconCode({ className = '' }: { className?: string }) { return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M16 18l6-6-6-6" /><path d="M8 6l-6 6 6 6" /></svg>; }
 function IconUpload({ className = '' }: { className?: string }) { return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M12 16V3M12 3l-5 5M12 3l5 5" /><path d="M2 17v3a2 2 0 002 2h16a2 2 0 002-2v-3" /></svg>; }
 function IconDeploy({ className = '' }: { className?: string }) { return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M12 2v20M2 12h20" /><circle cx="12" cy="12" r="4" /></svg>; }
-function IconCheck({ className = '' }: { className?: string }) { return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M5 13l4 4L19 7" /></svg>; }
+function IconCheck({ className = '', style }: { className?: string; style?: React.CSSProperties }) { return <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M5 13l4 4L19 7" /></svg>; }
 
 function Features() {
   const features = [
@@ -328,10 +337,10 @@ function Features() {
     { icon: IconRealtime, title: 'Realtime', description: 'WebSocket hub with durable replay, presence, typing, and multi-node Redis fan-out.', points: ['<50ms fan-out', 'Durable replay', 'Presence + typing', 'Redis bridge'] },
     { icon: IconStorage, title: 'Storage', description: 'R2/S3/local drivers with presigned URLs, TUS resumable, and image transforms.', points: ['6 providers', 'Presigned + TUS', 'Image optimization', 'Edge cache + ETag'] },
     { icon: IconShield, title: 'Security', description: 'Shield WAF, rate limiting, security scoring, encryption at rest, and anomaly detection.', points: ['100/15m auth limit', 'Security score 0-100', 'AES-GCM encryption', 'Anomaly events'] },
-    { icon: IconConsole, title: 'Console', description: 'Glassmorphic dashboard with 21 pages, SQL editor, policy preview, and platform seams.', points: ['21 dashboard pages', 'Policy live preview', '47 platform seams', 'Glassmorphism'] },
+    { icon: IconConsole, title: 'Console', description: 'Professional dashboard with 21 pages, SQL editor, policy preview, and platform seams.', points: ['21 dashboard pages', 'Policy live preview', '47 platform seams', 'Theme-aware design'] },
   ];
   return (
-    <section className="relative z-10 py-32 px-6">
+    <section className="relative z-10 py-24 px-6">
       <div className="mx-auto max-w-7xl">
         <SectionHeader eyebrow="Features" title="A complete BaaS, not a collection of services" subtitle="Auth, database, storage, and realtime — unified in one engine with consistent auth, policies, and observability." />
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -345,19 +354,19 @@ function FeatureCard({ feature }: { feature: { icon: React.ComponentType<{ class
   const Icon = feature.icon;
   return (
     <div className="glass p-6">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-spectrum-blue/20 to-spectrum-cyan/10 text-spectrum-cyan"><Icon className="h-6 w-6" /></div>
-      <h3 className="text-lg font-semibold text-white">{feature.title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-white/40">{feature.description}</p>
-      <ul className="mt-4 space-y-1.5">{feature.points.map((p) => <li key={p} className="flex items-center gap-2 text-xs text-white/50"><IconCheck className="h-3 w-3 text-spectrum-cyan" />{p}</li>)}</ul>
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl" style={{ background: 'var(--accent-bg)', color: 'var(--accent-text)', border: '1px solid var(--accent-border)' }}><Icon className="h-6 w-6" /></div>
+      <h3 className="text-[15px] font-semibold" style={{ color: 'var(--text-primary)' }}>{feature.title}</h3>
+      <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>{feature.description}</p>
+      <ul className="mt-4 space-y-1.5">{feature.points.map((p) => <li key={p} className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-faint)' }}><IconCheck className="h-3 w-3" style={{ color: 'var(--accent-text)' } as React.CSSProperties} />{p}</li>)}</ul>
     </div>
   );
 }
 
 function Architecture() {
   return (
-    <section className="relative z-10 py-32 px-6">
+    <section className="relative z-10 py-24 px-6">
       <div className="mx-auto max-w-7xl">
-        <SectionHeader eyebrow="Architecture" title="Engineered for scale, designed forDX" subtitle="A single engine image, Postgres + Redis, Caddy TLS — deploy anywhere, scale horizontally." />
+        <SectionHeader eyebrow="Architecture" title="Engineered for scale, designed for DX" subtitle="A single engine image, Postgres + Redis, Caddy TLS — deploy anywhere, scale horizontally." />
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
           {[
             { title: 'Engine', desc: 'Node.js + TypeScript, 4.6s cold start, isolated-vm sandbox for functions.' },
@@ -365,7 +374,7 @@ function Architecture() {
             { title: 'Realtime', desc: 'ws 8.23.1 hub, LISTEN/NOTIFY CDC, durable replay + seq, Redis bridge.' },
             { title: 'Storage', desc: 'S3/R2/local, presigned + TUS + chunked, image transforms, edge cache.' },
           ].map((c) => (
-            <div key={c.title} className="glass p-6"><h3 className="font-semibold text-white">{c.title}</h3><p className="mt-2 text-sm text-white/40">{c.desc}</p></div>
+            <div key={c.title} className="glass p-6"><h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{c.title}</h3><p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>{c.desc}</p></div>
           ))}
         </div>
       </div>
@@ -383,30 +392,30 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
     { name: 'Enterprise', monthly: '$199', annual: '$199', billedYearly: '$2,388 /yr', period: '/mo', desc: 'For high-traffic applications.', features: ['Unlimited projects', '500 GB database', '1 TB storage', '10M realtime events/day', 'Dedicated support', 'On-premise option'], annualPerks: ['Billed yearly — one invoice', 'Dedicated onboarding'], cta: 'Contact Sales', highlight: false },
   ];
   return (
-    <section id="pricing" className="relative z-10 py-32 px-6">
+    <section id="pricing" className="relative z-10 py-24 px-6">
       <div className="mx-auto max-w-7xl">
         <SectionHeader eyebrow="Pricing" title="Simple, transparent pricing" subtitle="Start free, upgrade when you need more. No hidden fees." />
         <div className="mt-8 flex flex-col items-center gap-2">
           <div className="flex items-center justify-center gap-4">
-            <span className={`text-sm font-medium transition-colors ${!annual ? 'text-white' : 'text-white/40'}`}>Monthly</span>
-            <button onClick={() => setAnnual(!annual)} className="relative h-7 w-14 rounded-full bg-white/[0.06] transition-colors" role="switch" aria-checked={annual}><span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-gradient-to-br from-spectrum-blue to-spectrum-cyan transition-all duration-300 ${annual ? 'left-8' : ''}`} /></button>
-            <span className={`text-sm font-medium transition-colors ${annual ? 'text-white' : 'text-white/40'}`}>Annual</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-white/60">One invoice · same rate</span>
+            <span className="text-sm font-medium" style={{ color: !annual ? 'var(--text-primary)' : 'var(--text-muted)' }}>Monthly</span>
+            <button onClick={() => setAnnual(!annual)} className="relative h-7 w-14 rounded-full transition-colors" style={{ background: 'var(--stroke)' }} role="switch" aria-checked={annual}><span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-gradient-to-br from-[var(--focus)] to-sky-400 transition-all duration-300 ${annual ? '!left-8' : ''}`} /></button>
+            <span className="text-sm font-medium" style={{ color: annual ? 'var(--text-primary)' : 'var(--text-muted)' }}>Annual</span>
+            <span className="rounded-full border px-2.5 py-1 text-xs font-medium" style={{ background: 'var(--glass-bg)', borderColor: 'var(--glass-border)', color: 'var(--text-muted)' }}>One invoice · same rate</span>
           </div>
-          <p className="text-center text-xs text-white/30">Annual = 12× monthly, paid upfront. No 17% giveaway — infra runs every month.</p>
+          <p className="text-center text-xs" style={{ color: 'var(--text-faint)' }}>Annual = 12× monthly, paid upfront. No hidden markups — infra runs every month.</p>
         </div>
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {plans.map((plan) => (
-            <div key={plan.name} className={`glass relative flex flex-col p-6 transition-all duration-300 ${plan.highlight ? 'border-spectrum-cyan/30 shadow-[0_0_40px_rgba(0,210,255,0.1)]' : 'hover:bg-white/[0.05]'}`}>
-              {plan.highlight && <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-spectrum-blue to-spectrum-cyan px-3 py-1 text-xs font-semibold text-white">Most Popular</div>}
-              <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
-              <p className="mt-1 text-sm text-white/40">{plan.desc}</p>
+            <div key={plan.name} className={`glass relative flex flex-col p-6 transition-all duration-300 ${plan.highlight ? 'shadow-lg' : ''}`} style={plan.highlight ? { borderColor: 'var(--accent-border)', boxShadow: '0 0 32px color-mix(in srgb, var(--focus) 12%, transparent)' } : undefined}>
+              {plan.highlight && <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: 'var(--spectrum-soft)' }}>Most Popular</div>}
+              <h3 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{plan.name}</h3>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>{plan.desc}</p>
               <div className="mt-5 flex flex-col gap-1">
-                <div className="flex items-baseline gap-1"><span className="text-gradient text-4xl font-bold">{annual ? plan.annual : plan.monthly}</span><span className="text-sm text-white/30">{plan.period}</span></div>
-                {annual && plan.billedYearly && <span className="text-xs text-white/30">Billed {plan.billedYearly} yearly</span>}
-                {annual && plan.annualPerks.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{plan.annualPerks.map((perk) => <span key={perk} className="rounded-full bg-spectrum-cyan/10 px-2 py-0.5 text-[10px] font-medium text-spectrum-cyan">+ {perk}</span>)}</div>}
+                <div className="flex items-baseline gap-1"><span className="text-gradient text-3xl font-bold">{annual ? plan.annual : plan.monthly}</span><span className="text-sm" style={{ color: 'var(--text-faint)' }}>{plan.period}</span></div>
+                {annual && plan.billedYearly && <span className="text-xs" style={{ color: 'var(--text-faint)' }}>Billed {plan.billedYearly} yearly</span>}
+                {annual && plan.annualPerks.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{plan.annualPerks.map((perk) => <span key={perk} className="rounded-full border px-2 py-0.5 text-[10px] font-medium" style={{ background: 'var(--accent-bg)', borderColor: 'var(--accent-border)', color: 'var(--accent-text)' }}>+ {perk}</span>)}</div>}
               </div>
-              <ul className="mt-5 flex-1 space-y-2.5">{plan.features.map((f) => <li key={f} className="flex items-start gap-2 text-xs text-white/50"><IconCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-interactive-success" />{f}</li>)}</ul>
+              <ul className="mt-5 flex-1 space-y-2.5">{plan.features.map((f) => <li key={f} className="flex items-start gap-2 text-xs" style={{ color: 'var(--text-muted)' }}><IconCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--success)' } as React.CSSProperties} />{f}</li>)}</ul>
               <button onClick={onSignUp} className={`mt-6 w-full ${plan.highlight ? 'btn-kinetic' : 'btn-glass'} !py-3 text-sm`}>{plan.cta}</button>
             </div>
           ))}
@@ -418,7 +427,7 @@ function Pricing({ onSignUp }: { onSignUp: () => void }) {
 
 function Documentation() {
   return (
-    <section className="relative z-10 py-32 px-6">
+    <section className="relative z-10 py-24 px-6">
       <div className="mx-auto max-w-5xl">
         <SectionHeader eyebrow="Docs" title="Documentation" subtitle="Everything you need to build with Vortex — from quickstart to API reference." />
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -428,7 +437,7 @@ function Documentation() {
             { title: 'SDKs', desc: 'TypeScript, Dart, Go, Python, Rust — 16 language SDKs + CLI.', href: '#/docs' },
             { title: 'Self-Host', desc: 'Docker + Caddy TLS — deploy on any VPS with one command.', href: '#/docs' },
           ].map((c) => (
-            <a key={c.title} href={c.href} className="glass p-6 transition hover:bg-white/[0.05]"><h3 className="font-semibold text-white">{c.title}</h3><p className="mt-2 text-sm text-white/40">{c.desc}</p></a>
+            <a key={c.title} href={c.href} className="glass p-6 transition hover:shadow-md block"><h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{c.title}</h3><p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>{c.desc}</p></a>
           ))}
         </div>
       </div>
@@ -438,9 +447,9 @@ function Documentation() {
 
 function Legal() {
   return (
-    <section className="relative z-10 py-32 px-6">
+    <section className="relative z-10 py-24 px-6">
       <div className="mx-auto max-w-3xl">
-        <SectionHeader eyebrow="Legal" title="Privacy & Terms" subtitle="Proprietary proprietary — licensed via commercial/Enterprise terms." />
+        <SectionHeader eyebrow="Legal" title="Privacy & Terms" subtitle="Proprietary — licensed via commercial and enterprise terms." />
         <div className="mt-12 space-y-6">
           <LegalCard title="Privacy Policy" content={<p>We collect minimal data — email, project metadata — stored in Postgres. No third-party analytics. Self-hosted deployments collect no data at N.O Group.</p>} />
           <LegalCard title="Terms of Service" content={<p>Commercial license required for production use since 2026-12-08. Non-commercial evaluation allowed for 30 days. Contact enterprise@vortex.io for licensing.</p>} />
@@ -451,20 +460,20 @@ function Legal() {
   );
 }
 function LegalCard({ title, content }: { title: string; content: React.ReactNode }) {
-  return <div className="glass p-6"><h3 className="font-semibold text-white">{title}</h3><div className="mt-2 text-sm leading-relaxed text-white/40">{content}</div></div>;
+  return <div className="glass p-6"><h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3><div className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>{content}</div></div>;
 }
 function NotFound() {
-  return <section className="relative z-10 py-32 px-6 text-center"><h2 className="text-3xl font-bold text-white">Page not found</h2><p className="mt-4 text-sm text-white/40">This page doesn’t exist. Try Home or Docs.</p></section>;
+  return <section className="relative z-10 py-24 px-6 text-center"><h2 className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>Page not found</h2><p className="mt-4 text-sm" style={{ color: 'var(--text-muted)' }}>This page doesn't exist. Try Home or Docs.</p></section>;
 }
 
 function Footer({ onNavigate, onSignIn, onSignUp }: { onNavigate: (page: Page) => void; onSignIn: () => void; onSignUp: () => void }) {
   return (
-    <footer className="relative z-10 border-t border-white/[0.06] px-6 py-16">
+    <footer className="relative z-10 border-t px-6 py-16" style={{ borderColor: 'var(--stroke)', background: 'var(--canvas-soft)' }}>
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2"><VortexLogo className="h-8 w-8" /><span className="text-lg font-bold text-white">Vortex</span></div>
-            <p className="mt-3 text-sm leading-relaxed text-white/40">The proprietary BaaS by N.O Group — auth, databases, storage, realtime in one console.</p>
+            <div className="flex items-center gap-2"><VortexLogo className="h-8 w-8" /><span className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Vortex</span></div>
+            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>The proprietary BaaS by N.O Group — auth, databases, storage, realtime in one console.</p>
           </div>
           <FooterLinks title="Product" links={[
             { label: 'Features', action: () => onNavigate('features') },
@@ -482,17 +491,17 @@ function Footer({ onNavigate, onSignIn, onSignUp }: { onNavigate: (page: Page) =
             { label: 'Get Started', action: onSignUp },
           ]} />
         </div>
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.04] pt-8 text-sm sm:flex-row">
-          <div className="text-white/30">© {new Date().getFullYear()} N.O Group. All rights reserved.</div>
-          <div className="text-white/20">Proprietary · Licensed deployers only</div>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t pt-8 text-sm sm:flex-row" style={{ borderColor: 'var(--stroke)' }}>
+          <div style={{ color: 'var(--text-faint)' }}>© {new Date().getFullYear()} N.O Group. All rights reserved.</div>
+          <div style={{ color: 'var(--text-faint)' }}>Proprietary · Licensed deployers only</div>
         </div>
       </div>
     </footer>
   );
 }
 function FooterLinks({ title, links }: { title: string; links: { label: string; action: () => void }[] }) {
-  return <div><h4 className="text-sm font-semibold text-white">{title}</h4><ul className="mt-3 space-y-2">{links.map((l) => <li key={l.label}><button onClick={l.action} className="text-sm text-white/40 hover:text-white/70">{l.label}</button></li>)}</ul></div>;
+  return <div><h4 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h4><ul className="mt-3 space-y-2">{links.map((l) => <li key={l.label}><button onClick={l.action} className="text-sm transition hover:opacity-80" style={{ color: 'var(--text-muted)' }}>{l.label}</button></li>)}</ul></div>;
 }
 function SectionHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
-  return <div className="mx-auto max-w-2xl text-center"><span className="text-gradient text-sm font-semibold uppercase tracking-widest">{eyebrow}</span><h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">{title}</h2><p className="mx-auto mt-4 max-w-xl text-base text-white/40">{subtitle}</p></div>;
+  return <div className="mx-auto max-w-2xl text-center"><span className="text-gradient text-xs font-semibold uppercase tracking-widest">{eyebrow}</span><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl" style={{ color: 'var(--text-primary)' }}>{title}</h2><p className="mx-auto mt-4 max-w-xl text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>{subtitle}</p></div>;
 }

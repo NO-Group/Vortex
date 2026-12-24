@@ -152,7 +152,7 @@ export function FunctionsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle
         title="Vortex"
         accent="Functions"
@@ -234,7 +234,7 @@ export function FunctionsPage() {
                     e.stopPropagation();
                     void remove(fn.name);
                   }}
-                  className="rounded-md px-2 py-1 text-[10px] text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                  className="rounded-md px-2.5 py-1.5 text-xs text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                 >
                   Delete
                 </button>
