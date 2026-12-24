@@ -78,7 +78,7 @@ export function OAuthPage() {
   const start = (p: string) => { window.location.href = `/v1/auth/byok/oauth/${p}/start?redirect=${encodeURIComponent('/#/auth')}`; };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <PageTitle title="OAuth" accent="BYOK" subtitle="Bring Your Own Keys — /v1/auth/byok — secrets encrypted AES-256-GCM, per-user ownership, OIDC discovery + rate limited" />
 
       {error && <Banner tone="error">{error}</Banner>}

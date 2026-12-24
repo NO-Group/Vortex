@@ -106,32 +106,30 @@ function OverviewTab() {
     <div className="space-y-6">
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
+        <div className="glass p-5">
           <div className="text-2xl font-bold text-spectrum-cyan">{summary?.total ?? 0}</div>
           <div className="text-xs text-slate-500">Total Capabilities</div>
         </div>
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
+        <div className="glass p-5">
           <div className="text-2xl font-bold text-emerald-400">{summary?.byStatus?.available ?? 0}</div>
           <div className="text-xs text-slate-500">Available</div>
         </div>
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
+        <div className="glass p-5">
           <div className="text-2xl font-bold text-blue-400">{summary?.byStatus?.beta ?? 0}</div>
           <div className="text-xs text-slate-500">Beta</div>
         </div>
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 backdrop-blur-xl">
+        <div className="glass p-5">
           <div className="text-2xl font-bold text-amber-400">{summary?.byStatus?.planned ?? 0}</div>
           <div className="text-xs text-slate-500">Planned</div>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-12 text-center text-slate-500">
-          Loading platform data…
-        </div>
+        <div className="glass flex items-center justify-center py-12 text-sm text-slate-500">Loading platform data…</div>
       ) : (
         <>
           {/* Pie chart: status distribution */}
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+          <div className="glass p-6">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
               Capability Status Distribution
             </h2>
@@ -167,7 +165,7 @@ function OverviewTab() {
           </div>
 
           {/* Bar chart: capabilities by category */}
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+          <div className="glass p-6">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
               Capabilities by Category
             </h2>
@@ -206,7 +204,7 @@ function OverviewTab() {
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Line chart: event activity */}
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+            <div className="glass p-6">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
                 Analytics — Event Activity
               </h2>
@@ -244,7 +242,7 @@ function OverviewTab() {
             </div>
 
             {/* Bar chart: API usage by method */}
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+            <div className="glass p-6">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
                 API Usage by Method
               </h2>
@@ -277,7 +275,7 @@ function OverviewTab() {
 
           {/* Queue stats bar chart */}
           {queueData.length > 0 && (
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+            <div className="glass p-6">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
                 Job Queue Status
               </h2>
@@ -305,18 +303,18 @@ function OverviewTab() {
           )}
 
           {/* Capability table */}
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
-              All Capabilities
-            </h2>
+          <div className="glass overflow-hidden">
+            <div className="px-5 py-4">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">All Capabilities</h2>
+            </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="data-table">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-left text-xs text-slate-500">
-                    <th className="py-2 pr-4 font-medium">ID</th>
-                    <th className="py-2 pr-4 font-medium">Category</th>
-                    <th className="py-2 pr-4 font-medium">Name</th>
-                    <th className="py-2 font-medium">Status</th>
+                  <tr>
+                    <th>ID</th>
+                    <th>Category</th>
+                    <th>Name</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -325,17 +323,7 @@ function OverviewTab() {
                       <td className="py-2 pr-4 font-mono text-xs text-slate-400">{cap.id}</td>
                       <td className="py-2 pr-4 text-slate-300">{cap.category}</td>
                       <td className="py-2 pr-4 text-slate-200">{cap.name}</td>
-                      <td className="py-2">
-                        <span
-                          className="rounded-full px-2 py-0.5 text-xs font-medium"
-                          style={{
-                            background: `${STATUS_COLORS[cap.status] ?? '#64748b'}20`,
-                            color: STATUS_COLORS[cap.status] ?? '#64748b',
-                          }}
-                        >
-                          {cap.status}
-                        </span>
-                      </td>
+                      <td><span className="inline-flex rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs" style={{ color: STATUS_COLORS[cap.status] ?? '#94a3b8' }}>{cap.status}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -651,29 +639,16 @@ export function PlatformPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Platform</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Capability layer — 25 services, 107 routes. One console for the whole backend.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Platform <span className="gradient-text">Layer</span></h1>
+        <p className="mt-1 text-sm text-slate-400">Capability layer — 25 services, 107 routes. One console for the whole backend.</p>
       </div>
 
-      <div
-        style={{
-          display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '4px',
-          scrollbarWidth: 'thin',
-        }}
-      >
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            style={{
-              whiteSpace: 'nowrap', padding: '6px 14px', borderRadius: '999px',
-              fontSize: '12px', fontWeight: 500, cursor: 'pointer',
-              border: '1px solid rgba(255,255,255,0.1)',
-              background: tab === t.key ? 'rgba(94,140,255,0.18)' : 'rgba(255,255,255,0.04)',
-              color: tab === t.key ? '#93c5fd' : '#94a3b8',
-            }}
+            className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${tab === t.key ? 'border-interactive-focus/40 bg-interactive-focus/15 text-blue-300' : 'border-white/10 bg-white/[0.04] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200'}`}
           >
             {t.label}
           </button>

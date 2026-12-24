@@ -79,7 +79,7 @@ export function Overview({ wsConnections }: { wsConnections: number | null }) {
               buckets.push({ name, value: data.count });
             }
           } else {
-            buckets.push({ name: 'objects', value: objects?.length ?? 0 });
+            buckets.push({ name: 'objects', value: stats.totalObjects ?? 0 });
           }
           setStorageDist(buckets);
         }
@@ -105,7 +105,7 @@ export function Overview({ wsConnections }: { wsConnections: number | null }) {
       alive = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [wsConnections]);
 
   const loading = health === null && noteCount === null;
 
@@ -324,20 +324,17 @@ export function Overview({ wsConnections }: { wsConnections: number | null }) {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
           {[
-            { label: 'Auth', value: health ? 'Online' : 'Offline', tone: 'green' as const },
-            { label: 'Database', value: noteCount !== null ? `${noteCount} rows` : 'Offline', tone: 'green' as const },
-            { label: 'Realtime', value: `${wsConnections ?? 0} clients`, tone: 'cyan' as const },
-            { label: 'Storage', value: storageStats ? formatBytes(storageStats.totalSize) : 'Offline', tone: 'green' as const },
-            { label: 'Edge Cache', value: 'Active', tone: 'green' as const },
-            { label: 'Functions', value: 'Ready', tone: 'green' as const },
-            { label: 'Push', value: 'Web Push', tone: 'green' as const },
+            { label: 'Auth', value: health ? 'Online' : 'Offline', color: 'text-emerald-400' },
+            { label: 'Database', value: noteCount !== null ? `${noteCount} rows` : 'Offline', color: 'text-emerald-400' },
+            { label: 'Realtime', value: `${wsConnections ?? 0} clients`, color: 'text-cyan-400' },
+            { label: 'Storage', value: storageStats ? formatBytes(storageStats.totalSize) : 'Offline', color: 'text-emerald-400' },
+            { label: 'Edge Cache', value: 'Active', color: 'text-emerald-400' },
+            { label: 'Functions', value: 'Ready', color: 'text-emerald-400' },
+            { label: 'Push', value: 'Web Push', color: 'text-emerald-400' },
           ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-[12px] border border-white/[0.07] bg-surface px-3 py-3"
-            >
+            <div key={s.label} className="rounded-[12px] border border-white/[0.07] bg-surface px-3 py-3">
               <div className="text-[10px] uppercase tracking-widest text-slate-500">{s.label}</div>
-              <div className={`mt-1 text-[12px] font-medium text-${s.tone}-400`}>{s.value}</div>
+              <div className={`mt-1 text-[12px] font-medium ${s.color}`}>{s.value}</div>
             </div>
           ))}
         </div>

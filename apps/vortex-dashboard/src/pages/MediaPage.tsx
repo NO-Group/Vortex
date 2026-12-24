@@ -92,17 +92,17 @@ export function MediaPage() {
       </div>
 
       {/* Chunked Upload */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+      <div className="glass p-5">
         <h2 className="text-sm font-semibold text-white">Chunked Upload</h2>
         <p className="text-xs text-slate-500">Multipart upload for large files — init, upload chunks, complete</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div className="col-span-2">
             <label className="text-xs text-slate-400">Object Key</label>
-            <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="uploads/video.mp4" className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" />
+            <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="uploads/video.mp4" className="mt-1 w-full input-vortex px-3 py-2 text-sm text-white" />
           </div>
           <div>
             <label className="text-xs text-slate-400">Total Chunks</label>
-            <input type="number" value={totalChunks} onChange={(e) => setTotalChunks(parseInt(e.target.value) || 1)} min={1} max={1000} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" />
+            <input type="number" value={totalChunks} onChange={(e) => setTotalChunks(parseInt(e.target.value) || 1)} min={1} max={1000} className="mt-1 w-full input-vortex px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div className="mt-3 flex items-center gap-3">
@@ -110,7 +110,7 @@ export function MediaPage() {
             Init Upload
           </button>
           {uploadId && (
-            <button onClick={completeUpload} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:border-white/20">
+            <button onClick={completeUpload} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:border-white/20 transition">
               Complete Upload
             </button>
           )}
@@ -128,7 +128,7 @@ export function MediaPage() {
       </div>
 
       {/* Bulk Delete */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+      <div className="glass p-5">
         <h2 className="text-sm font-semibold text-white">Bulk Delete</h2>
         <p className="text-xs text-slate-500">Delete multiple objects at once (one key per line)</p>
         <textarea
@@ -136,7 +136,7 @@ export function MediaPage() {
           onChange={(e) => setBulkKeys(e.target.value)}
           rows={4}
           placeholder="uploads/file1.mp4\nuploads/file2.png\nuploads/file3.jpg"
-          className="mt-3 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs text-slate-300"
+          className="mt-3 w-full input-vortex px-3 py-2 font-mono text-xs text-slate-300"
         />
         <button onClick={bulkDelete} className="mt-3 rounded-lg border border-spectrum-coral/30 bg-spectrum-coral/10 px-4 py-2 text-sm font-medium text-spectrum-coral transition hover:bg-spectrum-coral/20">
           Delete Objects
@@ -145,7 +145,7 @@ export function MediaPage() {
       </div>
 
       {/* Transformations */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+      <div className="glass p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white">Media Transformations</h2>
           <button onClick={loadTransforms} className="text-xs text-spectrum-cyan hover:underline">Refresh</button>
@@ -154,11 +154,11 @@ export function MediaPage() {
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div className="col-span-2">
             <label className="text-xs text-slate-400">Source Key</label>
-            <input value={transformKey} onChange={(e) => setTransformKey(e.target.value)} placeholder="uploads/photo.jpg" className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" />
+            <input value={transformKey} onChange={(e) => setTransformKey(e.target.value)} placeholder="uploads/photo.jpg" className="mt-1 w-full input-vortex px-3 py-2 text-sm text-white" />
           </div>
           <div>
             <label className="text-xs text-slate-400">Operation</label>
-            <select value={transformOp} onChange={(e) => setTransformOp(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+            <select value={transformOp} onChange={(e) => setTransformOp(e.target.value)} className="mt-1 w-full input-vortex px-3 py-2 text-sm text-white">
               <option value="resize">Resize</option>
               <option value="crop">Crop</option>
               <option value="format">Format</option>
@@ -168,7 +168,7 @@ export function MediaPage() {
           </div>
           <div className="col-span-3">
             <label className="text-xs text-slate-400">Params (JSON)</label>
-            <textarea value={transformParams} onChange={(e) => setTransformParams(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs text-slate-300" />
+            <textarea value={transformParams} onChange={(e) => setTransformParams(e.target.value)} rows={2} className="mt-1 w-full input-vortex px-3 py-2 font-mono text-xs text-slate-300" />
           </div>
         </div>
         <button onClick={requestTransform} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">

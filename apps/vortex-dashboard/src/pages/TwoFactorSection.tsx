@@ -5,7 +5,6 @@ import {
   Chip,
   GlassButton,
   GlassCard,
-  GlassInput,
   GradientButton,
 } from '../components/Glass.js';
 
@@ -161,7 +160,7 @@ export function TwoFactorSection() {
           </div>
 
           <form onSubmit={handleEnable} style={{ display: 'flex', gap: '8px' }}>
-            <GlassInput
+            <input className="input-vortex w-full px-3 py-2 text-sm"
               type="text"
               value={setupCode}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setSetupCode(e.target.value)}
@@ -202,7 +201,7 @@ export function TwoFactorSection() {
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
                 Password
               </label>
-              <GlassInput
+              <input className="input-vortex w-full px-3 py-2 text-sm"
                 type="password"
                 value={disablePassword}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setDisablePassword(e.target.value)}
@@ -213,7 +212,7 @@ export function TwoFactorSection() {
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
                 2FA Code
               </label>
-              <GlassInput
+              <input className="input-vortex w-full px-3 py-2 text-sm"
                 type="text"
                 value={disableCode}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setDisableCode(e.target.value)}

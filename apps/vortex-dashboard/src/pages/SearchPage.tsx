@@ -5,7 +5,6 @@ import {
   Chip,
   GlassCard,
   GlassButton,
-  GlassInput,
   GradientButton,
   PageTitle,
   Skeleton,
@@ -129,7 +128,7 @@ export default function SearchPage() {
             <form onSubmit={handleCreateIndex} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
                 <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Index Name</label>
-                <GlassInput
+                <input className="input-vortex w-full px-3 py-2 text-sm"
                   type="text"
                   value={idxName}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setIdxName(e.target.value)}
@@ -139,7 +138,7 @@ export default function SearchPage() {
               </div>
               <div>
                 <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Table Name</label>
-                <GlassInput
+                <input className="input-vortex w-full px-3 py-2 text-sm"
                   type="text"
                   value={tableName}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTableName(e.target.value)}
@@ -149,7 +148,7 @@ export default function SearchPage() {
               </div>
               <div>
                 <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Columns (comma-separated)</label>
-                <GlassInput
+                <input className="input-vortex w-full px-3 py-2 text-sm"
                   type="text"
                   value={columnsText}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setColumnsText(e.target.value)}
@@ -237,7 +236,7 @@ export default function SearchPage() {
           <form onSubmit={handleSearch} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Table</label>
-              <GlassInput
+              <input className="input-vortex w-full px-3 py-2 text-sm"
                 type="text"
                 value={searchTable}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTable(e.target.value)}
@@ -247,7 +246,7 @@ export default function SearchPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Query</label>
-              <GlassInput
+              <input className="input-vortex w-full px-3 py-2 text-sm"
                 type="text"
                 value={searchQuery}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
@@ -280,7 +279,7 @@ export default function SearchPage() {
               </div>
               <div style={{ flex: 1 }}>
                 <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Limit</label>
-                <GlassInput
+                <input className="input-vortex w-full px-3 py-2 text-sm"
                   type="number"
                   value={searchLimit}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchLimit(e.target.value)}

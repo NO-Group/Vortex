@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { GlassCard, PageTitle, GlassInput } from '../components/Glass.js';
+import { GlassCard, PageTitle } from '../components/Glass.js';
 
 interface PasswordSecurityStatus {
   locked: boolean;
@@ -93,7 +93,7 @@ export function PasswordSecurityPage() {
           <GlassCard>
             <h3 className="text-lg font-semibold text-white mb-3">Breach Detection</h3>
             <div className="flex gap-2 mb-3">
-              <GlassInput
+              <input className="input-vortex w-full px-3 py-2 text-sm"
                 type="password"
                 value={testPassword}
                 onChange={e => setTestPassword(e.target.value)}

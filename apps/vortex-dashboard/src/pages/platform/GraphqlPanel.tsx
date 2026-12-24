@@ -31,7 +31,7 @@ export function GraphqlPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+      <div className="glass p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">GraphQL — federated gateway</h2>
         <p className="mt-2 text-xs text-slate-500">
           {schema?.federated ? `Federated via ${schema.federationUrl}` : 'Local fallback (set GRAPHQL_FEDERATION_URL for full federation).'} HMAC-signed proxy forwards <span className="font-mono text-slate-300">x-vortex-auth</span> + <span className="font-mono text-slate-300">x-vortex-signature</span>.
@@ -42,7 +42,7 @@ export function GraphqlPanel() {
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
       </div>
 
-      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 backdrop-blur-xl">
+      <div className="glass p-6">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Try a query</h3>
         <GlassTextArea value={query} onChange={(e) => setQuery(e.target.value)} placeholder="{ health }" rows={4} />
         <div className="mt-3 flex gap-2">

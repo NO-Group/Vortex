@@ -184,6 +184,18 @@ body {
   background: rgba(51, 121, 255, 0.12);
   box-shadow: 0 0 16px rgba(51, 121, 255, 0.18);
 }
+.btn-kinetic:disabled,
+.btn-glass:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  filter: grayscale(0.3);
+}
+.btn-kinetic:focus-visible,
+.btn-glass:focus-visible,
+.input-vortex:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 
 /* ── Inputs: solid + sharp inside glass chrome ────────────────────────── */
 .input-vortex {
@@ -341,6 +353,17 @@ select.input-vortex option {
 }
 .status-off {
   background: rgba(148, 163, 184, 0.5);
+}
+
+/* ── Page shell ───────────────────────────────────────────────────────── */
+.page-shell {
+  @apply mx-auto max-w-6xl space-y-6;
+}
+.page-shell--narrow {
+  @apply mx-auto max-w-3xl space-y-6;
+}
+.section-label {
+  @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400;
 }
 
 /* ── Data table: crisp, solid, no glass bleed ─────────────────────────── */

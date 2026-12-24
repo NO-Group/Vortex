@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 
-/** Frosted structural panel. */
+/** Frosted structural panel — canonical card shell. Use p-6 for sections, p-5 for dense. */
 export function GlassCard({
   className = '',
   children,
@@ -11,6 +11,31 @@ export function GlassCard({
       {children}
     </div>
   );
+}
+
+export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-10 text-center">
+      <div className="text-sm font-medium text-slate-300">{title}</div>
+      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+    </div>
+  );
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <div className="section-label">{children}</div>;
+}
+
+export function FieldLabel({ children }: { children: ReactNode }) {
+  return <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">{children}</span>;
+}
+
+export function FormGrid({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>;
+}
+
+export function InlineCode({ children }: { children: ReactNode }) {
+  return <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-slate-300">{children}</code>;
 }
 
 /** Primary kinetic CTA (spectrum gradient + refraction flare on hover). */
@@ -93,22 +118,34 @@ export function Banner({ tone, children }: { tone: 'error' | 'info' | 'ok'; chil
     ok: 'border-spectrum-green/40 bg-spectrum-green/10 text-spectrum-green',
   };
   return (
-    <div className={`rounded-xl border px-4 py-2.5 text-sm ${tones[tone]}`} role="alert">
+    <div className={`rounded-xl border px-4 py-3 text-sm leading-relaxed ${tones[tone]}`} role="alert">
       {children}
     </div>
   );
 }
 
-/** Frosted text input. */
+/** Frosted text input — canonical (replaces raw input-vortex sprawl). */
 export function GlassInput({
   className = '',
   ...rest
 }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
-      className={`w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-interactive-focus/60 focus:outline-none focus:ring-2 focus:ring-interactive-focus/20 ${className}`}
+      className={`input-vortex w-full rounded-lg px-3 py-2 text-sm text-white ${className}`}
       {...rest}
     />
+  );
+}
+
+export function GlassSelect({
+  className = '',
+  children,
+  ...rest
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={`input-vortex w-full rounded-lg px-3 py-2 text-sm text-white ${className}`} {...rest}>
+      {children}
+    </select>
   );
 }
 
@@ -119,7 +156,7 @@ export function GlassTextArea({
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={`w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-interactive-focus/60 focus:outline-none focus:ring-2 focus:ring-interactive-focus/20 ${className}`}
+      className={`input-vortex w-full rounded-lg px-3 py-2 font-mono text-[12px] text-white ${className}`}
       {...rest}
     />
   );

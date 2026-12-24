@@ -13,7 +13,6 @@ import {
   Chip,
   Skeleton,
   GlassCard,
-  GlassInput,
 } from '../components/Glass.js';
 import { formatDateTime, shortId } from '../lib/format.js';
 
@@ -217,12 +216,12 @@ export function WebhookPage() {
           <form onSubmit={createWebhook} className="mt-4 space-y-4">
             <div>
               <label className="text-[11px] font-medium text-slate-400">Endpoint URL</label>
-              <GlassInput
+              <input
                 type="url"
                 value={url}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
                 placeholder="https://example.com/webhooks"
-                className="mt-1.5 font-mono text-[13px]"
+                className="input-vortex mt-1.5 w-full px-3 py-2 font-mono text-[13px]"
               />
             </div>
             <div>

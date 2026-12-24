@@ -218,7 +218,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6">
       <PageTitle
         title="Policy Engine"
         accent="Engine"

@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { api, ApiError } from '../../lib/api.js';
-import { Banner, GlassButton, GlassInput, GradientButton } from '../../components/Glass.js';
+import { Banner, GlassButton, GradientButton } from '../../components/Glass.js';
 
 /** Typing indicators — set my status + see who's typing in a room. */
 export function TypingPanel() {
@@ -45,7 +45,7 @@ export function TypingPanel() {
       <form onSubmit={handleGet} style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: '12px', color: '#9ca3af', display: 'block', marginBottom: '6px' }}>Room</label>
-          <GlassInput value={room} onChange={(e: ChangeEvent<HTMLInputElement>) => setRoom(e.target.value)} placeholder="general" />
+          <input className="input-vortex w-full px-3 py-2 text-sm" value={room} onChange={(e: ChangeEvent<HTMLInputElement>) => setRoom(e.target.value)} placeholder="general" />
         </div>
         <GradientButton type="submit">Who's typing?</GradientButton>
       </form>

@@ -313,7 +313,7 @@ export function DatabasePage() {
           onClick={() => setShowCreate(false)}
         >
           <div
-            className="glass w-full max-w-lg rounded-2xl p-6"
+            className="glass w-full max-w-lg p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-lg font-semibold text-white">Create Table</div>
