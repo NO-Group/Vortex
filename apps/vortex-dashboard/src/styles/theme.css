@@ -111,6 +111,15 @@
   --scroll-thumb: rgba(15, 23, 42, 0.16);
   --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.07);
+
+  /* Legacy vt- aliases — resolve to canonical tokens so old inline styles stay theme-aware */
+  --vt-text: var(--text-primary);
+  --vt-text-dim: var(--text-muted);
+  --vt-border: var(--glass-border);
+  --vt-accent: var(--accent-text);
+  --vt-accent-bg: var(--accent-bg);
+  --vt-surface: var(--surface);
+  --vt-accent-strong: var(--focus);
 }
 
 /* ── Vortex signature: pure OLED + neon — brand immersion ─────────── */

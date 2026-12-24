@@ -12,6 +12,7 @@ export function Login({
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [localNotice, setLocalNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [magicToken, setMagicToken] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function Login({
         setMagicToken(res.devToken);
       } else {
         setError(null);
-        alert('If that account exists, a sign-in link is on its way.');
+        setLocalNotice('If that account exists, a sign-in link is on its way.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send the link');
@@ -104,6 +105,7 @@ export function Login({
 
           <form onSubmit={submit} className="mt-8 space-y-4">
             {notice && <Banner tone="info">{notice}</Banner>}
+            {localNotice && <Banner tone="ok">{localNotice}</Banner>}
             {error && <Banner tone="error">{error}</Banner>}
 
             <div>

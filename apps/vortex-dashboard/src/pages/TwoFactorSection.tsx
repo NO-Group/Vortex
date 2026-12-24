@@ -12,6 +12,7 @@ export function TwoFactorSection() {
   const [status, setStatus] = useState<'loading' | 'disabled' | 'enabled'>('loading');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [newCodes, setNewCodes] = useState<string[] | null>(null);
 
   // Setup state
   const [setupData, setSetupData] = useState<{
@@ -97,7 +98,7 @@ export function TwoFactorSection() {
       );
       setNotice('New backup codes generated. Store them securely.');
       // Show the new codes
-      alert('New backup codes:\n' + res.backupCodes.join('\n'));
+      setNewCodes(res.backupCodes);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to regenerate backup codes');
     }
@@ -114,7 +115,7 @@ export function TwoFactorSection() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>Two-Factor Authentication</h3>
-          <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
             Add an extra layer of security to your account.
           </p>
         </div>
@@ -125,12 +126,13 @@ export function TwoFactorSection() {
 
       {error && <Banner tone="error">{error}</Banner>}
       {notice && <Banner tone="ok">{notice}</Banner>}
+      {newCodes && <div className="mt-3 rounded-xl border border-glass bg-canvas-soft p-4"><div className="text-xs font-semibold text-primary mb-2">New backup codes — copy now, they won't be shown again</div><div className="grid grid-cols-2 gap-2">{newCodes.map(c=><code key={c} className="rounded-lg border border-glass bg-surface px-2 py-1 font-mono text-xs text-primary text-center">{c}</code>)}</div><button onClick={()=>setNewCodes(null)} className="mt-3 text-xs text-muted hover:text-primary">Dismiss</button></div>}
 
       {/* Setup flow */}
       {setupData && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
-            <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
               Authenticator App
             </label>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -145,16 +147,16 @@ export function TwoFactorSection() {
                 Copy Secret
               </GlassButton>
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+            <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'var(--text-muted)' }}>
               Click the link to open in your authenticator app, or manually enter the secret.
             </p>
           </div>
 
           <div>
-            <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
               Backup Codes
             </label>
-            <div style={{ fontFamily: 'monospace', fontSize: '12px', padding: '8px', background: 'rgba(0,0,0,0.3)', borderRadius: '8px', wordBreak: 'break-all' }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '12px', padding: '8px', background: 'var(--canvas-soft)', borderRadius: '8px', wordBreak: 'break-all' }}>
               {setupData.backupCodes.join('  ')}
             </div>
           </div>
@@ -183,11 +185,11 @@ export function TwoFactorSection() {
       {/* Enabled state */}
       {status === 'enabled' && !setupData && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ padding: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginBottom: '6px' }}>
+          <div style={{ padding: '12px', background: 'var(--canvas-soft)', borderRadius: '8px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>
               Backup codes (store securely — each can be used once):
             </div>
-            <div style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>
               Stored securely on the server. Use an authenticator app for login codes.
             </div>
           </div>
@@ -198,7 +200,7 @@ export function TwoFactorSection() {
 
           <form onSubmit={handleDisable} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
                 Password
               </label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
@@ -209,7 +211,7 @@ export function TwoFactorSection() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
                 2FA Code
               </label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"

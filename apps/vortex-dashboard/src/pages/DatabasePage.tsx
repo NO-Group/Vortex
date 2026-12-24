@@ -18,6 +18,7 @@ export function DatabasePage() {
   const [count, setCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [insertTitle, setInsertTitle] = useState('');
   // Create Table modal state
   const [showCreate, setShowCreate] = useState(false);
@@ -297,12 +298,13 @@ export function DatabasePage() {
           <div className="glass p-4">
             <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">FK Cascade · Materialized Views</div>
             <div className="mt-2 flex flex-wrap gap-2">
-              <GlassButton onClick={async()=>{const r=await api.get<{foreignKeys:any[]}>('/v1/db/foreign-keys'); alert(r.foreignKeys.length? r.foreignKeys.map(f=>`${f.table}.${f.column} → ${f.foreign_table}.${f.foreign_column} (${f.delete_rule})`).join('\n') : 'No FKs yet');}}>Show FKs</GlassButton>
-              <GlassButton onClick={async()=>{const r=await api.get<{views:any[]}>('/v1/db/materialized-views'); alert(r.views.length? r.views.map(v=>v.matviewname).join(', ') : 'No materialized views');}}>List MVs</GlassButton>
-              <GlassButton onClick={async()=>{const n=prompt('View name (mv_ prefix added):'); const q=prompt('SELECT query:'); if(n&&q){await api.post('/v1/db/materialized-views',{name:n,query:q}); alert('Created mv_'+n);}}}>Create MV</GlassButton>
-              <GlassButton onClick={async()=>{const n=prompt('View name to refresh:'); if(n) {await api.post(`/v1/db/materialized-views/${n}/refresh`); alert('Refreshed '+n);}}}>Refresh MV</GlassButton>
+              <GlassButton onClick={async()=>{try{const r=await api.get<{foreignKeys: Array<{ table: string; column: string; foreign_table: string; foreign_column: string; delete_rule: string }>}>('/v1/db/foreign-keys'); setNotice(r.foreignKeys.length? r.foreignKeys.map(f=>`${f.table}.${f.column} → ${f.foreign_table}.${f.foreign_column} (${f.delete_rule})`).join('\n') : 'No FKs yet'); setError(null);}catch(e){setError(e instanceof Error?e.message:String(e));}}}>Show FKs</GlassButton>
+              <GlassButton onClick={async()=>{try{const r=await api.get<{views: Array<{ matviewname: string }>}>('/v1/db/materialized-views'); setNotice(r.views.length? r.views.map(v=>v.matviewname).join(', ') : 'No materialized views'); setError(null);}catch(e){setError(e instanceof Error?e.message:String(e));}}}>List MVs</GlassButton>
+              <GlassButton onClick={async()=>{const n=window.prompt('View name (mv_ prefix added):'); const q=n?window.prompt('SELECT query:'):null; if(n&&q){try{await api.post('/v1/db/materialized-views',{name:n,query:q}); setNotice('Created mv_'+n); setError(null);}catch(e){setError(e instanceof Error?e.message:String(e));}}}}>Create MV</GlassButton>
+              <GlassButton onClick={async()=>{const n=window.prompt('View name to refresh:'); if(n){try{await api.post(`/v1/db/materialized-views/${n}/refresh`); setNotice('Refreshed '+n); setError(null);}catch(e){setError(e instanceof Error?e.message:String(e));}}}}>Refresh MV</GlassButton>
             </div>
           </div>
+          {notice && <div className="mt-2 rounded-lg bg-canvas-soft border border-glass p-3 font-mono text-xs whitespace-pre-wrap" style={{color:'var(--text-secondary)'}}>{notice} <button onClick={()=>setNotice(null)} className="ml-2 text-muted hover:text-primary">✕</button></div>}
         </div>
       </div>
 

@@ -97,7 +97,7 @@ export default function VectorPage() {
           <h3 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600 }}>Create Collection</h3>
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Name</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Name</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={name}
@@ -107,7 +107,7 @@ export default function VectorPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Description</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Description</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={description}
@@ -117,7 +117,7 @@ export default function VectorPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Dimensions</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Dimensions</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="number"
                 value={dimensions}
@@ -143,7 +143,7 @@ export default function VectorPage() {
           {loading ? (
             <Skeleton className="h-24" />
           ) : collections.length === 0 ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No collections yet.
             </div>
           ) : (
@@ -158,8 +158,8 @@ export default function VectorPage() {
                     justifyContent: 'space-between',
                     padding: '12px',
                     borderRadius: '10px',
-                    background: selected?.id === col.id ? 'rgba(99,102,241,0.15)' : 'rgba(0,0,0,0.2)',
-                    border: `1px solid ${selected?.id === col.id ? 'var(--vt-accent, #6366f1)' : 'var(--vt-border, rgba(255,255,255,0.08))'}`,
+                    background: selected?.id === col.id ? 'var(--accent-bg)' : 'rgba(0,0,0,0.2)',
+                    border: `1px solid ${selected?.id === col.id ? 'var(--accent-text)' : 'var(--glass-border)'}`,
                     cursor: 'pointer',
                     transition: 'all 0.15s',
                   }}
@@ -167,7 +167,7 @@ export default function VectorPage() {
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '14px' }}>{col.name}</div>
                     {col.description && (
-                      <div style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                         {col.description}
                       </div>
                     )}
@@ -186,7 +186,7 @@ export default function VectorPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>{selected.name}</h3>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                 {selected.dimensions} dimensions · Click another collection to switch
               </p>
             </div>
@@ -195,7 +195,7 @@ export default function VectorPage() {
 
           <form onSubmit={handleSearch} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
                 Query Vector (JSON array of numbers)
               </label>
               <textarea
@@ -207,8 +207,8 @@ export default function VectorPage() {
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  background: 'rgba(0,0,0,0.3)',
-                  border: '1px solid var(--vt-border, rgba(255,255,255,0.1))',
+                  background: 'var(--canvas-soft)',
+                  border: '1px solid var(--glass-border)',
                   color: 'var(--text-primary)',
                   fontFamily: 'monospace',
                   fontSize: '13px',
@@ -217,7 +217,7 @@ export default function VectorPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Limit</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Limit</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="number"
                 value={searchLimit}
@@ -237,7 +237,7 @@ export default function VectorPage() {
             <div style={{ marginTop: '20px' }}>
               <h4 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 600 }}>Results ({searchResults.length})</h4>
               {searchResults.length === 0 ? (
-                <div style={{ padding: '16px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+                <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)' }}>
                   No results found.
                 </div>
               ) : (
@@ -251,8 +251,8 @@ export default function VectorPage() {
                         gap: '12px',
                         padding: '12px',
                         borderRadius: '10px',
-                        background: 'rgba(0,0,0,0.2)',
-                        border: '1px solid var(--vt-border, rgba(255,255,255,0.08))',
+                        background: 'var(--canvas-soft)',
+                        border: '1px solid var(--glass-border)',
                       }}
                     >
                       <div style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 600 }}>
@@ -260,7 +260,7 @@ export default function VectorPage() {
                       </div>
                       <div style={{ flex: 1 }}>
                         {result.payload ? (
-                          <pre style={{ margin: 0, fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+                          <pre style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
                             {String(JSON.stringify(result.payload, null, 2))}
                           </pre>
                         ) : null}

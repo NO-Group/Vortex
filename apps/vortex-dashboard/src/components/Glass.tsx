@@ -90,10 +90,10 @@ export function Chip({ children, tone = 'default' }: { children: ReactNode; tone
   const tones: Record<string, string> = {
     default: 'border-[var(--glass-border)] bg-[var(--glass-bg)] text-[var(--text-muted)]',
     // Use CSS variables + subtle opacity so it auto-adapts to light/dark/vortex without Tailwind dark:
-    cyan: 'border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300',
-    green: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-    coral: 'border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300',
-    blue: 'border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+    cyan: 'border-sky-500/20 bg-sky-500/10 text-sky-500',
+    green: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500',
+    coral: 'border-rose-500/20 bg-rose-500/10 text-rose-500',
+    blue: 'border-indigo-500/20 bg-indigo-500/10 text-indigo-500',
   };
   return (
     <span
