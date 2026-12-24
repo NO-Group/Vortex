@@ -98,7 +98,7 @@ export default function VectorPage() {
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Name</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={name}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
@@ -108,7 +108,7 @@ export default function VectorPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Description</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={description}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)}
@@ -118,7 +118,7 @@ export default function VectorPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Dimensions</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="number"
                 value={dimensions}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setDimensions(e.target.value)}
@@ -218,7 +218,7 @@ export default function VectorPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Limit</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="number"
                 value={searchLimit}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchLimit(e.target.value)}

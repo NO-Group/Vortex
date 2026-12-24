@@ -218,7 +218,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle
         title="Policy Engine"
         accent="Engine"
@@ -243,7 +243,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             <select
               value={previewTable}
               onChange={(e) => setPreviewTable(e.target.value)}
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             >
               {tables.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -255,7 +255,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             <select
               value={previewAction}
               onChange={(e) => setPreviewAction(e.target.value as VortexPolicy['action'])}
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             >
               <option value="select">select</option>
               <option value="insert">insert</option>
@@ -268,7 +268,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             <select
               value={previewRole}
               onChange={(e) => setPreviewRole(e.target.value)}
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             >
               <option value="user">user</option>
               <option value="admin">admin</option>
@@ -424,7 +424,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="reports are private"
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             />
           </label>
 
@@ -437,7 +437,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
               value={form.tableName}
               onChange={(e) => setForm({ ...form, tableName: e.target.value })}
               placeholder="reports"
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             />
           </label>
 
@@ -448,7 +448,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             <select
               value={form.action}
               onChange={(e) => setForm({ ...form, action: e.target.value as VortexPolicy['action'] })}
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             >
               <option value="select">select</option>
               <option value="insert">insert</option>
@@ -474,7 +474,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
                 })
               }
               placeholder="user, editor"
-              className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
             />
           </label>
         </div>

@@ -53,7 +53,7 @@ export function PasswordSecurityPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle title="Password Security" subtitle="Breach detection, password history, and account lockout" />
 
       {loading ? (
@@ -93,7 +93,7 @@ export function PasswordSecurityPage() {
           <GlassCard>
             <h3 className="text-lg font-semibold text-white mb-3">Breach Detection</h3>
             <div className="flex gap-2 mb-3">
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="password"
                 value={testPassword}
                 onChange={e => setTestPassword(e.target.value)}

@@ -115,7 +115,7 @@ export default function FlagsPage() {
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Key</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={key}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setKey(e.target.value)}
@@ -125,7 +125,7 @@ export default function FlagsPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Description</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={description}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)}
@@ -156,7 +156,7 @@ export default function FlagsPage() {
               </div>
               <div style={{ flex: 1 }}>
                 <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Rollout %</label>
-                <input className="input-vortex w-full px-3 py-2 text-sm"
+                <input className="input-vortex w-full px-3 py-2.5 text-sm"
                   type="number"
                   value={rolloutPercentage}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setRolloutPercentage(e.target.value)}

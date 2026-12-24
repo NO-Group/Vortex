@@ -78,7 +78,7 @@ export function OAuthPage() {
   const start = (p: string) => { window.location.href = `/v1/auth/byok/oauth/${p}/start?redirect=${encodeURIComponent('/#/auth')}`; };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle title="OAuth" accent="BYOK" subtitle="Bring Your Own Keys — /v1/auth/byok — secrets encrypted AES-256-GCM, per-user ownership, OIDC discovery + rate limited" />
 
       {error && <Banner tone="error">{error}</Banner>}
@@ -112,16 +112,16 @@ export function OAuthPage() {
         <h2 className="mb-4 text-sm font-semibold text-white">Add / Update BYOK Provider</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="block"><span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">Provider</span>
-            <select value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="input-vortex w-full rounded-lg px-3 py-2 text-sm text-white">
+            <select value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white">
               {ALL_PROVIDERS.map(d => <option key={d.name} value={d.name}>{d.label}</option>)}
             </select></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Display Name</span><input value={form.displayName} onChange={e => setForm({ ...form, displayName: e.target.value })} placeholder="My Google" className="input-vortex w-full rounded-lg px-3 py-2 text-sm" /></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Client ID (your key)</span><input value={form.clientId} onChange={e => setForm({ ...form, clientId: e.target.value })} placeholder="xxx.apps.googleusercontent.com" className="input-vortex w-full rounded-lg px-3 py-2 text-sm font-mono" /></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Client Secret (encrypted at rest)</span><input type="password" value={form.clientSecret} onChange={e => setForm({ ...form, clientSecret: e.target.value })} placeholder="••••••••" className="input-vortex w-full rounded-lg px-3 py-2 text-sm font-mono" /></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Scopes</span><input value={form.scopes} onChange={e => setForm({ ...form, scopes: e.target.value })} placeholder="openid profile email" className="input-vortex w-full rounded-lg px-3 py-2 text-sm" /></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Discovery URL (OIDC, optional)</span><input value={form.discoveryUrl} onChange={e => setForm({ ...form, discoveryUrl: e.target.value })} placeholder="https://idp.example.com/.well-known/openid-configuration" className="input-vortex w-full rounded-lg px-3 py-2 text-sm font-mono" /></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Auth URL (custom, optional)</span><input value={form.authUrl} onChange={e => setForm({ ...form, authUrl: e.target.value })} placeholder="https://..." className="input-vortex w-full rounded-lg px-3 py-2 text-sm font-mono" /></label>
-          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Token URL (custom, optional)</span><input value={form.tokenUrl} onChange={e => setForm({ ...form, tokenUrl: e.target.value })} placeholder="https://..." className="input-vortex w-full rounded-lg px-3 py-2 text-sm font-mono" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Display Name</span><input value={form.displayName} onChange={e => setForm({ ...form, displayName: e.target.value })} placeholder="My Google" className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Client ID (your key)</span><input value={form.clientId} onChange={e => setForm({ ...form, clientId: e.target.value })} placeholder="xxx.apps.googleusercontent.com" className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm font-mono" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Client Secret (encrypted at rest)</span><input type="password" value={form.clientSecret} onChange={e => setForm({ ...form, clientSecret: e.target.value })} placeholder="••••••••" className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm font-mono" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Scopes</span><input value={form.scopes} onChange={e => setForm({ ...form, scopes: e.target.value })} placeholder="openid profile email" className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Discovery URL (OIDC, optional)</span><input value={form.discoveryUrl} onChange={e => setForm({ ...form, discoveryUrl: e.target.value })} placeholder="https://idp.example.com/.well-known/openid-configuration" className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm font-mono" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Auth URL (custom, optional)</span><input value={form.authUrl} onChange={e => setForm({ ...form, authUrl: e.target.value })} placeholder="https://..." className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm font-mono" /></label>
+          <label className="block"><span className="mb-1 block text-[10px] uppercase text-slate-500">Token URL (custom, optional)</span><input value={form.tokenUrl} onChange={e => setForm({ ...form, tokenUrl: e.target.value })} placeholder="https://..." className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm font-mono" /></label>
         </div>
         <div className="mt-4 flex gap-3"><GlassButton onClick={() => void save()} disabled={saving} className="px-5 py-2">{saving ? 'Saving…' : 'Save BYOK Provider'}</GlassButton></div>
         <p className="mt-3 text-[11px] text-slate-500">Callback URL to set in your provider console: <code className="rounded bg-white/10 px-1 py-0.5 font-mono text-white">/v1/auth/byok/oauth/{form.name}/callback</code> — secrets never leave encrypted storage; rate limited 30/15m.</p>

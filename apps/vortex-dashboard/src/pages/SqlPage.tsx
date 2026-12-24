@@ -48,7 +48,7 @@ export function SqlPage({ isAdmin }: { isAdmin: boolean }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle
         title="SQL"
         accent="Console"

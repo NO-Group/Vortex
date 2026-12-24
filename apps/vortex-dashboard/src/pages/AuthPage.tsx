@@ -28,7 +28,7 @@ export function AuthPage({ user, onLogout }: { user: StoredUser | null; onLogout
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle
         title="Auth &"
         accent="Token"
@@ -238,7 +238,7 @@ function UserAdmin({ isAdmin }: { isAdmin: boolean }) {
                       />
                       <button
                         onClick={() => void saveClaims(u)}
-                        className="btn-glass px-2 py-1 text-[10px]"
+                        className="btn-glass px-2.5 py-1.5 text-xs"
                       >
                         save
                       </button>

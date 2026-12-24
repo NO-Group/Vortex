@@ -59,7 +59,7 @@ export function SecurityPage() {
   const totalChecks = score?.checks.length ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle title="Security Posture" subtitle="Real-time security scoring and encryption status" />
 
       {loading ? (

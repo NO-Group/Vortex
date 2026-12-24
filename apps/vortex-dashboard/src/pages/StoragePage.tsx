@@ -140,7 +140,7 @@ export function StoragePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle
         title="Storage"
         accent="Gateway"

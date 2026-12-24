@@ -40,7 +40,6 @@ import FlagsPage from './pages/FlagsPage.js';
 import { AppsPage } from './pages/AppsPage.js';
 import { OAuthPage } from './pages/OAuthPage.js';
 
-// Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 + BYOK OAuth restored hardened 2026-12-23 per owner
 const PAGES: PageKey[] = [
   'overview',
   'database',
@@ -94,6 +93,7 @@ export default function App() {
   const [wsConnections, setWsConnections] = useState<number | null>(null);
   const [client, setClient] = useState<RealtimeClient | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [mobileNav, setMobileNav] = useState(false);
 
   const authed = session !== null;
 
@@ -131,7 +131,10 @@ export default function App() {
   }, [authed]);
 
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    const onHash = () => {
+      setPage(pageFromHash());
+      setMobileNav(false);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -139,6 +142,7 @@ export default function App() {
   const navigate = useCallback((key: PageKey) => {
     window.location.hash = `#/${key}`;
     setPage(key);
+    setMobileNav(false);
   }, []);
 
   const signIn = useCallback((next: AuthSession) => {
@@ -252,8 +256,42 @@ export default function App() {
         <LandingPage onAuthSuccess={signIn} />
       ) : (
         <div className="min-h-screen">
-          <Sidebar active={page} onNavigate={navigate} email={session.user.email} engineOnline={rtStatus === 'online'} onLogout={() => signOut()} />
-          <main className="ml-[248px] min-h-screen p-6 lg:p-8"><div className="mx-auto max-w-6xl">{content}</div></main>
+          {/* Mobile topbar */}
+          <header
+            className="sticky top-0 z-20 flex items-center justify-between border-b px-4 py-3 backdrop-blur-xl lg:hidden"
+            style={{ background: 'var(--glass-bg)', borderColor: 'var(--glass-border)' }}
+          >
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setMobileNav((v) => !v)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border"
+                style={{ background: 'var(--surface)', borderColor: 'var(--stroke)', color: 'var(--text-primary)' }}
+                aria-label="Toggle navigation"
+              >
+                <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path d={mobileNav ? 'M6 18L18 6M6 6l12 12' : 'M3 6h18M3 12h18M3 18h18'} />
+                </svg>
+              </button>
+              <span className="text-sm font-bold tracking-[0.14em]" style={{ color: 'var(--text-primary)' }}>VORTEX</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <span className={`status-dot status-${rtStatus === 'online' ? 'live' : 'off'}`} /> {rtStatus}
+              </span>
+            </div>
+          </header>
+
+          {/* Sidebar — desktop fixed, mobile drawer */}
+          <div className={`${mobileNav ? 'block' : 'hidden'} lg:block`}>
+            {mobileNav && (
+              <div className="fixed inset-0 z-10 bg-black/20 backdrop-blur-sm lg:hidden" onClick={() => setMobileNav(false)} />
+            )}
+            <Sidebar active={page} onNavigate={navigate} email={session.user.email} engineOnline={rtStatus === 'online'} onLogout={() => signOut()} />
+          </div>
+
+          <main className="min-h-screen p-4 sm:p-6 lg:ml-[248px] lg:p-8 transition-[margin] duration-200">
+            <div className="mx-auto max-w-6xl animate-fade-in">{content}</div>
+          </main>
         </div>
       )}
     </>

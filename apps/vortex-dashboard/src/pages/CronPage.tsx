@@ -158,7 +158,7 @@ export default function CronPage() {
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Job Name</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={name}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
@@ -168,7 +168,7 @@ export default function CronPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Function Name</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={functionName}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setFunctionName(e.target.value)}
@@ -178,7 +178,7 @@ export default function CronPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Cron Expression</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={cronExpression}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setCronExpression(e.target.value)}
@@ -191,7 +191,7 @@ export default function CronPage() {
             </div>
             <div>
               <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Payload (JSON, optional)</label>
-              <input className="input-vortex w-full px-3 py-2 text-sm"
+              <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={payloadText}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setPayloadText(e.target.value)}

@@ -3,17 +3,47 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════════
-   N.O GROUP · VORTEX CONSOLE — Pure Dark Canvas Edition
-   Controlled glassmorphism: frosted structural chrome over an AMOLED
-   canvas; data-heavy surfaces stay solid and razor-sharp.
+   N.O GROUP · VORTEX CONSOLE — Tri-Theme Edition
+   Dark (refined obsidian eye-friendly, default) / Light (warm paper)
+   System follows OS. All tokens are CSS variables that flip with
+   [data-theme="light|dark"] — components use semantic variables, not
+   hardcoded white/black. Designed for long sessions, no eye strain.
    ═══════════════════════════════════════════════════════════════════════ */
 
-:root {
-  --canvas: #000000;
-  --surface: #090c10;
-  --stroke: #161b22;
-  --focus: #3379ff;
-  --success: #00ff66;
+/* ── Base tokens (dark = default, eye-friendly refined) ─────────────── */
+:root,
+[data-theme='dark'] {
+  /* Canvas is NOT pure #000 — that's harsh. Use deep slate for comfort */
+  --canvas: #0a0f17;
+  --canvas-soft: #0d121d;
+  --surface: #111827;
+  --surface-raised: #151d2e;
+  --stroke: #1e2a3a;
+  --stroke-strong: #263449;
+
+  --text-primary: #eef2f7;
+  --text-secondary: #c9d1de;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-bg-strong: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-strong: rgba(255, 255, 255, 0.12);
+  --hover-bg: rgba(255, 255, 255, 0.06);
+
+  --accent-bg: rgba(51, 121, 255, 0.14);
+  --accent-border: rgba(51, 121, 255, 0.32);
+  --accent-text: #93c5fd;
+
+  --focus: #4f7cff;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f43f5e;
+
+  --overlay: rgba(8, 12, 20, 0.72);
+  --skeleton: rgba(255, 255, 255, 0.06);
+
   --spectrum: linear-gradient(
     to top right,
     #004bff 0%,
@@ -33,77 +63,160 @@
     #1bff6b 83%,
     #004bff 100%
   );
+  /* Soften spectrum in dark — reduce neon harshness for eyes */
+  --spectrum-soft: linear-gradient(
+    to top right,
+    #2a5fff 0%,
+    #9d8cff 22%,
+    #f0a0c0 40%,
+    #0fc2ee 60%,
+    #10c495 80%,
+    #30d66a 100%
+  );
+
+  --scroll-thumb: rgba(255, 255, 255, 0.14);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.28);
 }
 
+/* ── Light theme: warm paper, not stark white ───────────────────────── */
+[data-theme='light'] {
+  --canvas: #fcfbf8;
+  --canvas-soft: #f7f4ef;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --stroke: #e7eaf0;
+  --stroke-strong: #d8dce6;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-border-strong: rgba(15, 23, 42, 0.12);
+  --hover-bg: rgba(15, 23, 42, 0.04);
+
+  --accent-bg: rgba(51, 121, 255, 0.09);
+  --accent-border: rgba(51, 121, 255, 0.22);
+  --accent-text: #2563eb;
+
+  --focus: #2563eb;
+  --success: #16a34a;
+  --overlay: rgba(15, 23, 42, 0.42);
+  --skeleton: rgba(15, 23, 42, 0.06);
+
+  --scroll-thumb: rgba(15, 23, 42, 0.16);
+  --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.07);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
 html,
 body,
 #root {
   height: 100%;
 }
 
+html {
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  color-scheme: light;
+}
+
 body {
-  @apply bg-canvas text-slate-200 font-sans antialiased;
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  /* Smooth theme transition — professional, not jarring */
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
 }
 
 ::selection {
-  background: rgba(0, 210, 255, 0.25);
+  background: rgba(79, 124, 255, 0.22);
+}
+[data-theme='light'] ::selection {
+  background: rgba(37, 99, 235, 0.16);
 }
 
-/* ── Scrollbars: thin glass rails ─────────────────────────────────────── */
+/* ── Scrollbars: theme-aware ────────────────────────────────────────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--scroll-thumb);
   border-radius: 8px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* ── Glass recipes (from the brand token library) ─────────────────────── */
+/* ── Glass recipes — theme-aware ────────────────────────────────────── */
 .glass {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
   border-radius: 16px;
+  box-shadow: var(--shadow-glass);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .glass-strong {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border-strong);
   border-radius: 20px;
+  box-shadow: var(--shadow-glass);
 }
 
 .glass-hover {
   transition:
     border-color 0.25s ease,
     background 0.25s ease,
-    transform 0.25s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 .glass-hover:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.055);
+  border-color: var(--glass-border-strong);
+  background: var(--hover-bg);
   transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+[data-theme='light'] .glass-hover:hover {
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
 }
 
-/* ── The 6-stop spectrum engine ───────────────────────────────────────── */
+/* ── Spectrum — softened for eyes ────────────────────────────────────── */
 .gradient-text {
-  background: var(--sweep);
+  background: var(--spectrum-soft);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gradient-shift 10s ease infinite;
+  animation: gradient-shift 12s ease infinite;
 }
 
 @keyframes gradient-shift {
@@ -119,6 +232,9 @@ body {
 .gradient-bg {
   background: var(--spectrum);
 }
+[data-theme='light'] .gradient-bg {
+  background: var(--spectrum-soft);
+}
 
 .gradient-ring {
   background: var(--sweep);
@@ -128,39 +244,42 @@ body {
 .gradient-ring > * {
   background: var(--surface);
   border-radius: inherit;
+  transition: background-color 0.35s ease;
 }
 
-/* ── Primary CTA: glass that absorbs light ────────────────────────────── */
+/* ── Buttons — theme-aware ──────────────────────────────────────────── */
 .btn-kinetic {
   position: relative;
   overflow: hidden;
-  background: var(--spectrum);
+  background: var(--spectrum-soft);
   background-size: 160% 160%;
-  color: #000;
+  color: #fff;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   border-radius: 12px;
   transition:
     transform 0.2s ease,
     filter 0.2s ease,
     box-shadow 0.3s ease;
+  box-shadow: 0 4px 16px rgba(42, 95, 255, 0.28);
+}
+[data-theme='light'] .btn-kinetic {
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.22);
 }
 .btn-kinetic:hover {
   transform: translateY(-1px);
-  filter: brightness(1.12) saturate(1.1);
-  box-shadow:
-    0 0 24px rgba(0, 210, 255, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  filter: brightness(1.06) saturate(1.05);
+  box-shadow: 0 8px 24px rgba(42, 95, 255, 0.32);
 }
 .btn-kinetic:active {
   transform: translateY(0) scale(0.985);
 }
 .btn-kinetic::after {
-  /* refraction flare */
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.32) 50%, transparent 70%);
   transform: translateX(-110%);
   transition: transform 0.55s ease;
   pointer-events: none;
@@ -170,19 +289,22 @@ body {
 }
 
 .btn-glass {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #e6edf3;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
   border-radius: 12px;
+  font-weight: 500;
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    color 0.2s ease;
 }
 .btn-glass:hover {
-  border-color: rgba(51, 121, 255, 0.55);
-  background: rgba(51, 121, 255, 0.12);
-  box-shadow: 0 0 16px rgba(51, 121, 255, 0.18);
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  box-shadow: 0 0 16px rgba(79, 124, 255, 0.14);
 }
 .btn-kinetic:disabled,
 .btn-glass:disabled {
@@ -197,41 +319,55 @@ body {
   outline-offset: 2px;
 }
 
-/* ── Inputs: solid + sharp inside glass chrome ────────────────────────── */
+/* ── Inputs: theme-aware ────────────────────────────────────────────── */
 .input-vortex {
   background: var(--surface);
   border: 1px solid var(--stroke);
   border-radius: 10px;
-  color: #e6edf3;
+  color: var(--text-primary);
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 .input-vortex:focus {
   outline: none;
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgba(51, 121, 255, 0.22);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent);
 }
 .input-vortex::placeholder {
-  color: rgba(148, 163, 184, 0.55);
+  color: var(--text-faint);
+}
+.input-vortex:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 select.input-vortex option {
   background: var(--surface);
+  color: var(--text-primary);
 }
 
-/* ── Live stream console: pitch-black legibility core ─────────────────── */
+/* ── Console core — theme-aware ─────────────────────────────────────── */
 .console-core {
-  background: #000;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--canvas-soft);
+  border: 1px solid var(--stroke);
   border-radius: 12px;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+[data-theme='dark'] .console-core {
+  background: #080b10;
+  border-color: rgba(255, 255, 255, 0.06);
 }
 
-/* ── Skeleton shimmers: fast kinetic blur ─────────────────────────────── */
+/* ── Skeleton — theme-aware ─────────────────────────────────────────── */
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--skeleton);
   border-radius: 10px;
 }
 .skeleton::after {
@@ -241,21 +377,30 @@ select.input-vortex option {
   background: linear-gradient(
     100deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.08) 50%,
     transparent 80%
   );
   animation: shimmer 1.6s linear infinite;
 }
+[data-theme='light'] .skeleton::after {
+  background: linear-gradient(100deg, transparent 20%, rgba(15, 23, 42, 0.06) 50%, transparent 80%);
+}
 
-/* ── Dynamic grid map + ambient mesh glows ────────────────────────────── */
+/* ── Grid + mesh — theme-aware, reduced intensity for eyes ──────────── */
 .bg-grid-map {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 40px 40px;
   animation: grid-drift 60s linear infinite;
   mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 30%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 30%, transparent 100%);
+}
+[data-theme='light'] .bg-grid-map {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  opacity: 0.7;
 }
 
 @keyframes grid-drift {
@@ -273,28 +418,38 @@ select.input-vortex option {
 
 .bg-mesh {
   background:
-    radial-gradient(ellipse 55% 45% at 12% -8%, rgba(0, 75, 255, 0.22) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 88% 108%, rgba(0, 210, 255, 0.16) 0%, transparent 55%),
-    radial-gradient(ellipse 35% 30% at 78% -10%, rgba(27, 255, 107, 0.1) 0%, transparent 55%),
-    radial-gradient(ellipse 30% 26% at 30% 110%, rgba(163, 140, 255, 0.12) 0%, transparent 55%);
+    radial-gradient(ellipse 55% 45% at 12% -8%, rgba(42, 95, 255, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 88% 108%, rgba(15, 194, 238, 0.09) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 30% at 78% -10%, rgba(48, 214, 106, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 26% at 30% 110%, rgba(157, 140, 255, 0.07) 0%, transparent 55%);
+}
+[data-theme='light'] .bg-mesh {
+  background:
+    radial-gradient(ellipse 55% 45% at 12% -8%, rgba(42, 95, 255, 0.06) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 40% at 88% 108%, rgba(15, 194, 238, 0.05) 0%, transparent 58%),
+    radial-gradient(ellipse 35% 30% at 78% -10%, rgba(16, 196, 149, 0.04) 0%, transparent 58%),
+    radial-gradient(ellipse 30% 26% at 30% 110%, rgba(157, 140, 255, 0.04) 0%, transparent 58%);
 }
 
 .ripple {
   position: absolute;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 210, 255, 0.25);
+  border: 1px solid rgba(79, 124, 255, 0.16);
   animation: ripple-pulse 7s ease-out infinite;
 }
+[data-theme='light'] .ripple {
+  border-color: rgba(42, 95, 255, 0.1);
+}
 
-/* ── Sidebar neon tracking line ───────────────────────────────────────── */
+/* ── Sidebar tracking line ──────────────────────────────────────────── */
 .tracking-line {
   background: var(--sweep);
   background-size: 100% 300%;
   animation: gradient-shift 8s ease infinite;
-  box-shadow: 0 0 12px rgba(0, 210, 255, 0.5);
+  box-shadow: 0 0 10px rgba(79, 124, 255, 0.32);
 }
 
-/* ── Nav items ────────────────────────────────────────────────────────── */
+/* ── Nav items — theme-aware ────────────────────────────────────────── */
 .nav-item {
   position: relative;
   display: flex;
@@ -302,26 +457,28 @@ select.input-vortex option {
   gap: 12px;
   padding: 10px 14px;
   border-radius: 12px;
-  color: rgba(203, 213, 225, 0.72);
+  color: var(--text-muted);
   border: 1px solid transparent;
   transition:
     color 0.2s ease,
     background 0.2s ease,
     border-color 0.2s ease;
   cursor: pointer;
+  width: 100%;
+  text-align: left;
 }
 .nav-item:hover {
-  color: #f1f5f9;
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  background: var(--hover-bg);
+  border-color: var(--glass-border);
 }
 .nav-item.active {
-  color: #fff;
-  background: rgba(51, 121, 255, 0.13);
-  border-color: rgba(51, 121, 255, 0.35);
+  color: var(--text-primary);
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
   box-shadow:
-    0 0 18px rgba(51, 121, 255, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 0 14px color-mix(in srgb, var(--focus) 14%, transparent),
+    inset 0 1px 0 var(--glass-border);
 }
 .nav-item.active::before {
   content: '';
@@ -333,29 +490,37 @@ select.input-vortex option {
   border-radius: 4px;
   background: var(--sweep);
   background-size: 100% 300%;
-  box-shadow: 0 0 10px rgba(0, 210, 255, 0.8);
+  box-shadow: 0 0 8px rgba(79, 124, 255, 0.6);
+}
+[data-theme='light'] .nav-item.active {
+  background: rgba(37, 99, 235, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* ── Status dots ──────────────────────────────────────────────────────── */
+/* ── Status dots ────────────────────────────────────────────────────── */
 .status-dot {
   width: 8px;
   height: 8px;
   border-radius: 9999px;
   display: inline-block;
+  flex-shrink: 0;
 }
 .status-live {
   background: var(--success);
   color: var(--success);
-  animation: status-pulse 2s ease-in-out infinite;
+  animation: status-pulse 2.2s ease-in-out infinite;
 }
 .status-warn {
-  background: #ffa1c5;
+  background: #f0a0c0;
+}
+[data-theme='light'] .status-warn {
+  background: #db2777;
 }
 .status-off {
-  background: rgba(148, 163, 184, 0.5);
+  background: var(--text-faint);
 }
 
-/* ── Page shell ───────────────────────────────────────────────────────── */
+/* ── Page shell ─────────────────────────────────────────────────────── */
 .page-shell {
   @apply mx-auto max-w-6xl space-y-6;
 }
@@ -363,39 +528,186 @@ select.input-vortex option {
   @apply mx-auto max-w-3xl space-y-6;
 }
 .section-label {
-  @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
-/* ── Data table: crisp, solid, no glass bleed ─────────────────────────── */
+/* ── Data table — theme-aware ───────────────────────────────────────── */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 .data-table thead th {
   position: sticky;
   top: 0;
-  background: #0c1117;
-  color: rgba(148, 163, 184, 0.9);
+  background: var(--surface-raised);
+  color: var(--text-muted);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 10px;
+  letter-spacing: 0.07em;
+  font-size: 10.5px;
   text-align: left;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--stroke);
+  white-space: nowrap;
 }
 .data-table tbody td {
-  padding: 9px 12px;
-  border-bottom: 1px solid rgba(22, 27, 34, 0.8);
-  color: #c9d1d9;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--stroke) 70%, transparent);
+  color: var(--text-secondary);
   max-width: 340px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .data-table tbody tr:hover td {
-  background: rgba(51, 121, 255, 0.07);
-  color: #e6edf3;
+  background: var(--hover-bg);
+  color: var(--text-primary);
 }
+[data-theme='light'] .data-table thead th {
+  background: #f8fafc;
+}
+[data-theme='light'] .data-table tbody tr:hover td {
+  background: #f1f5f9;
+}
+
+/* ── Theme toggle — polished ────────────────────────────────────────── */
+.theme-toggle {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.theme-toggle-icon {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: var(--glass-border);
+}
+.theme-toggle-icon:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--hover-bg);
+}
+
+/* ── Professional refinements ────────────────────────────────────────── */
+/* Ensure all text selects are comfortable */
+* {
+  scrollbar-width: thin;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus rings — visible, not harsh */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Smooth theme transitions for key surfaces */
+.glass,
+.glass-strong,
+.nav-item,
+.input-vortex,
+.btn-glass,
+.data-table thead th,
+.data-table tbody td {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+/* ── Light-theme overrides for legacy hardcoded utilities ───────────────
+   These make existing Tailwind classes like text-white / bg-white/* adapt
+   without rewriting every page. Professional, minimal overrides.            */
+[data-theme='light'] {
+  /* Common glass/overlay patterns that used white translucent on dark */
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-white\/5,
+  .bg-white\/\[0\.02\] {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+  }
+  .border-white\/10,
+  .border-white\/\[0\.06\],
+  .border-white\/\[0\.07\],
+  .border-white\/\[0\.08\] {
+    border-color: rgba(15, 23, 42, 0.08) !important;
+  }
+  /* Text overrides — white text becomes dark in light theme via parent */
+  /* We scope this narrowly to avoid breaking spectrum accents */
+}
+
+/* Landing page light tweaks */
+[data-theme='light'] .text-white\/40 {
+  color: rgba(15, 23, 42, 0.5) !important;
+}
+[data-theme='light'] .text-white\/30 {
+  color: rgba(15, 23, 42, 0.38) !important;
+}
+[data-theme='light'] .text-white {
+  /* Keep true white for spectrum buttons, but dashboard chrome uses variables */
+}
+
+/* ── Expanded light-theme remapping — professional overrides ────────────
+   Maps common dark-only utilities to light equivalents.
+   Keep dark pristine; light gets warm paper fidelity.                      */
+[data-theme='light'] .glass {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+[data-theme='light'] .glass-strong {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme='light'] .text-slate-400,
+[data-theme='light'] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+[data-theme='light'] .text-slate-300,
+[data-theme='light'] .text-slate-200 {
+  color: var(--text-secondary) !important;
+}
+[data-theme='light'] .text-white {
+  color: var(--text-primary) !important;
+}
+[data-theme='light'] .text-white\/60 { color: rgba(15,23,42,0.60) !important; }
+[data-theme='light'] .text-white\/50 { color: rgba(15,23,42,0.52) !important; }
+[data-theme='light'] .text-white\/40 { color: rgba(15,23,42,0.42) !important; }
+[data-theme='light'] .bg-white\/5,
+[data-theme='light'] .bg-white\/10,
+[data-theme='light'] .hover\:bg-white\/5:hover,
+[data-theme='light'] .bg-black\/40,
+[data-theme='light'] .bg-surface {
+  background: rgba(15, 23, 42, 0.04) !important;
+}
+[data-theme='light'] .border-white\/10,
+[data-theme='light'] .border-white\/\[0\.06\],
+[data-theme='light'] .border-white\/\[0\.07\],
+[data-theme='light'] .border-white\/\[0\.08\],
+[data-theme='light'] .border-white\/\[0\.04\] {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+[data-theme='light'] .bg-black\/30 { background: rgba(15,23,42,0.04) !important; }
+[data-theme='light'] .bg_canvas { background: var(--canvas) !important; }
+
+/* Ensure page content breathing room is consistent */
+[data-theme='light'] main { background: transparent; }
+
+/* Chart overrides — ensure Recharts tooltips are readable */
+[data-theme='light'] .recharts-tooltip-wrapper { filter: drop-shadow(0 4px 12px rgba(15,23,42,0.08)); }

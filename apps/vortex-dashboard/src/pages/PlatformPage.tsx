@@ -103,7 +103,7 @@ function OverviewTab() {
   const queueData = Object.entries(queueStats).map(([name, value]) => ({ name, value }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="glass p-5">
@@ -172,7 +172,7 @@ function OverviewTab() {
             {categoryData.length > 0 ? (
               <ResponsiveContainer width="100%" height={350}>
                 <BarChart data={categoryData} margin={{ top: 10, right: 10, left: 0, bottom: 40 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--stroke)" />
                   <XAxis
                     dataKey="name"
                     angle={-35}
@@ -217,7 +217,7 @@ function OverviewTab() {
                         <stop offset="100%" stopColor="#06b6d4" stopOpacity={0.05} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--stroke)" />
                     <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
                     <Tooltip
@@ -249,7 +249,7 @@ function OverviewTab() {
               {apiUsage && apiUsage.byMethod.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={apiUsage.byMethod} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--stroke)" />
                     <XAxis dataKey="method" tick={{ fill: '#94a3b8', fontSize: 12 }} />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
                     <Tooltip
@@ -281,7 +281,7 @@ function OverviewTab() {
               </h2>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={queueData} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--stroke)" />
                   <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} />
                   <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
                   <Tooltip

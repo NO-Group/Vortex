@@ -121,7 +121,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <PageTitle title="Billing &" accent="Payments" subtitle="
           {status?.enabled
             ? `${status.gateway?.toUpperCase() ?? 'Gateway'} gateway active · ${status.default_currency.toUpperCase()}`
@@ -170,7 +170,7 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
           {isAdmin && (
             <button
               onClick={() => setShowCreatePlan(!showCreatePlan)}
-              className="rounded-lg border border-interactive-focus/40 bg-interactive-focus/10 px-3 py-1.5 text-sm font-medium text-interactive-focus transition hover:bg-interactive-focus/20"
+              className="rounded-lg border border-interactive-focus/40 bg-interactive-focus/10 px-3 py-2 text-sm font-medium text-interactive-focus transition hover:bg-interactive-focus/20"
             >
               {showCreatePlan ? 'Cancel' : '+ New Plan'}
             </button>
@@ -184,18 +184,18 @@ export function BillingPage({ isAdmin }: { isAdmin: boolean }) {
               placeholder="Plan name"
               value={newPlanName}
               onChange={(e) => setNewPlanName(e.target.value)}
-              className="input-vortex flex-1 px-3 py-2 text-sm"
+              className="input-vortex flex-1 px-3 py-2.5 text-sm"
             />
             <input
               type="number"
               placeholder="Price"
               value={newPlanPrice}
               onChange={(e) => setNewPlanPrice(e.target.value)}
-              className="input-vortex w-32 px-3 py-2 text-sm"
+              className="input-vortex w-32 px-3 py-2.5 text-sm"
             />
             <button
               onClick={handleCreatePlan}
-              className="rounded-lg bg-interactive-focus px-4 py-2 text-sm font-medium text-black transition hover:opacity-90"
+              className="rounded-lg bg-interactive-focus px-4 py-2.5 text-sm font-medium text-black transition hover:opacity-90"
             >
               Create
             </button>
