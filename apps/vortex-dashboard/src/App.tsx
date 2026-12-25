@@ -39,9 +39,11 @@ import { ShieldPage } from './pages/ShieldPage.js';
 import FlagsPage from './pages/FlagsPage.js';
 import { AppsPage } from './pages/AppsPage.js';
 import { OAuthPage } from './pages/OAuthPage.js';
+import { MarketplacePage } from './pages/MarketplacePage.js';
 
 const PAGES: PageKey[] = [
   'overview',
+  'marketplace',
   'database',
   'sql',
   'realtime',
@@ -232,6 +234,8 @@ export default function App() {
         return <ShieldPage />;
       case 'flags':
         return <FlagsPage />;
+      case 'marketplace':
+        return <MarketplacePage />;
       case 'apps':
         return <AppsPage />;
       case 'oauth':
