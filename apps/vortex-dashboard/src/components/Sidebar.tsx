@@ -5,6 +5,7 @@ import { SidebarThemeToggle } from './ThemeToggle.js';
 // Refactored 2026-12-22: minimal core. Policies 1/13 + Functions 3/13 + Webhooks 4/13 + Notifications 5/13 + Audit 6/13 + Vector 7/13 + Media 8/13 + Cron 9/13 + Billing 10/13 + Shield 11/13 + Flags 12/13 + Apps 13/13 + BYOK OAuth restored hardened 2026-12-23 per owner.
 export type PageKey =
   | 'overview'
+  | 'marketplace'
   | 'database'
   | 'sql'
   | 'realtime'
@@ -167,6 +168,14 @@ const icons: Record<PageKey, ReactElement> = {
       <path d="M12 11v4M9 14h6" />
     </svg>
   ),
+  marketplace: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+      <path d="M3 9l9-5 9 5-9 5-9-5z" strokeLinejoin="round" />
+      <path d="M3 9v9l9 5 9-5V9" />
+      <path d="M12 14V24" />
+      <path d="M7 10.5l5 2.5 5-2.5" />
+    </svg>
+  ),
   platform: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
       <circle cx="12" cy="12" r="3" />
@@ -178,6 +187,9 @@ const icons: Record<PageKey, ReactElement> = {
 
 type NavGroup = { title: string; items: Array<{ key: PageKey; label: string; hint: string }> };
 const groups: NavGroup[] = [
+  { title: 'Discover', items: [
+    { key: 'marketplace', label: 'Marketplace', hint: 'boilerplates · free & paid' },
+  ]},
   { title: 'Core', items: [
     { key: 'overview', label: 'Command Center', hint: 'engine vitals' },
     { key: 'database', label: 'Database', hint: '/v1/db' },
@@ -251,7 +263,7 @@ export function Sidebar({
             <div className="px-3 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--text-faint)' }}>{g.title}</div>
             <div className="space-y-1">
               {g.items.map((item) => (
-                <button key={item.key} onClick={() => onNavigate(item.key)} className={`nav-item ${active === item.key ? 'active' : ''}`} title={item.hint}>
+                <button key={item.key} onClick={() => onNavigate(item.key)} aria-current={active === item.key ? 'page' : undefined} className={`nav-item ${active === item.key ? 'active' : ''}`} title={item.hint}>
                   <span style={{ color: active === item.key ? 'var(--accent-text)' : 'var(--text-faint)' }}>{icons[item.key]}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-[13px] font-medium leading-tight truncate">{item.label}</span>

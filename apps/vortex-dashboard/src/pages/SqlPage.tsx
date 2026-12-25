@@ -65,7 +65,7 @@ export function SqlPage({ isAdmin }: { isAdmin: boolean }) {
 
       <div className="glass p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="text-[10px] uppercase tracking-widest text-slate-500">samples</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted">samples</div>
           {SAMPLES.map((s) => (
             <button
               key={s.label}
@@ -93,21 +93,21 @@ export function SqlPage({ isAdmin }: { isAdmin: boolean }) {
           onChange={(e) => setSql(e.target.value)}
           spellCheck={false}
           rows={8}
-          className="console-core mt-4 w-full resize-y p-4 font-mono text-[12px] leading-relaxed text-spectrum-cyan outline-none"
+          className="console-core mt-4 w-full resize-y p-4 font-mono text-[12px] leading-relaxed text-[var(--focus)] outline-none"
         />
       </div>
 
       {result && (
         <div className="glass overflow-hidden">
-          <div className="flex items-center gap-3 border-b border-white/[0.06] px-5 py-3">
+          <div className="flex items-center gap-3 border-b border-glass px-5 py-3">
             <Chip tone="green">{result.rowCount} rows</Chip>
             <Chip tone="cyan">{result.durationMs} ms</Chip>
-            <div className="text-[10px] text-slate-500">
+            <div className="text-[10px] text-muted">
               $1..$n and ? placeholders both supported
             </div>
           </div>
           {result.rows.length === 0 ? (
-            <div className="flex h-24 items-center justify-center text-sm text-slate-500">
+            <div className="flex h-24 items-center justify-center text-sm text-muted">
               statement returned no rows
             </div>
           ) : (

@@ -157,7 +157,7 @@ export default function CronPage() {
           <h3 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600 }}>Create Scheduled Job</h3>
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Job Name</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Job Name</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={name}
@@ -167,7 +167,7 @@ export default function CronPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Function Name</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Function Name</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={functionName}
@@ -177,7 +177,7 @@ export default function CronPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Cron Expression</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Cron Expression</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={cronExpression}
@@ -185,12 +185,12 @@ export default function CronPage() {
                 placeholder="0 * * * * (every hour)"
                 maxLength={100}
               />
-              <div style={{ fontSize: '10px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px', fontFamily: 'monospace' }}>
+              <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '4px', fontFamily: 'monospace' }}>
                 format: min hour day month weekday
               </div>
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Payload (JSON, optional)</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Payload (JSON, optional)</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={payloadText}
@@ -214,7 +214,7 @@ export default function CronPage() {
           {loading ? (
             <Skeleton className="h-24" />
           ) : jobs.length === 0 ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No scheduled jobs yet. Create one to automate your functions.
             </div>
           ) : (
@@ -228,8 +228,8 @@ export default function CronPage() {
                       justifyContent: 'space-between',
                       padding: '12px',
                       borderRadius: '10px',
-                      background: 'rgba(0,0,0,0.2)',
-                      border: '1px solid var(--vt-border, rgba(255,255,255,0.08))',
+                      background: 'var(--canvas-soft)',
+                      border: '1px solid var(--glass-border)',
                     }}
                   >
                     <div
@@ -242,11 +242,11 @@ export default function CronPage() {
                           {STATUS_LABELS[job.status]}
                         </Chip>
                       </div>
-                      <div style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                         <span style={{ fontFamily: 'monospace' }}>{job.cronExpression}</span>
                         {job.functionName && ` → ${job.functionName}`}
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                         {job.nextRunAt ? `Next: ${formatDateTime(job.nextRunAt)}` : 'No next run'}
                         {job.lastRunAt && ` · Last: ${formatDateTime(job.lastRunAt)}`}
                       </div>
@@ -277,11 +277,11 @@ export default function CronPage() {
                   {/* Execution history */}
                   {expandedJob === job.name && (
                     <div style={{ marginTop: '8px', marginLeft: '12px' }}>
-                      <div style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginBottom: '8px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
                         Execution History
                       </div>
                       {runsByJob[job.name]?.length === 0 ? (
-                        <div style={{ padding: '12px', fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+                        <div style={{ padding: '12px', fontSize: '12px', color: 'var(--text-muted)' }}>
                           No runs yet. Trigger the job to see execution history.
                         </div>
                       ) : (
@@ -292,8 +292,8 @@ export default function CronPage() {
                               style={{
                                 padding: '8px 12px',
                                 borderRadius: '8px',
-                                background: 'rgba(0,0,0,0.2)',
-                                border: '1px solid var(--vt-border, rgba(255,255,255,0.05))',
+                                background: 'var(--canvas-soft)',
+                                border: '1px solid var(--glass-border)',
                                 fontSize: '11px',
                               }}
                             >
@@ -301,9 +301,9 @@ export default function CronPage() {
                                 <Chip tone={STATUS_TONES[run.status] ?? 'default'}>
                                   {STATUS_LABELS[run.status]}
                                 </Chip>
-                                <span style={{ color: 'var(--vt-text-dim, #9ca3af)' }}>{formatDateTime(run.startedAt)}</span>
+                                <span style={{ color: 'var(--text-muted)' }}>{formatDateTime(run.startedAt)}</span>
                                 {run.durationMs != null && (
-                                  <span style={{ color: 'var(--vt-text-dim, #9ca3af)' }}>{run.durationMs}ms</span>
+                                  <span style={{ color: 'var(--text-muted)' }}>{run.durationMs}ms</span>
                                 )}
                               </div>
                               {run.errorMessage && (
@@ -312,7 +312,7 @@ export default function CronPage() {
                                 </div>
                               )}
                               {run.result && (
-                                <div style={{ color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px', fontFamily: 'monospace' }}>
+                                <div style={{ color: 'var(--text-muted)', marginTop: '4px', fontFamily: 'monospace' }}>
                                   {JSON.stringify(run.result).slice(0, 200)}
                                 </div>
                               )}

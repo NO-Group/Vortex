@@ -101,7 +101,7 @@ export function SessionsPage() {
           {sessions.map((s) => (
             <GlassCard key={s.id}>
               <div className="flex items-center justify-between mb-3">
-                <div className="text-sm font-semibold text-white">{s.deviceType ?? 'Unknown Device'}</div>
+                <div className="text-sm font-semibold text-primary">{s.deviceType ?? 'Unknown Device'}</div>
                 <button
                   onClick={() => revokeSession(s.sessionId)}
                   className="px-3 py-1 rounded-md text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 transition"

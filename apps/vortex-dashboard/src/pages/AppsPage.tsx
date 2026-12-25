@@ -287,7 +287,7 @@ export function AppsPage() {
       {/* Create */}
       <div className="glass flex flex-wrap items-end gap-3 p-5">
         <div>
-          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-slate-500">
+          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-muted">
             App name (slug)
           </label>
           <input
@@ -298,7 +298,7 @@ export function AppsPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-slate-500">
+          <label className="mb-1.5 block text-[10px] uppercase tracking-widest text-muted">
             Title
           </label>
           <input
@@ -317,7 +317,7 @@ export function AppsPage() {
       <div className="glass flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
           <div className="text-[13px] font-medium">Deploy Vortex Notes Showcase</div>
-          <div className="font-mono text-[10px] text-slate-500">
+          <div className="font-mono text-[10px] text-muted">
             A real app built on Vortex — auth, database, realtime, storage, push
           </div>
         </div>
@@ -334,7 +334,7 @@ export function AppsPage() {
           <Skeleton className="h-36" />
         </div>
       ) : apps.length === 0 ? (
-        <div className="glass flex h-40 flex-col items-center justify-center text-slate-500">
+        <div className="glass flex h-40 flex-col items-center justify-center text-muted">
           <div className="text-sm">no apps yet</div>
           <div className="mt-1 text-[11px]">create one above, then drop a build folder to deploy</div>
         </div>
@@ -350,14 +350,14 @@ export function AppsPage() {
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="font-mono text-[13px] font-semibold text-white">{app.name}</div>
-                  <div className="mt-0.5 text-[12px] text-slate-400">{app.title}</div>
+                  <div className="font-mono text-[13px] font-semibold text-primary">{app.name}</div>
+                  <div className="mt-0.5 text-[12px] text-muted">{app.title}</div>
                 </div>
                 <Chip tone={selected === app.name ? 'blue' : 'default'}>
                   {selected === app.name ? 'selected' : 'app'}
                 </Chip>
               </div>
-              <div className="mt-3 text-[10px] text-slate-500">
+              <div className="mt-3 text-[10px] text-muted">
                 created {formatDateTime(app.createdAt)}
               </div>
               <div className="mt-3 flex items-center gap-2">
@@ -376,7 +376,7 @@ export function AppsPage() {
                     void removeApp(app.name);
                   }}
                   disabled={busy}
-                  className="rounded-lg px-2.5 py-1.5 text-[11px] text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                  className="rounded-lg px-2.5 py-1.5 text-[11px] text-muted transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                 >
                   Delete
                 </button>
@@ -409,10 +409,10 @@ export function AppsPage() {
               dragging ? 'border-interactive-focus bg-interactive-focus/10' : ''
             }`}
           >
-            <div className="text-sm text-slate-300">
-              Drop files or a build folder here to deploy to <b className="text-white">{selected}</b>
+            <div className="text-sm text-secondary">
+              Drop files or a build folder here to deploy to <b className="text-primary">{selected}</b>
             </div>
-            <div className="mt-1 font-mono text-[10px] text-slate-500">
+            <div className="mt-1 font-mono text-[10px] text-muted">
               index.html goes live at /apps/{selected}/ · SPA routes fall back to index.html
             </div>
             <input
@@ -434,7 +434,7 @@ export function AppsPage() {
                 <Skeleton className="h-9" />
               </div>
             ) : files.length === 0 ? (
-              <div className="flex h-28 items-center justify-center text-sm text-slate-500">
+              <div className="flex h-28 items-center justify-center text-sm text-muted">
                 no files deployed yet
               </div>
             ) : (
@@ -451,14 +451,14 @@ export function AppsPage() {
                   {files.map((f) => (
                     <tr key={f.id}>
                       <td className="font-mono">{f.path}</td>
-                      <td className="text-slate-500">{f.contentType}</td>
+                      <td className="text-muted">{f.contentType}</td>
                       <td>{formatBytes(f.size)}</td>
                       <td>
                         <div className="flex justify-end">
                           <button
                             onClick={() => void removeFile(f.path)}
                             disabled={busy}
-                            className="rounded-md px-2 py-0.5 text-[10px] text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                            className="rounded-md px-2 py-0.5 text-[10px] text-muted transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                           >
                             delete
                           </button>
@@ -489,7 +489,7 @@ export function AppsPage() {
           <div className="glass p-5">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h3 className="text-[14px] font-semibold text-white">Custom Domains</h3>
+                <h3 className="text-[14px] font-semibold text-primary">Custom Domains</h3>
                 <Chip tone="cyan">{domains?.length ?? 0} domains</Chip>
               </div>
             </div>
@@ -510,10 +510,10 @@ export function AppsPage() {
             {/* DNS instructions */}
             {dnsInstructions && (
               <div className="mb-3 rounded-lg border border-spectrum-green/30 bg-spectrum-green/5 p-3">
-                <div className="mb-1 text-[12px] font-semibold text-spectrum-green">
+                <div className="mb-1 text-[12px] font-semibold text-[var(--success)]">
                   DNS Configuration
                 </div>
-                <div className="font-mono text-[11px] text-slate-400">
+                <div className="font-mono text-[11px] text-muted">
                   {dnsInstructions.description}
                 </div>
               </div>
@@ -525,11 +525,11 @@ export function AppsPage() {
                 {domains.map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-3"
+                    className="flex items-center justify-between rounded-lg border border-glass bg-glass p-3"
                   >
                     <div>
-                      <div className="font-mono text-[13px] text-white">{d.domain}</div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="font-mono text-[13px] text-primary">{d.domain}</div>
+                      <div className="text-[10px] text-muted">
                         TLS: {d.tls_status ?? 'none'} · {formatDateTime(d.created_at)}
                       </div>
                     </div>
@@ -547,7 +547,7 @@ export function AppsPage() {
                       )}
                       <button
                         onClick={() => void removeDomain(d.id)}
-                        className="rounded-md px-2 py-0.5 text-[10px] text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                        className="rounded-md px-2 py-0.5 text-[10px] text-muted transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                       >
                         remove
                       </button>
@@ -556,7 +556,7 @@ export function AppsPage() {
                 ))}
               </div>
             ) : (
-              <div className="py-3 text-center text-[12px] text-slate-500">
+              <div className="py-3 text-center text-[12px] text-muted">
                 No custom domains yet. Add one to serve your app from your own domain.
               </div>
             )}

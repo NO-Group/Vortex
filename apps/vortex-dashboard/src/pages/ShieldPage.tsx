@@ -60,17 +60,17 @@ export function ShieldPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Shield</h1>
-        <p className="text-sm text-slate-400">Client attestation, IP throttling, and request signature verification</p>
+        <h1 className="text-2xl font-bold tracking-tight text-primary">Shield</h1>
+        <p className="text-sm text-muted">Client attestation, IP throttling, and request signature verification</p>
       </div>
 
       {/* Attestation */}
       <div className="glass p-5">
-        <h2 className="text-sm font-semibold text-white">Client Attestation</h2>
-        <p className="text-xs text-slate-500">Verify AppCheck / Play Integrity / SafetyNet attestation payloads</p>
+        <h2 className="text-sm font-semibold text-primary">Client Attestation</h2>
+        <p className="text-xs text-muted">Verify AppCheck / Play Integrity / SafetyNet attestation payloads</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-slate-400">Type</label>
+            <label className="text-xs text-muted">Type</label>
             <select
               value={attestationType}
               onChange={(e) => setAttestationType(e.target.value)}
@@ -82,7 +82,7 @@ export function ShieldPage() {
             </select>
           </div>
           <div className="col-span-2">
-            <label className="text-xs text-slate-400">Payload (JSON)</label>
+            <label className="text-xs text-muted">Payload (JSON)</label>
             <textarea
               value={payload}
               onChange={(e) => setPayload(e.target.value)}
@@ -94,21 +94,21 @@ export function ShieldPage() {
         <div className="mt-3 flex items-center gap-3">
           <button
             onClick={verifyAttestation}
-            className="rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30"
+            className="rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-[var(--focus)] transition hover:bg-spectrum-cyan/30"
           >
             Verify Attestation
           </button>
           <button
             onClick={checkThrottle}
-            className="rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-300 transition hover:border-white/20"
+            className="rounded-lg border border-glass px-4 py-2.5 text-sm text-secondary transition hover:border-glass"
           >
             Check Throttle
           </button>
         </div>
-        {result && <p className="mt-2 font-mono text-xs text-slate-400">{result}</p>}
+        {result && <p className="mt-2 font-mono text-xs text-muted">{result}</p>}
         {throttle && (
-          <div className="mt-2 rounded-lg border border-white/[0.07] bg-black/20 p-3">
-            <p className="font-mono text-xs text-slate-400">
+          <div className="mt-2 rounded-lg border border-glass bg-canvas-soft p-3">
+            <p className="font-mono text-xs text-muted">
               IP: {throttle.ip} · Remaining: {throttle.remaining} · Limited: {throttle.limited ? 'yes' : 'no'}
             </p>
           </div>
@@ -117,43 +117,43 @@ export function ShieldPage() {
 
       {/* Signature */}
       <div className="glass p-5">
-        <h2 className="text-sm font-semibold text-white">Request Signature</h2>
-        <p className="text-xs text-slate-500">Generate HMAC-SHA256/512 signatures for API request signing</p>
+        <h2 className="text-sm font-semibold text-primary">Request Signature</h2>
+        <p className="text-xs text-muted">Generate HMAC-SHA256/512 signatures for API request signing</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           <div>
-            <label className="text-xs text-slate-400">Method</label>
+            <label className="text-xs text-muted">Method</label>
             <select value={sigMethod} onChange={(e) => setSigMethod(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2.5 text-sm">
               <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
             </select>
           </div>
           <div className="col-span-2">
-            <label className="text-xs text-slate-400">Path</label>
+            <label className="text-xs text-muted">Path</label>
             <input value={sigPath} onChange={(e) => setSigPath(e.target.value)} className="input-vortex mt-1 w-full px-3 py-2.5 text-sm" />
           </div>
           <div className="col-span-3">
-            <label className="text-xs text-slate-400">Body</label>
+            <label className="text-xs text-muted">Body</label>
             <textarea value={sigBody} onChange={(e) => setSigBody(e.target.value)} rows={2} className="input-vortex mt-1 w-full px-3 py-2 font-mono text-xs" />
           </div>
         </div>
-        <button onClick={verifySignature} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-spectrum-cyan transition hover:bg-spectrum-cyan/30">
+        <button onClick={verifySignature} className="mt-3 rounded-lg bg-spectrum-cyan/20 px-4 py-2.5 text-sm font-medium text-[var(--focus)] transition hover:bg-spectrum-cyan/30">
           Generate Signature
         </button>
-        {sigResult && <p className="mt-2 whitespace-pre-wrap font-mono text-xs text-slate-400">{sigResult}</p>}
+        {sigResult && <p className="mt-2 whitespace-pre-wrap font-mono text-xs text-muted">{sigResult}</p>}
       </div>
 
       {/* Attestations list */}
       {attestations.length > 0 && (
         <div className="glass p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">Recent Attestations</h2>
-            <button onClick={loadAttestations} className="text-xs text-spectrum-cyan hover:underline">Refresh</button>
+            <h2 className="text-sm font-semibold text-primary">Recent Attestations</h2>
+            <button onClick={loadAttestations} className="text-xs text-[var(--focus)] hover:underline">Refresh</button>
           </div>
           <div className="mt-3 space-y-2">
             {attestations.map((a) => (
-              <div key={a.id} className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2">
+              <div key={a.id} className="flex items-center justify-between rounded-lg border border-glass bg-canvas-soft px-3 py-2">
                 <div>
-                  <span className="text-sm text-white">{a.attestationType}</span>
-                  <span className="ml-2 font-mono text-xs text-slate-500">{a.createdAt}</span>
+                  <span className="text-sm text-primary">{a.attestationType}</span>
+                  <span className="ml-2 font-mono text-xs text-muted">{a.createdAt}</span>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${a.valid ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
                   {a.valid ? 'valid' : 'invalid'}

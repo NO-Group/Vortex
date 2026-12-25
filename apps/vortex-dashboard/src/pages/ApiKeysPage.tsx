@@ -122,10 +122,10 @@ export default function ApiKeysPage() {
               Copy
             </GlassButton>
           </div>
-          <div style={{ fontFamily: 'monospace', fontSize: '13px', padding: '10px', background: 'rgba(0,0,0,0.3)', borderRadius: '8px', wordBreak: 'break-all' }}>
+          <div style={{ fontFamily: 'monospace', fontSize: '13px', padding: '10px', background: 'var(--canvas-soft)', borderRadius: '8px', wordBreak: 'break-all' }}>
             {newKey.key}
           </div>
-          <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+          <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
             Copy this key now. It will not be shown again.
           </p>
         </GlassCard>
@@ -137,7 +137,7 @@ export default function ApiKeysPage() {
           <h3 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600 }}>Create API Key</h3>
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Name</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Name</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={name}
@@ -147,18 +147,18 @@ export default function ApiKeysPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Key Type</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Key Type</label>
               <div style={{ display: 'flex', gap: '6px' }}>
                 {(['live','publishable','secret'] as const).map(t => (
-                  <button key={t} type="button" onClick={()=>setKeyType(t)} style={{ padding:'6px 12px', fontSize:'11px', borderRadius:'20px', border:'1px solid', borderColor: keyType===t ? 'var(--vt-accent, #6366f1)' : 'var(--vt-border, rgba(255,255,255,0.1))', background: keyType===t ? 'var(--vt-accent-bg, rgba(99,102,241,0.15))' : 'transparent', color: keyType===t ? 'var(--vt-accent, #6366f1)' : 'var(--vt-text-dim, #9ca3af)', cursor:'pointer', fontFamily:'monospace' }}>{t === 'live' ? 'vortex_live_ (server)' : t === 'publishable' ? 'vortex_pk_ (anon/publishable)' : 'vortex_sk_ (secret/service)'}</button>
+                  <button key={t} type="button" onClick={()=>setKeyType(t)} style={{ padding:'6px 12px', fontSize:'11px', borderRadius:'20px', border:'1px solid', borderColor: keyType===t ? 'var(--accent-text)' : 'var(--glass-border)', background: keyType===t ? 'var(--accent-bg)' : 'transparent', color: keyType===t ? 'var(--accent-text)' : 'var(--text-muted)', cursor:'pointer', fontFamily:'monospace' }}>{t === 'live' ? 'vortex_live_ (server)' : t === 'publishable' ? 'vortex_pk_ (anon/publishable)' : 'vortex_sk_ (secret/service)'}</button>
                 ))}
               </div>
-              <div style={{ fontSize:'11px', color:'var(--vt-text-dim, #9ca3af)', marginTop:'6px' }}>
+              <div style={{ fontSize:'11px', color:'var(--text-muted)', marginTop:'6px' }}>
                 {keyType==='publishable' ? 'Publishable → role=anon, safe for browsers. Respects RLS. Use for frontends.' : keyType==='secret' ? 'Secret → role=service, full access. Never expose in browsers. Use for trusted servers.' : 'Live → role=apikey, scoped per user. General server-to-server.'}
               </div>
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
                 Scopes (optional)
               </label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -173,14 +173,14 @@ export default function ApiKeysPage() {
                       borderRadius: '20px',
                       border: '1px solid',
                       borderColor: selectedScopes.includes(scope)
-                        ? 'var(--vt-accent, #6366f1)'
-                        : 'var(--vt-border, rgba(255,255,255,0.1))',
+                        ? 'var(--accent-text)'
+                        : 'var(--glass-border)',
                       background: selectedScopes.includes(scope)
-                        ? 'var(--vt-accent-bg, rgba(99,102,241,0.15))'
+                        ? 'var(--accent-bg)'
                         : 'transparent',
                       color: selectedScopes.includes(scope)
-                        ? 'var(--vt-accent, #6366f1)'
-                        : 'var(--vt-text-dim, #9ca3af)',
+                        ? 'var(--accent-text)'
+                        : 'var(--text-muted)',
                       cursor: 'pointer',
                       fontFamily: 'monospace',
                       transition: 'all 0.15s',
@@ -207,7 +207,7 @@ export default function ApiKeysPage() {
           {loading ? (
             <Skeleton className="h-24" />
           ) : keys.length === 0 ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No API keys yet.
             </div>
           ) : (
@@ -221,14 +221,14 @@ export default function ApiKeysPage() {
                     justifyContent: 'space-between',
                     padding: '12px',
                     borderRadius: '10px',
-                    background: 'rgba(0,0,0,0.2)',
-                    border: '1px solid var(--vt-border, rgba(255,255,255,0.08))',
+                    background: 'var(--canvas-soft)',
+                    border: '1px solid var(--glass-border)',
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontWeight: 600, fontSize: '14px' }}>{key.name}</span>
-                      {(key as any).key_type && <Chip tone={(key as any).key_type==='publishable' ? 'green' : (key as any).key_type==='secret' ? 'coral' : 'cyan'}>{(key as any).key_type}</Chip>}
+                      {(key as ApiKey & { key_type?: string }).key_type && <Chip tone={(key as ApiKey & { key_type?: string }).key_type==='publishable' ? 'green' : (key as ApiKey & { key_type?: string }).key_type==='secret' ? 'coral' : 'cyan'}>{(key as ApiKey & { key_type?: string }).key_type}</Chip>}
                       {key.scopes && key.scopes.length > 0 && (
                         <span style={{ display: 'flex', gap: '4px' }}>
                           {key.scopes.slice(0, 2).map((s) => (
@@ -240,7 +240,7 @@ export default function ApiKeysPage() {
                         </span>
                       )}
                     </div>
-                    <div style={{ fontFamily: 'monospace', fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                    <div style={{ fontFamily: 'monospace', fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       {key.key_prefix}… · {formatDateTime(key.created_at)}
                       {key.last_used_at && ` · last used ${formatDateTime(key.last_used_at)}`}
                     </div>

@@ -150,14 +150,14 @@ export function StoragePage() {
       {/* Buckets */}
       <div className="glass p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="text-[10px] uppercase tracking-widest text-slate-500">buckets</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted">buckets</div>
           {buckets.map((b) => (
             <div
               key={b.name}
               className={`flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] transition ${
                 activeBucket === b.name
-                  ? 'border-interactive-focus/60 bg-interactive-focus/10 text-white'
-                  : 'border-white/[0.08] text-slate-400 hover:border-white/20'
+                  ? 'border-interactive-focus/60 bg-interactive-focus/10 text-primary'
+                  : 'border-glass text-muted hover:border-glass'
               }`}
             >
               <button onClick={() => setActiveBucket(b.name)} className="font-mono">
@@ -167,7 +167,7 @@ export function StoragePage() {
               <button
                 onClick={() => void deleteBucket(b.name)}
                 disabled={busy}
-                className="text-slate-500 transition hover:text-spectrum-coral"
+                className="text-muted transition hover:text-spectrum-coral"
                 title="delete bucket"
               >
                 ×
@@ -181,7 +181,7 @@ export function StoragePage() {
               placeholder="new-bucket"
               className="input-vortex w-36 px-3 py-1.5 font-mono text-[11px]"
             />
-            <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-slate-400">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted">
               <input
                 type="checkbox"
                 checked={newBucketPublic}
@@ -195,10 +195,10 @@ export function StoragePage() {
             </GlassButton>
           </div>
         </div>
-        <div className="mt-2 text-[10px] text-slate-500">
-          uploads land in <span className="font-mono text-slate-400">{activeBucket}/…</span> ·
+        <div className="mt-2 text-[10px] text-muted">
+          uploads land in <span className="font-mono text-muted">{activeBucket}/…</span> ·
           public buckets are readable anonymously at{' '}
-          <span className="font-mono text-slate-400">/v1/storage/public/&lt;bucket&gt;/…</span>
+          <span className="font-mono text-muted">/v1/storage/public/&lt;bucket&gt;/…</span>
         </div>
       </div>
 
@@ -216,14 +216,14 @@ export function StoragePage() {
         }`}
       >
         <div className="gradient-ring h-12 w-12 rounded-full">
-          <div className="flex h-full w-full items-center justify-center rounded-full text-lg text-spectrum-cyan">
+          <div className="flex h-full w-full items-center justify-center rounded-full text-lg text-[var(--focus)]">
             ↑
           </div>
         </div>
-        <div className="mt-3 text-sm text-slate-300">
+        <div className="mt-3 text-sm text-secondary">
           Drop a file here, or <span className="text-interactive-focus">browse</span>
         </div>
-        <div className="mt-1 font-mono text-[10px] text-slate-500">
+        <div className="mt-1 font-mono text-[10px] text-muted">
           POST /v1/storage/upload · max 64 MiB
         </div>
         <input
@@ -257,7 +257,7 @@ export function StoragePage() {
             <Skeleton className="h-10" />
           </div>
         ) : objects.length === 0 ? (
-          <div className="flex h-40 flex-col items-center justify-center text-slate-500">
+          <div className="flex h-40 flex-col items-center justify-center text-muted">
             <div className="text-sm">no objects yet</div>
             <div className="mt-1 text-[11px]">upload something to light up the bucket</div>
           </div>
@@ -278,21 +278,21 @@ export function StoragePage() {
                   <td title={obj.key} className="font-mono">
                     {obj.key.length > 42 ? shortId(obj.key, 42) : obj.key}
                   </td>
-                  <td className="text-slate-500">{obj.contentType}</td>
+                  <td className="text-muted">{obj.contentType}</td>
                   <td>{formatBytes(obj.size)}</td>
-                  <td className="text-slate-500">{formatDateTime(obj.createdAt)}</td>
+                  <td className="text-muted">{formatDateTime(obj.createdAt)}</td>
                   <td>
                     <div className="flex justify-end gap-1.5">
                       <button
                         onClick={() => void download(obj.key)}
-                        className="rounded-md px-2 py-0.5 text-[10px] text-slate-400 transition hover:bg-interactive-focus/10 hover:text-blue-300"
+                        className="rounded-md px-2 py-0.5 text-[10px] text-muted transition hover:bg-interactive-focus/10 hover:text-blue-300"
                       >
                         presign GET
                       </button>
                       <button
                         onClick={() => void remove(obj.key)}
                         disabled={busy}
-                        className="rounded-md px-2 py-0.5 text-[10px] text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                        className="rounded-md px-2 py-0.5 text-[10px] text-muted transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                       >
                         delete
                       </button>
@@ -309,7 +309,7 @@ export function StoragePage() {
         <GradientButton onClick={() => fileRef.current?.click()} disabled={busy}>
           {busy ? 'Working…' : 'Upload Object'}
         </GradientButton>
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[11px] text-muted">
           Presigned URLs expire in 15 minutes · HMAC-signed on the local driver
         </span>
       </div>

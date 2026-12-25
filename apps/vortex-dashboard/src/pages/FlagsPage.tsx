@@ -114,7 +114,7 @@ export default function FlagsPage() {
           <h3 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600 }}>Create Flag</h3>
           <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Key</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Key</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={key}
@@ -124,7 +124,7 @@ export default function FlagsPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Description</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Description</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={description}
@@ -135,7 +135,7 @@ export default function FlagsPage() {
             </div>
             <div style={{ display: 'flex', gap: '12px' }}>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Status</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Status</label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
@@ -143,8 +143,8 @@ export default function FlagsPage() {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(0,0,0,0.3)',
-                    border: '1px solid var(--vt-border, rgba(255,255,255,0.1))',
+                    background: 'var(--canvas-soft)',
+                    border: '1px solid var(--glass-border)',
                     color: 'var(--text-primary)',
                     fontSize: '13px',
                   }}
@@ -155,7 +155,7 @@ export default function FlagsPage() {
                 </select>
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Rollout %</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Rollout %</label>
                 <input className="input-vortex w-full px-3 py-2.5 text-sm"
                   type="number"
                   value={rolloutPercentage}
@@ -183,7 +183,7 @@ export default function FlagsPage() {
           {loading ? (
             <Skeleton className="h-24" />
           ) : flags.length === 0 ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No flags yet. Create one to start controlling features.
             </div>
           ) : (
@@ -197,8 +197,8 @@ export default function FlagsPage() {
                     justifyContent: 'space-between',
                     padding: '12px',
                     borderRadius: '10px',
-                    background: 'rgba(0,0,0,0.2)',
-                    border: '1px solid var(--vt-border, rgba(255,255,255,0.08))',
+                    background: 'var(--canvas-soft)',
+                    border: '1px solid var(--glass-border)',
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -210,11 +210,11 @@ export default function FlagsPage() {
                       </Chip>
                     </div>
                     {flag.description && (
-                      <div style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                         {flag.description}
                       </div>
                     )}
-                    <div style={{ fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       Updated {formatDateTime(flag.updated_at)}
                     </div>
                   </div>

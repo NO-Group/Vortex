@@ -111,6 +111,15 @@
   --scroll-thumb: rgba(15, 23, 42, 0.16);
   --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.07);
+
+  /* Legacy vt- aliases — resolve to canonical tokens so old inline styles stay theme-aware */
+  --vt-text: var(--text-primary);
+  --vt-text-dim: var(--text-muted);
+  --vt-border: var(--glass-border);
+  --vt-accent: var(--accent-text);
+  --vt-accent-bg: var(--accent-bg);
+  --vt-surface: var(--surface);
+  --vt-accent-strong: var(--focus);
 }
 
 /* ── Vortex signature: pure OLED + neon — brand immersion ─────────── */
@@ -644,6 +653,20 @@ select.input-vortex option {
   background: var(--hover-bg);
 }
 
+/* ── Semantic utilities — eye-friendly, theme-aware (replace legacy slate/white) */
+@layer utilities {
+  .text-primary { color: var(--text-primary); }
+  .text-secondary { color: var(--text-secondary); }
+  .text-muted { color: var(--text-muted); }
+  .text-faint { color: var(--text-faint); }
+  .bg-glass { background: var(--glass-bg); }
+  .bg-surface { background: var(--surface); }
+  .bg-canvas { background: var(--canvas); }
+  .bg-canvas-soft { background: var(--canvas-soft); }
+  .border-glass { border-color: var(--glass-border); }
+  .border-stroke { border-color: var(--stroke); }
+}
+
 /* ── Professional refinements ────────────────────────────────────────── */
 /* Ensure all text selects are comfortable */
 * {
@@ -659,6 +682,9 @@ select.input-vortex option {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Prevent long tokens/keys from breaking layout */
+.break-all-safe { overflow-wrap: anywhere; word-break: break-word; }
 
 /* Focus rings — visible, not harsh */
 :focus-visible {

@@ -40,7 +40,7 @@ export function AuthPage({ user, onLogout }: { user: StoredUser | null; onLogout
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <GlassCard className="p-5">
           <div className="flex items-center justify-between">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
               Session
             </div>
             <Chip tone="green">
@@ -56,14 +56,14 @@ export function AuthPage({ user, onLogout }: { user: StoredUser | null; onLogout
                 { label: 'role', value: profile.role },
                 { label: 'created', value: formatDateTime(profile.createdAt) },
               ].map((row) => (
-                <div key={row.label} className="rounded-[12px] border border-white/[0.07] bg-surface px-4 py-2.5">
-                  <div className="text-[10px] uppercase tracking-widest text-slate-500">{row.label}</div>
-                  <div className="mt-0.5 break-all font-mono text-[12px] text-slate-200">{row.value}</div>
+                <div key={row.label} className="rounded-[12px] border border-glass bg-surface px-4 py-2.5">
+                  <div className="text-[10px] uppercase tracking-widest text-muted">{row.label}</div>
+                  <div className="mt-0.5 break-all font-mono text-[12px] text-primary">{row.value}</div>
                 </div>
               ))}
               {Object.keys(profile.metadata ?? {}).length > 0 && (
-                <div className="rounded-[12px] border border-white/[0.07] bg-surface px-4 py-2.5">
-                  <div className="text-[10px] uppercase tracking-widest text-slate-500">metadata</div>
+                <div className="rounded-[12px] border border-glass bg-surface px-4 py-2.5">
+                  <div className="text-[10px] uppercase tracking-widest text-muted">metadata</div>
                   <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-[11px] text-spectrum-mint">
                     {JSON.stringify(profile.metadata, null, 2)}
                   </pre>
@@ -80,24 +80,24 @@ export function AuthPage({ user, onLogout }: { user: StoredUser | null; onLogout
         </GlassCard>
 
         <GlassCard className="p-5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             JWT Claims (decoded, unverified)
           </div>
           <div className="console-core mt-4 p-4">
-            <pre className="whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-spectrum-cyan">
+            <pre className="whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-[var(--focus)]">
               {claims ? JSON.stringify(claims, null, 2) : '// no token in session'}
             </pre>
           </div>
-          <div className="mt-4 space-y-2 text-[11px] leading-relaxed text-slate-500">
+          <div className="mt-4 space-y-2 text-[11px] leading-relaxed text-muted">
             <p>
               Access tokens are signed HS256 JWTs issued by{' '}
-              <span className="font-mono text-slate-400">/v1/auth</span> and verified by every
+              <span className="font-mono text-muted">/v1/auth</span> and verified by every
               gateway before a request touches data.
             </p>
             <p>
               The realtime hub accepts the same token via{' '}
-              <span className="font-mono text-slate-400">?token=</span> or a{' '}
-              <span className="font-mono text-slate-400">vortex:auth</span> frame.
+              <span className="font-mono text-muted">?token=</span> or a{' '}
+              <span className="font-mono text-muted">vortex:auth</span> frame.
             </p>
           </div>
         </GlassCard>
@@ -141,8 +141,8 @@ function UserAdmin({ isAdmin }: { isAdmin: boolean }) {
 
   if (!isAdmin) {
     return (
-      <div className="glass flex h-24 items-center justify-center text-[12px] text-slate-500">
-        account administration unlocks for <b className="mx-1 text-slate-300">admin</b> roles
+      <div className="glass flex h-24 items-center justify-center text-[12px] text-muted">
+        account administration unlocks for <b className="mx-1 text-secondary">admin</b> roles
       </div>
     );
   }
@@ -184,7 +184,7 @@ function UserAdmin({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
           Account administration
         </div>
         <Chip tone="green">admin</Chip>
@@ -195,7 +195,7 @@ function UserAdmin({ isAdmin }: { isAdmin: boolean }) {
 
       <div className="glass overflow-hidden">
         {users === null ? (
-          <div className="p-5 text-[12px] text-slate-500">loading accounts…</div>
+          <div className="p-5 text-[12px] text-muted">loading accounts…</div>
         ) : (
           <table className="data-table">
             <thead>
@@ -244,12 +244,12 @@ function UserAdmin({ isAdmin }: { isAdmin: boolean }) {
                       </button>
                     </div>
                   </td>
-                  <td className="text-slate-500">{formatDateTime(u.createdAt)}</td>
+                  <td className="text-muted">{formatDateTime(u.createdAt)}</td>
                   <td>
                     <div className="flex justify-end">
                       <button
                         onClick={() => void remove(u)}
-                        className="rounded-md px-2 py-0.5 text-[10px] text-slate-500 transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
+                        className="rounded-md px-2 py-0.5 text-[10px] text-muted transition hover:bg-spectrum-coral/10 hover:text-spectrum-coral"
                       >
                         delete
                       </button>

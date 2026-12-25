@@ -84,19 +84,19 @@ export default function AuditPage() {
       {stats && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
           <GlassCard className="p-[18px]">
-            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--vt-text-dim, #9ca3af)' }}>Total Actions</div>
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>Total Actions</div>
             <div style={{ fontSize: '28px', fontWeight: 700, marginTop: '6px' }}>{stats.totalActions}</div>
           </GlassCard>
 
           <GlassCard className="p-[18px]">
-            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--vt-text-dim, #9ca3af)' }}>Last Active</div>
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>Last Active</div>
             <div style={{ fontSize: '14px', fontWeight: 600, marginTop: '6px' }}>
               {stats.lastActive ? formatDateTime(stats.lastActive) : '—'}
             </div>
           </GlassCard>
 
           <GlassCard className="p-[18px]">
-            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--vt-text-dim, #9ca3af)' }}>By Action</div>
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>By Action</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
               {Object.entries(stats.byAction).slice(0, 6).map(([action, count]) => (
                 <Chip key={action} tone={ACTION_TONES_TYPED[action] ?? 'default'}>{action} ({count})</Chip>
@@ -113,18 +113,18 @@ export default function AuditPage() {
           id="auto-refresh"
           checked={autoRefresh}
           onChange={(e) => setAutoRefresh(e.target.checked)}
-          style={{ accentColor: 'var(--vt-accent, #6366f1)' }}
+          style={{ accentColor: 'var(--accent-text)' }}
         />
-        <label htmlFor="auto-refresh" style={{ fontSize: '13px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+        <label htmlFor="auto-refresh" style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Auto-refresh (15s)
         </label>
       </div>
 
       {/* Log table */}
       <GlassCard className="overflow-hidden">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--vt-border, rgba(255,255,255,0.08))' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--glass-border)' }}>
           <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>Activity Log</h3>
-          <span style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)' }}>{entries.length} entries</span>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{entries.length} entries</span>
         </div>
 
         {loading ? (
@@ -132,14 +132,14 @@ export default function AuditPage() {
             <Skeleton className="h-24" />
           </div>
         ) : entries.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
             No activity yet. Mutations will appear here.
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--vt-border, rgba(255,255,255,0.08))' }}>
+                <tr style={{ borderBottom: '1px solid var(--glass-border)' }}>
                   <th style={th}>Action</th>
                   <th style={th}>Resource</th>
                   <th style={th}>User</th>
@@ -149,13 +149,13 @@ export default function AuditPage() {
               </thead>
               <tbody>
                 {entries.map((entry) => (
-                  <tr key={entry.id} style={{ borderBottom: '1px solid var(--vt-border, rgba(255,255,255,0.04))' }}>
+                  <tr key={entry.id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
                     <td>
                       <Chip tone={ACTION_TONES_TYPED[entry.action] ?? 'default'}>{entry.action}</Chip>
                     </td>
                     <td style={td}>
                       <span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{entry.resource_type}</span>
-                      {entry.resource_id && <span style={{ color: 'var(--vt-text-dim, #9ca3af)' }}> / {entry.resource_id}</span>}
+                      {entry.resource_id && <span style={{ color: 'var(--text-muted)' }}> / {entry.resource_id}</span>}
                     </td>
                     <td style={td}>
                       <span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{shortId(entry.user_id)}</span>
@@ -181,7 +181,7 @@ const th: React.CSSProperties = {
   fontSize: '11px',
   textTransform: 'uppercase',
   letterSpacing: '0.1em',
-  color: 'var(--vt-text-dim, #9ca3af)',
+  color: 'var(--text-muted)',
   fontWeight: 600,
 };
 

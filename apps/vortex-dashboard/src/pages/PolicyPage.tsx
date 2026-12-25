@@ -231,19 +231,19 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
       {/* ── Preview panel: the visible proof ────────────────────────── */}
       <GlassCard className="rounded-[18px] p-6">
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-semibold tracking-wide text-white">Policy Preview</h2>
-          <span className="ml-auto text-[10px] font-mono text-slate-500">
+          <h2 className="text-sm font-semibold tracking-wide text-primary">Policy Preview</h2>
+          <span className="ml-auto text-[10px] font-mono text-muted">
             compiled once · bound as a parameter
           </span>
         </div>
 
         <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-4">
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Table</span>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">Table</span>
             <select
               value={previewTable}
               onChange={(e) => setPreviewTable(e.target.value)}
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             >
               {tables.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -251,11 +251,11 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Action</span>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">Action</span>
             <select
               value={previewAction}
               onChange={(e) => setPreviewAction(e.target.value as VortexPolicy['action'])}
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             >
               <option value="select">select</option>
               <option value="insert">insert</option>
@@ -264,11 +264,11 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Role</span>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">Role</span>
             <select
               value={previewRole}
               onChange={(e) => setPreviewRole(e.target.value)}
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             >
               <option value="user">user</option>
               <option value="admin">admin</option>
@@ -297,13 +297,13 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
 
             {preview.using && (
               <div>
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
                   Vortex — compiled once
                 </div>
-                <pre className="rounded-xl border border-spectrum-green/20 bg-spectrum-green/[0.04] p-4 font-mono text-[13px] text-spectrum-green">
+                <pre className="rounded-xl border border-spectrum-green/20 bg-spectrum-green/[0.04] p-4 font-mono text-[13px] text-[var(--success)]">
                   {preview.comparison?.vortex ?? preview.using.sql}
                 </pre>
-                <div className="mt-2 font-mono text-[11px] text-slate-400">
+                <div className="mt-2 font-mono text-[11px] text-muted">
                   bindings: {JSON.stringify(preview.using.bindings)}
                 </div>
               </div>
@@ -311,20 +311,20 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
 
             {preview.comparison && (
               <div>
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
                   Per-row equivalent (the footgun)
                 </div>
                 <pre className="rounded-xl border border-spectrum-coral/20 bg-spectrum-coral/[0.04] p-4 font-mono text-[13px] text-spectrum-coral">
                   {preview.comparison.perRowEquivalent}
                 </pre>
-                <p className="mt-2 text-[12px] leading-relaxed text-slate-400">
+                <p className="mt-2 text-[12px] leading-relaxed text-muted">
                   {preview.comparison.whyItMatters}
                 </p>
               </div>
             )}
 
             {preview.notes.map((note) => (
-              <p key={note} className="text-[11px] leading-relaxed text-slate-500">
+              <p key={note} className="text-[11px] leading-relaxed text-muted">
                 {note}
               </p>
             ))}
@@ -332,7 +332,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
         )}
 
         {!preview && !previewLoading && (
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-center text-[13px] text-slate-500">
+          <div className="rounded-xl border border-glass bg-glass p-4 text-center text-[13px] text-muted">
             Pick a table and action to see the SQL your policies produce.
           </div>
         )}
@@ -341,10 +341,10 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
       {/* ── Existing policies ──────────────────────────────────────── */}
       <GlassCard className="rounded-[18px] p-6">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-wide text-white">
+          <h2 className="text-sm font-semibold tracking-wide text-primary">
             Policies on {policies.length > 0 ? `${policiesByTable.length} tables` : 'your schema'}
           </h2>
-          <span className="text-[10px] font-mono text-slate-500">{policies.length} total</span>
+          <span className="text-[10px] font-mono text-muted">{policies.length} total</span>
         </div>
 
         {loading ? (
@@ -354,8 +354,8 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
             <div className="skeleton h-14 w-full rounded-xl" />
           </div>
         ) : policies.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-6 text-center">
-            <p className="text-[13px] text-slate-400">
+          <div className="rounded-xl border border-glass bg-glass p-6 text-center">
+            <p className="text-[13px] text-muted">
               No policies yet. Create one below to see how identity is bound.
             </p>
           </div>
@@ -363,25 +363,25 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
           <div className="space-y-4">
             {policiesByTable.map(([table, list]) => (
               <div key={table}>
-                <div className="mb-2 font-mono text-[11px] font-semibold text-slate-500">
+                <div className="mb-2 font-mono text-[11px] font-semibold text-muted">
                   {table}
                 </div>
                 <div className="space-y-2">
                   {list.map((policy) => (
                     <div
                       key={policy.id}
-                      className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"
+                      className="flex items-start gap-3 rounded-xl border border-glass bg-glass p-3"
                     >
                       <div className="flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[13px] font-medium text-white">{policy.name}</span>
+                          <span className="text-[13px] font-medium text-primary">{policy.name}</span>
                           <Chip tone={actionTone[policy.action]}>{policy.action}</Chip>
-                          <span className="font-mono text-[10px] text-slate-500">
+                          <span className="font-mono text-[10px] text-muted">
                             {policy.roles.join(', ')}
                           </span>
                           {!policy.enabled && <Chip tone="default">disabled</Chip>}
                         </div>
-                        <pre className="mt-1 font-mono text-[11px] leading-relaxed text-slate-500">
+                        <pre className="mt-1 font-mono text-[11px] leading-relaxed text-muted">
                           {JSON.stringify(policy.using)}
                         </pre>
                       </div>
@@ -410,13 +410,13 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
 
       {/* ── Create / edit ─────────────────────────────────────────── */}
       <GlassCard className="rounded-[18px] p-6">
-        <h2 className="mb-5 text-sm font-semibold tracking-wide text-white">
+        <h2 className="mb-5 text-sm font-semibold tracking-wide text-primary">
           {editing ? 'Edit policy' : 'Create policy'}
         </h2>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">
               Name
             </span>
             <input
@@ -424,12 +424,12 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="reports are private"
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">
               Table
             </span>
             <input
@@ -437,18 +437,18 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
               value={form.tableName}
               onChange={(e) => setForm({ ...form, tableName: e.target.value })}
               placeholder="reports"
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">
               Action
             </span>
             <select
               value={form.action}
               onChange={(e) => setForm({ ...form, action: e.target.value as VortexPolicy['action'] })}
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             >
               <option value="select">select</option>
               <option value="insert">insert</option>
@@ -458,7 +458,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">
               Roles
             </span>
             <input
@@ -474,13 +474,13 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
                 })
               }
               placeholder="user, editor"
-              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-white"
+              className="input-vortex w-full rounded-lg px-3 py-2.5 text-sm text-primary"
             />
           </label>
         </div>
 
         <div className="mt-4">
-          <span className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <span className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-muted">
             USING predicate (JSON)
           </span>
           <textarea
@@ -494,9 +494,9 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
               }
             }}
             rows={5}
-            className="input-vortex w-full rounded-lg px-3 py-2 font-mono text-[12px] text-white"
+            className="input-vortex w-full rounded-lg px-3 py-2 font-mono text-[12px] text-primary"
           />
-          <p className="mt-1 text-[10px] text-slate-500">
+          <p className="mt-1 text-[10px] text-muted">
             Use <code className="font-mono">valueRef: 'user.id'</code> to bind the caller's identity —
             it's resolved once and passed as a query parameter.
           </p>
@@ -522,7 +522,7 @@ export function PolicyPage({ isAdmin }: { isAdmin: boolean }) {
         {OPS.map((op) => (
           <span
             key={op}
-            className="rounded-md border border-white/[0.07] bg-white/[0.02] px-2 py-0.5 font-mono text-[10px] text-slate-500"
+            className="rounded-md border border-glass bg-glass px-2 py-0.5 font-mono text-[10px] text-muted"
           >
             {op}
           </span>

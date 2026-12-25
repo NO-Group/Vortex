@@ -12,6 +12,7 @@ export function Login({
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [localNotice, setLocalNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [magicToken, setMagicToken] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function Login({
         setMagicToken(res.devToken);
       } else {
         setError(null);
-        alert('If that account exists, a sign-in link is on its way.');
+        setLocalNotice('If that account exists, a sign-in link is on its way.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send the link');
@@ -94,20 +95,21 @@ export function Login({
                 <img src="/logo.png" alt="Vortex" className="h-[72px] w-[72px] object-contain" />
               </div>
             </div>
-            <h1 className="mt-6 text-3xl font-bold tracking-[0.12em] text-white">
+            <h1 className="mt-6 text-3xl font-bold tracking-[0.12em] text-primary">
               VORTEX <span className="gradient-text">CONSOLE</span>
             </h1>
-            <p className="mt-1.5 text-center text-sm text-slate-400">
+            <p className="mt-1.5 text-center text-sm text-muted">
               N.O Group · high-performance BaaS engine
             </p>
           </div>
 
           <form onSubmit={submit} className="mt-8 space-y-4">
             {notice && <Banner tone="info">{notice}</Banner>}
+            {localNotice && <Banner tone="ok">{localNotice}</Banner>}
             {error && <Banner tone="error">{error}</Banner>}
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-slate-400">
+              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-muted">
                 Email
               </label>
               <input
@@ -121,7 +123,7 @@ export function Login({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-slate-400">
+              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-muted">
                 Password
               </label>
               <input
@@ -150,7 +152,7 @@ export function Login({
                 setMode(mode === 'login' ? 'signup' : 'login');
                 setError(null);
               }}
-              className="text-[12px] text-slate-400 transition hover:text-spectrum-cyan"
+              className="text-[12px] text-muted transition hover:text-[var(--focus)]"
             >
               {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in'}
             </button>
@@ -159,10 +161,10 @@ export function Login({
             </GlassButton>
           </div>
 
-          <div className="mt-4 border-t border-white/[0.07] pt-4">
+          <div className="mt-4 border-t border-glass pt-4">
             {magicToken ? (
               <div className="space-y-2">
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-muted">
                   Sign-in link ready (dev mode delivers it inline).
                 </div>
                 <GradientButton
@@ -177,7 +179,7 @@ export function Login({
               <button
                 onClick={() => void sendMagicLink()}
                 disabled={busy}
-                className="w-full text-[12px] text-slate-400 transition hover:text-spectrum-mint"
+                className="w-full text-[12px] text-muted transition hover:text-spectrum-mint"
               >
                 ✉ Email me a sign-in link instead
               </button>
@@ -185,7 +187,7 @@ export function Login({
           </div>
         </div>
 
-        <p className="mt-6 text-center text-[11px] tracking-widest text-slate-600">
+        <p className="mt-6 text-center text-[11px] tracking-widest text-faint">
           A M O S P H E R E · B Y · N . O · G R O U P
         </p>
       </div>

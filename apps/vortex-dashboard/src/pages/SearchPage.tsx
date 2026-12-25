@@ -127,7 +127,7 @@ export default function SearchPage() {
             <h3 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600 }}>Create Full-text Index</h3>
             <form onSubmit={handleCreateIndex} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Index Name</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Index Name</label>
                 <input className="input-vortex w-full px-3 py-2.5 text-sm"
                   type="text"
                   value={idxName}
@@ -137,7 +137,7 @@ export default function SearchPage() {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Table Name</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Table Name</label>
                 <input className="input-vortex w-full px-3 py-2.5 text-sm"
                   type="text"
                   value={tableName}
@@ -147,7 +147,7 @@ export default function SearchPage() {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Columns (comma-separated)</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Columns (comma-separated)</label>
                 <input className="input-vortex w-full px-3 py-2.5 text-sm"
                   type="text"
                   value={columnsText}
@@ -156,7 +156,7 @@ export default function SearchPage() {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Language</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Language</label>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
@@ -164,8 +164,8 @@ export default function SearchPage() {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(0,0,0,0.3)',
-                    border: '1px solid var(--vt-border, rgba(255,255,255,0.1))',
+                    background: 'var(--canvas-soft)',
+                    border: '1px solid var(--glass-border)',
                     color: 'var(--text-primary)',
                     fontSize: '13px',
                   }}
@@ -189,7 +189,7 @@ export default function SearchPage() {
             {loading ? (
               <Skeleton className="h-20" />
             ) : indexes.length === 0 ? (
-              <div style={{ padding: '16px', textAlign: 'center', color: 'var(--vt-text-dim, #9ca3af)' }}>
+              <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)' }}>
                 No full-text indexes yet.
               </div>
             ) : (
@@ -203,8 +203,8 @@ export default function SearchPage() {
                       justifyContent: 'space-between',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(0,0,0,0.2)',
-                      border: '1px solid var(--vt-border, rgba(255,255,255,0.08))',
+                      background: 'var(--canvas-soft)',
+                      border: '1px solid var(--glass-border)',
                     }}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -212,7 +212,7 @@ export default function SearchPage() {
                         <span style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 600 }}>{idx.name}</span>
                         <Chip tone="cyan">{idx.language}</Chip>
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                         {idx.tableName} · [{idx.columns.join(', ')}]
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export default function SearchPage() {
           <h3 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 600 }}>Search</h3>
           <form onSubmit={handleSearch} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Table</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Table</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={searchTable}
@@ -245,7 +245,7 @@ export default function SearchPage() {
               />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Query</label>
+              <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Query</label>
               <input className="input-vortex w-full px-3 py-2.5 text-sm"
                 type="text"
                 value={searchQuery}
@@ -253,13 +253,13 @@ export default function SearchPage() {
                   placeholder="climate migration"
                 maxLength={1000}
               />
-              <div style={{ fontSize: '10px', color: 'var(--vt-text-dim, #9ca3af)', marginTop: '4px', fontFamily: 'monospace' }}>
+              <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '4px', fontFamily: 'monospace' }}>
                 match: space=AND, OR, "phrases", -exclude · plain: natural language
               </div>
             </div>
             <div style={{ display: 'flex', gap: '12px' }}>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Mode</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Mode</label>
                 <select
                   value={searchMode}
                   onChange={(e) => setSearchMode(e.target.value as 'match' | 'plain')}
@@ -267,8 +267,8 @@ export default function SearchPage() {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(0,0,0,0.3)',
-                    border: '1px solid var(--vt-border, rgba(255,255,255,0.1))',
+                    background: 'var(--canvas-soft)',
+                    border: '1px solid var(--glass-border)',
                     color: 'var(--text-primary)',
                     fontSize: '13px',
                   }}
@@ -278,7 +278,7 @@ export default function SearchPage() {
                 </select>
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', display: 'block', marginBottom: '6px' }}>Limit</label>
+                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Limit</label>
                 <input className="input-vortex w-full px-3 py-2.5 text-sm"
                   type="number"
                   value={searchLimit}
@@ -298,7 +298,7 @@ export default function SearchPage() {
 
           {searchResults.length > 0 && (
             <div style={{ marginTop: '16px' }}>
-              <div style={{ fontSize: '12px', color: 'var(--vt-text-dim, #9ca3af)', marginBottom: '8px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
                 {searchResults.length} results
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -308,14 +308,14 @@ export default function SearchPage() {
                     style={{
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(0,0,0,0.2)',
-                      border: '1px solid var(--vt-border, rgba(255,255,255,0.05))',
+                      background: 'var(--canvas-soft)',
+                      border: '1px solid var(--glass-border)',
                       fontSize: '12px',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                       <Chip tone="green">rank {r.rank.toFixed(4)}</Chip>
-                      <span style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--vt-text-dim, #9ca3af)' }}>
+                      <span style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>
                         {Object.entries(r.row).slice(0, 3).map(([k, v]) => `${k}: ${String(v).slice(0, 50)}`).join(' · ')}
                       </span>
                     </div>
